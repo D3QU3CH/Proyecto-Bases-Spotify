@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head><title>sidebar</title></head>
+    <body>
+        <nav th:fragment="sidebar" class="sidebar">
+
+            <div class="sidebar-brand">
+                <img th:src="@{/images/logo.png}" class="sidebar-logo" alt="Spotify"/>
+                <span class="sidebar-title">Spotify</span>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li>
+                    <a th:href="@{/admin/home}"
+                       th:classappend="${activePage == 'home'} ? 'active'">
+                        <i class="ti ti-home"></i>
+                        <span class="nav-label">Home</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-divider"></li>
+                <li><span class="sidebar-section-label">Usuarios</span></li>
+
+                <li>
+                    <a th:href="@{/admin/usuarios/}"
+                       th:classappend="${activePage == 'usuarios'} ? 'active'">
+                        <i class="ti ti-users"></i>
+                        <span class="nav-label">Usuarios</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/usuarios/premium/}"
+                       th:classappend="${activePage == 'usuariosPremium'} ? 'active'">
+                        <i class="ti ti-star"></i>
+                        <span class="nav-label">Usuarios Premium</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/usuarios/free/}"
+                       th:classappend="${activePage == 'usuariosFree'} ? 'active'">
+                        <i class="ti ti-user"></i>
+                        <span class="nav-label">Usuarios Free</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-divider"></li>
+                <li><span class="sidebar-section-label">Contenido</span></li>
+
+                <li>
+                    <a th:href="@{/admin/suscripciones/}"
+                       th:classappend="${activePage == 'suscripciones'} ? 'active'">
+                        <i class="ti ti-credit-card"></i>
+                        <span class="nav-label">Suscripciones</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/generos/}"
+                       th:classappend="${activePage == 'generos'} ? 'active'">
+                        <i class="ti ti-category "></i>
+                        <span class="nav-label">Géneros</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/artistas/}"
+                       th:classappend="${activePage == 'artistas'} ? 'active'">
+                        <i class="ti ti-microphone"></i>
+                        <span class="nav-label">Artistas</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/canciones/}"
+                       th:classappend="${activePage == 'canciones'} ? 'active'">
+                        <i class="ti ti-music"></i>
+                        <span class="nav-label">Canciones</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-divider"></li>
+                <li><span class="sidebar-section-label">Biblioteca</span></li>
+
+                <li>
+                    <a th:href="@{/admin/playlists/}"
+                       th:classappend="${activePage == 'playlists'} ? 'active'">
+                        <i class="ti ti-playlist"></i>
+                        <span class="nav-label">Playlists</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/albums/}"
+                       th:classappend="${activePage == 'albums'} ? 'active'">
+                        <i class="ti ti-disc"></i>
+                        <span class="nav-label">Álbums</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-logout">
+                <form th:action="@{/auth/logout}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit"
+                            onclick="return confirm('¿Seguro que deseas cerrar sesión?')">
+                        <i class="ti ti-logout"></i>
+                        <span class="nav-label">Cerrar Sesión</span>
+                    </button>
+                </form>
+            </div>
+
+        </nav>
+    </body>
+</html>

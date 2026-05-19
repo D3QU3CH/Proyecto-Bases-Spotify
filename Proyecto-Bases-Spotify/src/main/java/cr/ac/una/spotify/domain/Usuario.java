@@ -8,8 +8,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
-
-
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 @Table(name = "Usuario")
@@ -24,16 +24,25 @@ public class Usuario {
     private String nombre;
     private String correo;
     private String contrasena;
-    private String fechaRegistro;
+    private String tipoUsuario;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate fecha_registro;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate fecha_nacimiento;
 
     public Usuario() {
     }
 
-    public Usuario(String nombre, String correo, String contrasena, String fechaRegistro) {
+    public Usuario(String nombre, String correo, String contrasena,
+            LocalDate fecha_registro, LocalDate fecha_nacimiento, String tipoUsuario) {
         this.nombre = nombre;
         this.correo = correo;
         this.contrasena = contrasena;
-        this.fechaRegistro = fechaRegistro;
+        this.fecha_registro = fecha_registro;
+        this.fecha_nacimiento = fecha_nacimiento;
+        this.tipoUsuario = tipoUsuario;
     }
 
     public int getIdUsuario() {
@@ -68,16 +77,32 @@ public class Usuario {
         this.contrasena = contrasena;
     }
 
-    public String getFechaRegistro() {
-        return fechaRegistro;
+    public String getTipoUsuario() {
+        return tipoUsuario;
     }
 
-    public void setFechaRegistro(String fechaRegistro) {
-        this.fechaRegistro = fechaRegistro;
+    public void setTipoUsuario(String tipoUsuario) {
+        this.tipoUsuario = tipoUsuario;
+    }
+
+    public LocalDate getFecha_registro() {
+        return fecha_registro;
+    }
+
+    public void setFecha_registro(LocalDate fecha_registro) {
+        this.fecha_registro = fecha_registro;
+    }
+
+    public LocalDate getFecha_nacimiento() {
+        return fecha_nacimiento;
+    }
+
+    public void setFecha_nacimiento(LocalDate fecha_nacimiento) {
+        this.fecha_nacimiento = fecha_nacimiento;
     }
 
     @Override
     public String toString() {
-        return "Usuario{id=" + idUsuario + ", nombre=" + nombre + ", correo=" + correo + "}";
+        return "Usuario{id=" + idUsuario + ", nombre=" + nombre + ", correo=" + correo + ", tipo=" + tipoUsuario + "}";
     }
 }

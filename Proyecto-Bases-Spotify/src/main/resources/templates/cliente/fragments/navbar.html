@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head><title>navbar</title></head>
+    <body>
+        <header th:fragment="navbar" class="cliente-navbar">
+            <div class="navbar-brand">
+                <img th:src="@{/images/logo.png}" class="navbar-logo" alt="Spotify"/>
+                <span class="navbar-title">Spotify</span>
+            </div>
+            <div class="navbar-user">
+                <div class="navbar-avatar"
+                     th:text="${#strings.toUpperCase(#strings.substring(nombreUsuario, 0, 2))}">US</div>
+                <span class="navbar-username" th:text="${nombreUsuario}">Usuario</span>
+                <a th:href="@{/cliente/home}" class="nav-pill-active">
+                    <i class="ti ti-home" style="font-size:13px;"></i>
+                    Inicio
+                </a>
+                <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn-logout"
+                            onclick="return confirm('¿Seguro que deseas cerrar sesión?')">
+                        Cerrar Sesión
+                    </button>
+                </form>
+            </div>
+        </header>
+    </body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Registro - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png}"/>
+    </head>
+    <body class="registro-body">
+        <div class="registro-box">
+
+            <div class="registro-logo">
+                <img th:src="@{/images/logo2.png}" alt="Spotify"/>
+                <h1>Crear Cuenta</h1>
+            </div>
+
+            <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+
+            <form th:action="@{/auth/registro}" method="post"
+                  style="display:flex; flex-direction:column; gap:14px;">
+                <div class="form-grid">
+
+                    <div class="form-group form-full">
+                        <label class="form-label">Nombre completo</label>
+                        <input class="form-control" type="text" name="nombre"
+                               placeholder="Juan Pérez" required/>
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label class="form-label">Correo electrónico</label>
+                        <input class="form-control" type="email" name="correo"
+                               placeholder="correo@ejemplo.com" required/>
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label class="form-label">Contraseña</label>
+                        <input class="form-control" type="password" name="contrasena"
+                               placeholder="Mínimo 8 caracteres" minlength="8" required/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Fecha de nacimiento</label>
+                        <input class="form-control" type="date" name="fecha_nacimiento" required/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Plan</label>
+                        <select class="form-control" name="tipoUsuario" id="tipoUsuario"
+                                onchange="togglePlanFields(this.value)" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="FREE">Free</option>
+                            <option value="PREMIUM">Premium</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group form-full" id="fieldSaltos" style="display:none;">
+                        <label class="form-label">Cantidad de saltos</label>
+                        <input class="form-control" type="number" name="cantidadDeSaltos"
+                               placeholder="Máximo 6" min="0" max="6"/>
+                    </div>
+
+                    <div class="form-group form-full" id="fieldPremium" style="display:none;">
+                        <label class="form-label">Tipo de Premium</label>
+                        <select class="form-control" name="tipoDePremium">
+                            <option value="">Seleccionar...</option>
+                            <option value="Individual">Individual</option>
+                            <option value="Duo">Duo</option>
+                            <option value="Familiar">Familiar</option>
+                            <option value="Estudiante">Estudiante</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">
+                    Crear Cuenta
+                </button>
+            </form>
+
+            <div class="registro-footer">
+                ¿Ya tenés cuenta?
+                <a th:href="@{/auth/login}">Iniciá sesión</a>
+            </div>
+        </div>
+
+        <script th:src="@{/js/funciones.js}"></script>
+    </body>
+</html>

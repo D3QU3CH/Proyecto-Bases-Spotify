@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Home - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-navbar">
+        <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
+        <main class="cliente-main">
+
+            <div class="cliente-hero">
+                <div class="cliente-hero-top">
+                    <div>
+           
+                        <h1>Explorá música, artistas y tus playlists favoritas.</h1>
+                    </div>
+                    <div>
+                        <span th:if="${usuario.tipoUsuario == 'FREE'}" class="badge badge-gray">
+                            Free
+                        </span>
+                        <span th:if="${usuario.tipoUsuario == 'PREMIUM'}" class="badge badge-green">
+                            Premium
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="home-section-title">Explorar</p>
+
+            <div class="cliente-nav-grid-new">
+                <a th:href="@{/cliente/suscripciones/}" class="cliente-nav-card-new">
+                    <div class="cliente-card-icon-wrap">
+                        <i class="ti ti-credit-card"></i>
+                    </div>
+                    <span class="cliente-card-label">Suscripciones</span>
+                </a>
+                <a th:href="@{/cliente/artistas/}" class="cliente-nav-card-new">
+                    <div class="cliente-card-icon-wrap">
+                        <i class="ti ti-microphone"></i>
+                    </div>
+                    <span class="cliente-card-label">Artistas</span>
+                </a>
+                <a th:href="@{/cliente/canciones/}" class="cliente-nav-card-new">
+                    <div class="cliente-card-icon-wrap">
+                        <i class="ti ti-music"></i>
+                    </div>
+                    <span class="cliente-card-label">Canciones</span>
+                </a>
+                <a th:href="@{/cliente/playlists/}" class="cliente-nav-card-new">
+                    <div class="cliente-card-icon-wrap">
+                        <i class="ti ti-playlist"></i>
+                    </div>
+                    <span class="cliente-card-label">Playlists</span>
+                </a>
+                <a th:href="@{/cliente/albums/}" class="cliente-nav-card-new">
+                    <div class="cliente-card-icon-wrap">
+                        <i class="ti ti-disc"></i>
+                    </div>
+                    <span class="cliente-card-label">Álbums</span>
+                </a>
+            </div>
+
+        </main>
+    </body>
+</html>

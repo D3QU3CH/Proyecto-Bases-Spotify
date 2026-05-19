@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Home Admin - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-sidebar">
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+        <div class="main-content">
+            <main class="page-main">
+
+                <div class="home-hero">
+                    <div class="home-hero-text">
+                        <h1>Bienvenid@ al Panel de Administrador</h1>
+                        <p>Gestioná usuarios, contenido y suscripciones desde un solo lugar.</p>
+                    </div>
+                </div>
+
+                <div class="home-info-card">
+                    <h2>¿Qué podés administrar?</h2>
+                    <ul class="home-info-list">
+                        <li>Gestionar usuarios Free y Premium</li>
+                        <li>Administrar suscripciones activas</li>
+                        <li>Configurar géneros musicales</li>
+                        <li>Crear y editar perfiles de artistas</li>
+                        <li>Gestionar el catálogo de canciones</li>
+                        <li>Moderar playlists de usuarios</li>
+                        <li>Administrar álbumes y discografía</li>
+                        <li>Controlar el historial de facturación</li>
+                    </ul>
+                </div>
+
+            </main>
+        </div>
+    </body>
+</html>

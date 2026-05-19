@@ -1,0 +1,105 @@
+package cr.ac.una.spotify.config;
+
+import cr.ac.una.spotify.domain.Usuario;
+import cr.ac.una.spotify.domain.UsuarioFree;
+import cr.ac.una.spotify.repository.UsuarioRepository;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableWebSecurity
+public class AppConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(UsuarioRepository repo) {
+        return correo -> {
+            Usuario u = repo.findByCorreo(correo)
+                    .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + correo));
+
+            // "ADMIN" → "ROLE_ADMIN" | "FREE" → "ROLE_FREE" | "PREMIUM" → "ROLE_PREMIUM"
+            String rol = "ROLE_" + u.getTipoUsuario().toUpperCase();
+
+            return new User(u.getCorreo(), u.getContrasena(),
+                    List.of(new SimpleGrantedAuthority(rol)));
+        };
+    }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/cliente/**").hasAnyRole("FREE", "PREMIUM")
+                .anyRequest().authenticated()
+            )
+            .formLogin(form -> form
+                .loginPage("/auth/login")
+                .defaultSuccessUrl("/auth/", true)
+                .failureUrl("/auth/login?error")
+                .permitAll()
+            )
+            .logout(logout -> logout
+                .logoutUrl("/auth/logout")
+                .logoutSuccessUrl("/auth/login?logout=true")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+                .permitAll()
+            )
+            .exceptionHandling(ex -> ex
+                .accessDeniedPage("/auth/login")
+            );
+
+        return http.build();
+    }
+
+    @Bean
+    public CommandLineRunner initDatos(UsuarioRepository repo, PasswordEncoder encoder) {
+        return args -> {
+
+            // Admin
+            if (repo.findByCorreo("admin@spotify.com").isEmpty()) {
+                Usuario admin = new Usuario();
+                admin.setNombre("Admin Spotify");
+                admin.setCorreo("admin@spotify.com");
+                admin.setContrasena(encoder.encode("admin1234"));
+                admin.setTipoUsuario("ADMIN");
+                admin.setFecha_registro(LocalDate.now());
+                admin.setFecha_nacimiento(LocalDate.of(1990, 1, 1));
+                repo.save(admin);
+                System.out.println("✅ Admin creado:   admin@spotify.com / admin1234");
+            }
+
+            // Cliente Free de prueba
+            if (repo.findByCorreo("cliente@spotify.com").isEmpty()) {
+                UsuarioFree cliente = new UsuarioFree();
+                cliente.setNombre("Cliente Prueba");
+                cliente.setCorreo("cliente@spotify.com");
+                cliente.setContrasena(encoder.encode("cliente1234"));
+                cliente.setTipoUsuario("FREE");
+                cliente.setFecha_registro(LocalDate.now());
+                cliente.setFecha_nacimiento(LocalDate.of(2000, 6, 15));
+                cliente.setCantidadDeSaltos(6);
+                repo.save(cliente);
+                System.out.println("✅ Cliente creado: cliente@spotify.com / cliente1234");
+            }
+        };
+    }
+}
