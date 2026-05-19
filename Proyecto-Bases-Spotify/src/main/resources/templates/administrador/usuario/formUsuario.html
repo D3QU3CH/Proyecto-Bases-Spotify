@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title th:text="${formTitle} + ' - Spotify'">Usuario - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-sidebar">
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+        <div class="main-content">
+            <main class="page-main">
+
+                <!-- Header -->
+                <div class="page-header-enhanced">
+                    <div>
+                        <a th:href="@{/admin/usuarios/}" class="page-back">
+                            <i class="ti ti-arrow-left"></i> Usuarios
+                        </a>
+                        <h1 class="page-title-main" th:text="${formTitle}">Usuario</h1>
+                        <p class="page-title-sub">Completa los campos para guardar el registro.</p>
+                    </div>
+                </div>
+
+                <!-- Form Card -->
+                <div class="form-card">
+
+                    <!-- Error -->
+                    <div th:if="${error}" class="error-msg">
+                        <i class="ti ti-alert-circle"></i>
+                        <span th:text="${error}"></span>
+                    </div>
+
+                    <form th:action="@{/admin/usuarios/save}" th:object="${usuario}" method="post">
+                        <input type="hidden" th:field="*{idUsuario}"/>
+
+                        <!-- SECCIÓN: Información personal -->
+                        <div class="form-section">
+                            <span class="form-section-label">Información personal</span>
+                            <div class="form-grid">
+                                <div class="form-group form-full">
+                                    <label class="form-label" for="nombre">
+                                        <i class="ti ti-user"></i> Nombre de Usuario
+                                    </label>
+                                    <input type="text" id="nombre" th:field="*{nombre}"
+                                           class="form-control" placeholder="Ej. Juan García" required/>
+                                </div>
+                                <div class="form-group form-full">
+                                    <label class="form-label" for="correo">
+                                        <i class="ti ti-mail"></i> Correo electrónico
+                                    </label>
+                                    <input type="email" id="correo" th:field="*{correo}"
+                                           class="form-control" placeholder="correo@ejemplo.com" required/>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="fecha_nacimiento">
+                                        <i class="ti ti-cake"></i> Fecha de nacimiento
+                                    </label>
+                                    <input type="date" id="fecha_nacimiento" th:field="*{fecha_nacimiento}"
+                                           class="form-control" required/>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="fecha_registro">
+                                        <i class="ti ti-calendar-plus"></i> Fecha de registro
+                                    </label>
+                                    <input type="date" id="fecha_registro" th:field="*{fecha_registro}"
+                                           class="form-control" required/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECCIÓN: Acceso -->
+                        <div class="form-section">
+                            <span class="form-section-label">Acceso y permisos</span>
+                            <div class="form-group" style="margin-bottom: 14px;">
+                                <label class="form-label" for="contrasena">
+                                    <i class="ti ti-lock"></i> Contraseña
+                                </label>
+                                <input type="password" id="contrasena" th:field="*{contrasena}"
+                                       class="form-control" placeholder="Mínimo 8 caracteres" minlength="8"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="ti ti-shield-half"></i> Tipo de usuario
+                                </label>
+                                <div class="tipo-chips">
+                                    <label class="tipo-chip chip-free">
+                                        <input type="radio" th:field="*{tipoUsuario}" value="FREE"/>
+                                        <i class="ti ti-user"></i> Free
+                                    </label>
+                                    <label class="tipo-chip chip-premium">
+                                        <input type="radio" th:field="*{tipoUsuario}" value="PREMIUM"/>
+                                        <i class="ti ti-star"></i> Premium
+                                    </label>
+                                    <label class="tipo-chip chip-admin">
+                                        <input type="radio" th:field="*{tipoUsuario}" value="ADMIN"/>
+                                        <i class="ti ti-shield-check"></i> Admin
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti ti-device-floppy"></i> Guardar
+                            </button>
+                            <a th:href="@{/admin/usuarios/}" class="btn btn-secondary">
+                                <i class="ti ti-x"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+            </main>
+        </div>
+
+        <script th:src="@{/js/funciones.js}"></script>
+    </body>
+</html>

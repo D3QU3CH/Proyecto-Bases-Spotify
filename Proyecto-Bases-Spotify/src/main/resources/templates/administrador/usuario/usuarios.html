@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Usuarios - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-sidebar">
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+        <div class="main-content">
+            <main class="page-main">
+
+                <!-- Header -->
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title-main" th:text="${title}">Gestión de Usuarios</h1>
+                        <p class="page-title-sub">Administra los usuarios registrados en la plataforma.</p>
+                    </div>
+                    <a th:href="@{/admin/usuarios/add}" class="btn btn-primary">
+                        <i class="ti ti-user-plus"></i> Nuevo usuario
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green"><i class="ti ti-users"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" th:text="${#lists.size(usuarios)}">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-blue"><i class="ti ti-user"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value"
+                                 th:text="${#lists.size(usuarios.?[tipoUsuario == 'FREE'])}">0</div>
+                            <div class="stat-label">Free</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-yellow"><i class="ti ti-star"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value"
+                                 th:text="${#lists.size(usuarios.?[tipoUsuario == 'PREMIUM'])}">0</div>
+                            <div class="stat-label">Premium</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-red"><i class="ti ti-shield-check"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value"
+                                 th:text="${#lists.size(usuarios.?[tipoUsuario == 'ADMIN'])}">0</div>
+                            <div class="stat-label">Admin</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div th:if="${exitoso}" class="success-msg">
+                    <i class="ti ti-circle-check"></i>
+                    <span th:text="${exitoso}"></span>
+                </div>
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <!-- Table card -->
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <div class="table-toolbar-left">
+                            <div class="table-search">
+                                <i class="ti ti-search"></i>
+                                <input type="text" id="searchInput" placeholder="Buscar usuario..."/>
+                            </div>
+                            <span class="table-count" id="rowCount"></span>
+                        </div>
+                    </div>
+
+                    <table class="data-table" id="usuariosTable">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Correo</th>
+                                <th>Tipo</th>
+                                <th>Registro</th>
+                                <th>Nacimiento</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr th:each="u : ${usuarios}">
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar"
+                                             th:text="${#strings.substring(u.nombre, 0, 1).toUpperCase()}">?</div>
+                                        <span class="user-name" th:text="${u.nombre}">—</span>
+                                    </div>
+                                </td>
+                                <td th:text="${u.correo}">—</td>
+                                <td>
+                                    <span th:if="${u.tipoUsuario == 'FREE'}"
+                                          class="badge badge-free">
+                                        <i class="ti ti-user"></i> Free
+                                    </span>
+                                    <span th:if="${u.tipoUsuario == 'PREMIUM'}"
+                                          class="badge badge-premium">
+                                        <i class="ti ti-star"></i> Premium
+                                    </span>
+                                    <span th:if="${u.tipoUsuario == 'ADMIN'}"
+                                          class="badge badge-admin">
+                                        <i class="ti ti-shield-check"></i> Admin
+                                    </span>
+                                </td>
+                                <td th:text="${#temporals.format(u.fecha_registro, 'dd/MM/yyyy')}">—</td>
+                                <td th:text="${#temporals.format(u.fecha_nacimiento, 'dd/MM/yyyy')}">—</td>
+                                <td class="actions-cell">
+                                    <a th:href="@{/admin/usuarios/edit(id=${u.idUsuario})}"
+                                       class="btn-action btn-edit">
+                                        <i class="ti ti-pencil"></i> Editar
+                                    </a>
+                                    <a th:href="@{/admin/usuarios/delete(id=${u.idUsuario})}"
+                                       class="btn-action btn-delete"
+                                       onclick="return confirm('¿Eliminar este usuario?')">
+                                        <i class="ti ti-trash"></i> Eliminar
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <!-- Empty state -->
+                            <tr th:if="${#lists.isEmpty(usuarios)}" id="emptyRow">
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon"><i class="ti ti-users-minus"></i></div>
+                                        <h3>Sin usuarios registrados</h3>
+                                        <p>Crea el primer usuario con el botón de arriba.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </main>
+        </div>
+
+        <script th:src="@{/js/funciones.js}"></script>
+    </body>
+</html>
