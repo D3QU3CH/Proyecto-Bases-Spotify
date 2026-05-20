@@ -1,14 +1,18 @@
 package cr.ac.una.spotify.domain;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
@@ -32,8 +36,10 @@ public class Usuario {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fecha_nacimiento;
 
-    public Usuario() {
-    }
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
+    private List<Suscripcion> suscripciones;
+
+    public Usuario() {}
 
     public Usuario(String nombre, String correo, String contrasena,
             LocalDate fecha_registro, LocalDate fecha_nacimiento, String tipoUsuario) {
@@ -45,64 +51,33 @@ public class Usuario {
         this.tipoUsuario = tipoUsuario;
     }
 
-    public int getIdUsuario() {
-        return idUsuario;
-    }
+    public int getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(int idUsuario) { this.idUsuario = idUsuario; }
 
-    public void setIdUsuario(int idUsuario) {
-        this.idUsuario = idUsuario;
-    }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
 
-    public String getNombre() {
-        return nombre;
-    }
+    public String getCorreo() { return correo; }
+    public void setCorreo(String correo) { this.correo = correo; }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+    public String getContrasena() { return contrasena; }
+    public void setContrasena(String contrasena) { this.contrasena = contrasena; }
 
-    public String getCorreo() {
-        return correo;
-    }
+    public String getTipoUsuario() { return tipoUsuario; }
+    public void setTipoUsuario(String tipoUsuario) { this.tipoUsuario = tipoUsuario; }
 
-    public void setCorreo(String correo) {
-        this.correo = correo;
-    }
+    public LocalDate getFecha_registro() { return fecha_registro; }
+    public void setFecha_registro(LocalDate fecha_registro) { this.fecha_registro = fecha_registro; }
 
-    public String getContrasena() {
-        return contrasena;
-    }
+    public LocalDate getFecha_nacimiento() { return fecha_nacimiento; }
+    public void setFecha_nacimiento(LocalDate fecha_nacimiento) { this.fecha_nacimiento = fecha_nacimiento; }
 
-    public void setContrasena(String contrasena) {
-        this.contrasena = contrasena;
-    }
-
-    public String getTipoUsuario() {
-        return tipoUsuario;
-    }
-
-    public void setTipoUsuario(String tipoUsuario) {
-        this.tipoUsuario = tipoUsuario;
-    }
-
-    public LocalDate getFecha_registro() {
-        return fecha_registro;
-    }
-
-    public void setFecha_registro(LocalDate fecha_registro) {
-        this.fecha_registro = fecha_registro;
-    }
-
-    public LocalDate getFecha_nacimiento() {
-        return fecha_nacimiento;
-    }
-
-    public void setFecha_nacimiento(LocalDate fecha_nacimiento) {
-        this.fecha_nacimiento = fecha_nacimiento;
-    }
+    public List<Suscripcion> getSuscripciones() { return suscripciones; }
+    public void setSuscripciones(List<Suscripcion> suscripciones) { this.suscripciones = suscripciones; }
 
     @Override
     public String toString() {
-        return "Usuario{id=" + idUsuario + ", nombre=" + nombre + ", correo=" + correo + ", tipo=" + tipoUsuario + "}";
+        return "Usuario{id=" + idUsuario + ", nombre=" + nombre + 
+               ", correo=" + correo + ", tipo=" + tipoUsuario + "}";
     }
 }

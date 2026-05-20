@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Suscripciones - Spotify Admin</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-sidebar">
+
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+        <div class="main-content">
+            <main class="page-main">
+
+                <div th:if="${exito}" class="success-msg">
+                    <i class="ti ti-circle-check"></i>
+                    <span th:text="${exito}"></span>
+                </div>
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <!-- PLANES DEL ADMIN -->
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title-main">Planes de Suscripción</h1>
+                        <p class="page-title-sub">Administrá los planes disponibles para los usuarios</p>
+                    </div>
+                    <a th:href="@{/admin/suscripciones/nuevo}" class="btn btn-primary">
+                        <i class="ti ti-plus"></i> Nuevo Plan
+                    </a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(planes)}" class="table-card" style="margin-bottom:32px;">
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="ti ti-credit-card"></i></div>
+                        <h3>No hay planes creados</h3>
+                        <p>Creá el primer plan para que los usuarios puedan suscribirse.</p>
+                    </div>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(planes)}"
+                     style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:16px; margin-bottom:32px;">
+
+                    <div th:each="p : ${planes}" class="stat-card"
+                         style="flex-direction:column; align-items:flex-start; gap:10px; padding:20px;">
+
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div th:if="${p.tipo == 'PREMIUM'}" class="stat-icon stat-icon-yellow">
+                                <i class="ti ti-star"></i>
+                            </div>
+                            <div th:if="${p.tipo == 'FREE'}" class="stat-icon stat-icon-blue">
+                                <i class="ti ti-user"></i>
+                            </div>
+                            <div>
+                                <div class="user-name" th:text="${p.nombre}">Plan</div>
+                                <div class="stat-label"
+                                     th:text="'₡' + ${#numbers.formatDecimal(p.precio, 1, 2)} + ' / ' + ${p.cantidad} + ' mes(es)'">
+                                </div>
+                            </div>
+                        </div>
+
+                        <span th:if="${p.tipo == 'PREMIUM'}" class="badge badge-premium">
+                            <i class="ti ti-star"></i> Premium
+                        </span>
+                        <span th:if="${p.tipo == 'FREE'}" class="badge badge-free">Free</span>
+
+                        <div class="actions-cell" style="width:100%;">
+                            <a th:href="@{/admin/suscripciones/editar(id=${p.id})}"
+                               class="btn-action btn-edit">
+                                <i class="ti ti-pencil"></i> Editar
+                            </a>
+                            <a th:href="@{/admin/suscripciones/eliminar(id=${p.id})}"
+                               class="btn-action btn-delete"
+                               th:data-nombre="${p.nombre}"
+                               onclick="return confirm('¿Eliminar el plan ' + this.getAttribute('data-nombre') + '?')">
+                                <i class="ti ti-trash"></i> Eliminar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUSCRIPCIONES DE USUARIOS -->
+                <div class="page-header" style="margin-top:16px;">
+                    <div>
+                        <h1 class="page-title-main">Suscripciones de Usuarios</h1>
+                        <p class="page-title-sub">Visualizá las suscripciones activas de todos los usuarios</p>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-yellow"><i class="ti ti-star"></i></div>
+                        <div>
+                            <div class="stat-value" th:text="${totalPremium}">0</div>
+                            <div class="stat-label">Premium</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-blue"><i class="ti ti-user"></i></div>
+                        <div>
+                            <div class="stat-value" th:text="${totalFree}">0</div>
+                            <div class="stat-label">Free</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green"><i class="ti ti-circle-check"></i></div>
+                        <div>
+                            <div class="stat-value" th:text="${totalActivas}">0</div>
+                            <div class="stat-label">Activas</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-red"><i class="ti ti-credit-card"></i></div>
+                        <div>
+                            <div class="stat-value" th:text="${totalRegistros}">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
+                    <a th:href="@{/admin/suscripciones/}"
+                       th:classappend="${tipoFiltro == ''} ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'">
+                        Todos
+                    </a>
+                    <a th:href="@{/admin/suscripciones/(tipo=PREMIUM)}"
+                       th:classappend="${tipoFiltro == 'PREMIUM'} ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'">
+                        <i class="ti ti-star"></i> Premium
+                    </a>
+                    <a th:href="@{/admin/suscripciones/(tipo=FREE)}"
+                       th:classappend="${tipoFiltro == 'FREE'} ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'">
+                        <i class="ti ti-user"></i> Free
+                    </a>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <div class="table-toolbar-left">
+                            <div class="table-search">
+                                <i class="ti ti-search"></i>
+                                <input type="text" id="buscador"
+                                       placeholder="Buscar usuario o plan..." autocomplete="off"/>
+                            </div>
+                            <span class="table-count"
+                                  th:text="${totalRegistros} + ' registros'">0 registros</span>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(suscripciones)}" class="empty-state">
+                        <div class="empty-state-icon"><i class="ti ti-credit-card"></i></div>
+                        <h3>No hay suscripciones registradas</h3>
+                        <p>Los usuarios aún no han contratado ningún plan.</p>
+                    </div>
+
+                    <table class="data-table" th:if="${!#lists.isEmpty(suscripciones)}">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Usuario</th>
+                                <th>Plan</th>
+                                <th>Tipo</th>
+                                <th>Precio</th>
+                                <th>Inicio</th>
+                                <th>Vence</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaBody">
+                            <tr th:each="s, iter : ${suscripciones}">
+                                <td th:text="${iter.index + 1}">1</td>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar"><i class="ti ti-user"></i></div>
+                                        <span class="user-name" th:text="${s.nombreUsuario}">Usuario</span>
+                                    </div>
+                                </td>
+                                <td th:text="${s.nombre}">Plan</td>
+                                <td>
+                                    <span th:if="${s.tipo == 'PREMIUM'}" class="badge badge-premium">
+                                        <i class="ti ti-star"></i> Premium
+                                    </span>
+                                    <span th:if="${s.tipo == 'FREE'}" class="badge badge-free">
+                                        <i class="ti ti-user"></i> Free
+                                    </span>
+                                </td>
+                                <td th:text="'₡' + ${#numbers.formatDecimal(s.precio, 1, 2)}">₡0.00</td>
+                                <td th:text="${#temporals.format(s.fechaInicio, 'dd/MM/yyyy')}">-</td>
+                                <td th:text="${#temporals.format(s.fechaFin, 'dd/MM/yyyy')}">-</td>
+                                <td>
+                                    <span th:if="${s.activa}" class="badge badge-green">
+                                        <i class="ti ti-circle-check"></i> Activa
+                                    </span>
+                                    <span th:unless="${s.activa}" class="badge badge-red">
+                                        <i class="ti ti-circle-x"></i> Vencida
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </main>
+        </div>
+
+        <script>
+            document.getElementById('buscador').addEventListener('input', function () {
+                const q = this.value.toLowerCase();
+                document.querySelectorAll('#tablaBody tr').forEach(row => {
+                    row.classList.toggle('hidden-row',
+                            !row.textContent.toLowerCase().includes(q));
+                });
+            });
+        </script>
+    </body>
+</html>
