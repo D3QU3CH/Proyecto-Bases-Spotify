@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${artista.idArtista == null} ? 'Nuevo Artista' : 'Editar Artista'">Artista - Spotify Admin</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+</head>
+<body class="with-sidebar">
+
+    <!-- Sidebar compartido -->
+    <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-content">
+        <main class="page-main">
+
+            <!-- Encabezado -->
+            <div class="page-header">
+                <div class="page-header-text">
+                    <h1>
+                        <i class="ti ti-microphone"></i>
+                        <span th:text="${artista.idArtista == null} ? 'Nuevo Artista' : 'Editar Artista'"></span>
+                    </h1>
+                    <p th:text="${artista.idArtista == null}
+                        ? 'Completá los datos para registrar un nuevo artista.'
+                        : 'Modificá los datos del artista.'">
+                    </p>
+                </div>
+                <!-- Botón volver -->
+                <a th:href="@{/admin/artistas/}" class="btn btn-secondary">
+                    <i class="ti ti-arrow-left"></i> Volver
+                </a>
+            </div>
+
+            <!-- Formulario -->
+            <div class="form-card">
+                <form th:action="${artista.idArtista == null}
+                          ? @{/admin/artistas/crear}
+                          : @{/admin/artistas/editar/{id}(id=${artista.idArtista})}"
+                      th:object="${artista}"
+                      method="post">
+
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                    <!-- Campo: Nombre -->
+                    <div class="form-group">
+                        <label for="nombre">
+                            <i class="ti ti-user"></i> Nombre del Artista
+                        </label>
+                        <input type="text"
+                               id="nombre"
+                               th:field="*{nombre}"
+                               class="form-control"
+                               placeholder="Ej: Bad Bunny"
+                               required/>
+                        <!-- Error de validación -->
+                        <span th:if="${#fields.hasErrors('nombre')}"
+                              th:errors="*{nombre}"
+                              class="form-error">
+                        </span>
+                    </div>
+
+                    <!-- Campo: País -->
+                    <div class="form-group">
+                        <label for="pais">
+                            <i class="ti ti-world"></i> País
+                        </label>
+                        <input type="text"
+                               id="pais"
+                               th:field="*{pais}"
+                               class="form-control"
+                               placeholder="Ej: Puerto Rico"
+                               required/>
+                        <span th:if="${#fields.hasErrors('pais')}"
+                              th:errors="*{pais}"
+                              class="form-error">
+                        </span>
+                    </div>
+
+                    <!-- Campo: Géneros (atributo multivalorado) -->
+                    <!-- Se manejan como checkboxes desde la lista de géneros disponibles -->
+                    <div class="form-group">
+                        <label><i class="ti ti-category"></i> Géneros Musicales</label>
+                        <div class="checkbox-grid">
+                            <label th:each="genero : ${generosDisponibles}" class="checkbox-item">
+                                <input type="checkbox"
+                                       name="generosMusicales"
+                                       th:value="${genero.nombre}"
+                                       th:checked="${artista.generosMusicales != null
+                                                    and artista.generosMusicales.contains(genero.nombre)}"/>
+                                <span th:text="${genero.nombre}"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="form-actions">
+                        <a th:href="@{/admin/artistas/}" class="btn btn-secondary">
+                            <i class="ti ti-x"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ti ti-device-floppy"></i>
+                            <span th:text="${artista.idArtista == null} ? 'Guardar Artista' : 'Actualizar Artista'"></span>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>

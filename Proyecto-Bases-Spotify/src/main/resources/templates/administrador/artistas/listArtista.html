@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Artistas - Spotify Admin</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+</head>
+<body class="with-sidebar">
+
+    <!-- Sidebar compartido -->
+    <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-content">
+        <main class="page-main">
+
+            <!-- Encabezado de página -->
+            <div class="page-header">
+                <div class="page-header-text">
+                    <h1><i class="ti ti-microphone"></i> Artistas</h1>
+                    <p>Administrá el catálogo de artistas registrados en la plataforma.</p>
+                </div>
+                <a th:href="@{/admin/artistas/crear}" class="btn btn-primary">
+                    <i class="ti ti-plus"></i> Nuevo Artista
+                </a>
+            </div>
+
+            <!-- Mensaje de éxito/error (flash) -->
+            <div th:if="${mensaje}" class="alert alert-success">
+                <i class="ti ti-circle-check"></i>
+                <span th:text="${mensaje}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-error">
+                <i class="ti ti-alert-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- Tabla de artistas -->
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>País</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Si no hay artistas -->
+                        <tr th:if="${#lists.isEmpty(artistas)}">
+                            <td colspan="5" class="table-empty">
+                                <i class="ti ti-mood-empty"></i>
+                                No hay artistas registrados todavía.
+                            </td>
+                        </tr>
+
+                        <!-- Fila por cada artista -->
+                        <tr th:each="artista : ${artistas}">
+                            <td>
+                                <span class="table-name">
+                                    <i class="ti ti-microphone-2"></i>
+                                    <span th:text="${artista.nombre}"></span>
+                                </span>
+                            </td>
+                            <td th:text="${artista.pais}"></td>
+                          
+                            <td class="table-actions">
+                                <!-- Editar -->
+                                <a th:href="@{/admin/artistas/editar/{id}(id=${artista.idArtista})}"
+                                   class="btn btn-sm btn-secondary"
+                                   title="Editar">
+                                    <i class="ti ti-pencil"></i> Editar
+                                </a>
+                                <!-- Eliminar -->
+                                <form th:action="@{/admin/artistas/eliminar/{id}(id=${artista.idArtista})}"
+                                      method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('¿Seguro que querés eliminar este artista?')">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                        <i class="ti ti-trash"></i> Eliminar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>

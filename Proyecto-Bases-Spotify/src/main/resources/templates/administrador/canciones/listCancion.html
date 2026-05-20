@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Canciones - Spotify Admin</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+</head>
+<body class="with-sidebar">
+
+    <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-content">
+        <main class="page-main">
+
+            <div class="page-header">
+                <div class="page-header-text">
+                    <h1><i class="ti ti-music"></i> Canciones</h1>
+                    <p>Administrá el catálogo de canciones de la plataforma.</p>
+                </div>
+                <a th:href="@{/admin/canciones/crear}" class="btn btn-primary">
+                    <i class="ti ti-plus"></i> Nueva Canción
+                </a>
+            </div>
+
+            <div th:if="${mensaje}" class="alert alert-success">
+                <i class="ti ti-circle-check"></i>
+                <span th:text="${mensaje}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-error">
+                <i class="ti ti-alert-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Duración</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(canciones)}">
+                            <td colspan="4" class="table-empty">
+                                <i class="ti ti-mood-empty"></i>
+                                No hay canciones registradas todavía.
+                            </td>
+                        </tr>
+                        <tr th:each="cancion : ${canciones}">
+                            <td>
+                                <span class="table-name">
+                                    <i class="ti ti-music-note"></i>
+                                    <span th:text="${cancion.titulo}"></span>
+                                </span>
+                            </td>
+                            <td th:text="${cancion.duracionFormateada}"></td>
+                            <td class="table-actions">
+                                <a th:href="@{/admin/canciones/editar/{id}(id=${cancion.idCancion})}"
+                                   class="btn btn-sm btn-secondary">
+                                    <i class="ti ti-pencil"></i> Editar
+                                </a>
+                                <form th:action="@{/admin/canciones/eliminar/{id}(id=${cancion.idCancion})}"
+                                      method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('¿Seguro que querés eliminar esta canción?')">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="ti ti-trash"></i> Eliminar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>
