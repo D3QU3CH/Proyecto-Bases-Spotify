@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Mis Suscripciones - Spotify</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+</head>
+<body class="with-navbar">
+    <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
+    <main class="cliente-main">
+
+        <!-- Mensajes flash -->
+        <div th:if="${exito}" class="success-msg">
+            <i class="ti ti-circle-check"></i>
+            <span th:text="${exito}"></span>
+        </div>
+        <div th:if="${error}" class="error-msg">
+            <i class="ti ti-alert-circle"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- MI SUSCRIPCIÓN ACTUAL -->
+        <div class="cliente-hero">
+            <div class="cliente-hero-top">
+                <h1>Mi Suscripción</h1>
+            </div>
+        </div>
+
+        <!-- Sin suscripción activa -->
+        <div th:if="${suscripcionActual == null}" class="table-card" style="margin-bottom:32px;">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="ti ti-credit-card"></i></div>
+                <h3>No tenés una suscripción activa</h3>
+                <p>Elegí un plan de los disponibles abajo.</p>
+            </div>
+        </div>
+
+        <!-- Con suscripción activa -->
+        <div th:if="${suscripcionActual != null}"
+             class="stat-card" style="flex-direction:column; align-items:flex-start; gap:12px; padding:22px; margin-bottom:32px;">
+
+            <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div th:if="${suscripcionActual.tipo == 'PREMIUM'}" class="stat-icon stat-icon-yellow">
+                        <i class="ti ti-star"></i>
+                    </div>
+                    <div th:if="${suscripcionActual.tipo == 'FREE'}" class="stat-icon stat-icon-blue">
+                        <i class="ti ti-user"></i>
+                    </div>
+                    <div>
+                        <div class="user-name" th:text="${suscripcionActual.nombre}">Plan</div>
+                        <span th:if="${suscripcionActual.tipo == 'PREMIUM'}" class="badge badge-premium">
+                            <i class="ti ti-star"></i> Premium
+                        </span>
+                        <span th:if="${suscripcionActual.tipo == 'FREE'}" class="badge badge-free">Free</span>
+                    </div>
+                </div>
+                <span th:if="${suscripcionActual.activa}" class="badge badge-green">
+                    <i class="ti ti-circle-check"></i> Activa
+                </span>
+                <span th:unless="${suscripcionActual.activa}" class="badge badge-red">
+                    <i class="ti ti-circle-x"></i> Vencida
+                </span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:6px; width:100%; font-size:13px; color:var(--sub);">
+                <div style="display:flex; justify-content:space-between;">
+                    <span><i class="ti ti-coin" style="margin-right:5px;"></i>Precio</span>
+                    <span style="color:var(--text); font-weight:700;"
+                          th:text="'₡' + ${#numbers.formatDecimal(suscripcionActual.precio, 1, 2)}">₡0</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span><i class="ti ti-calendar"></i> Inicio</span>
+                    <span th:text="${#temporals.format(suscripcionActual.fechaInicio, 'dd/MM/yyyy')}">-</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span><i class="ti ti-calendar-event"></i> Vence</span>
+                    <span th:text="${#temporals.format(suscripcionActual.fechaFin, 'dd/MM/yyyy')}">-</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span><i class="ti ti-clock"></i> Duración</span>
+                    <span th:text="${suscripcionActual.cantidad} + ' mes(es)'">-</span>
+                </div>
+            </div>
+
+            <div style="width:100%; padding-top:8px; border-top:1px solid var(--border);">
+                <form th:action="@{/cliente/suscripciones/cancelar}" method="post"
+                      onsubmit="return confirm('¿Cancelar tu suscripción actual?')">
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="ti ti-x"></i> Cancelar suscripción
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PLANES DISPONIBLES -->
+        <h2 style="margin-bottom:16px; font-size:18px;">Suscripciones disponibles</h2>
+
+        <div th:if="${#lists.isEmpty(planes)}" class="table-card">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="ti ti-mood-empty"></i></div>
+                <h3>No hay planes disponibles</h3>
+                <p>El administrador aún no ha creado ningún plan.</p>
+            </div>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(planes)}"
+             style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:16px;">
+
+            <div th:each="p : ${planes}" class="stat-card"
+                 style="flex-direction:column; align-items:flex-start; gap:10px; padding:20px;">
+
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div th:if="${p.tipo == 'PREMIUM'}" class="stat-icon stat-icon-yellow">
+                        <i class="ti ti-star"></i>
+                    </div>
+                    <div th:if="${p.tipo == 'FREE'}" class="stat-icon stat-icon-blue">
+                        <i class="ti ti-user"></i>
+                    </div>
+                    <div>
+                        <div class="user-name" th:text="${p.nombre}">Plan</div>
+                        <div class="stat-label"
+                             th:text="'₡' + ${#numbers.formatDecimal(p.precio, 1, 2)} + ' / ' + ${p.cantidad} + ' mes(es)'">
+                        </div>
+                    </div>
+                </div>
+
+                <span th:if="${p.tipo == 'PREMIUM'}" class="badge badge-premium">
+                    <i class="ti ti-star"></i> Premium
+                </span>
+                <span th:if="${p.tipo == 'FREE'}" class="badge badge-free">Free</span>
+
+                <a th:href="@{/cliente/suscripciones/confirmar(idPlan=${p.id})}"
+                   class="btn btn-primary btn-sm" style="width:100%; text-align:center;">
+                    <i class="ti ti-credit-card"></i> Contratar
+                </a>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

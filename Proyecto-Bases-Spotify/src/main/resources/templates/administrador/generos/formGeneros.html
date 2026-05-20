@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title th:text="${modoEdicion} ? 'Editar Género' : 'Nuevo Género'">Género - Spotify Admin</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-sidebar">
+
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+        <div class="main-content">
+            <main class="page-main">
+
+                <!-- Encabezado -->
+                <div class="page-header-enhanced">
+                    <div>
+                        <a th:href="@{/admin/generos/}" class="page-back">
+                            <i class="ti ti-arrow-left"></i> Volver a Géneros
+                        </a>
+                        <h1 class="page-title-main"
+                            th:text="${modoEdicion} ? 'Editar Género' : 'Nuevo Género'">Género</h1>
+                        <p class="page-title-sub"
+                           th:text="${modoEdicion} ? 'Modificá el nombre del género' : 'Registrá un nuevo género musical'">
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mensaje de error -->
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <!-- Formulario -->
+                <div class="form-card">
+
+                    <form th:action="${modoEdicion} ? @{/admin/generos/actualizar} : @{/admin/generos/guardar}"
+                          method="post">
+
+                        <input type="hidden" th:if="${modoEdicion}" name="id" th:value="${genero.id}"/>
+
+                        <div class="form-section">
+                            <span class="form-section-label">
+                                <i class="ti ti-category"></i> Información del Género
+                            </span>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="ti ti-music"></i> Nombre del Género
+                                </label>
+                                <input type="text"
+                                       name="nombre"
+                                       class="form-control"
+                                       placeholder="Ej: Rock, Pop, Jazz..."
+                                       th:value="${genero.nombre}"
+                                       required
+                                       maxlength="100"
+                                       autofocus/>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti ti-device-floppy"></i>
+                                <span th:text="${modoEdicion} ? 'Actualizar' : 'Guardar'">Guardar</span>
+                            </button>
+                            <a th:href="@{/admin/generos/}" class="btn btn-secondary">
+                                <i class="ti ti-x"></i> Cancelar
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+
+            </main>
+        </div>
+    </body>
+</html>

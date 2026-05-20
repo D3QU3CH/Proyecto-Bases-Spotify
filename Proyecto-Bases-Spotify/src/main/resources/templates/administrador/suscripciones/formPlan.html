@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${modoEdicion} ? 'Editar Plan' : 'Nuevo Plan'">Plan</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+</head>
+<body class="with-sidebar">
+    <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <main class="page-main">
+            <div class="page-header-enhanced">
+                <div>
+                    <a th:href="@{/admin/suscripciones/}" class="page-back">
+                        <i class="ti ti-arrow-left"></i> Volver
+                    </a>
+                    <h1 class="page-title-main" th:text="${modoEdicion} ? 'Editar Plan' : 'Nuevo Plan'">Plan</h1>
+                    <p class="page-title-sub">Configurá los detalles del plan de suscripción</p>
+                </div>
+            </div>
+
+            <div th:if="${error}" class="error-msg">
+                <i class="ti ti-alert-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <div class="form-card">
+                <form th:action="${modoEdicion} ? @{/admin/suscripciones/actualizar} : @{/admin/suscripciones/guardar}"
+                      method="post">
+                    <input type="hidden" th:if="${modoEdicion}" name="id" th:value="${plan.id}"/>
+
+                    <div class="form-section">
+                        <span class="form-section-label">
+                            <i class="ti ti-credit-card"></i> Información del Plan
+                        </span>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label"><i class="ti ti-tag"></i> Nombre del Plan</label>
+                                <input type="text" name="nombre" class="form-control"
+                                       placeholder="Ej: Premium Individual"
+                                       th:value="${plan.nombre}"
+                                       required maxlength="50" autofocus/>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label"><i class="ti ti-list"></i> Tipo</label>
+                                <div class="tipo-chips">
+                                    <label class="tipo-chip chip-premium">
+                                        <input type="radio" name="tipo" value="PREMIUM"
+                                               th:checked="${plan.tipo == 'PREMIUM' or plan.tipo == null}"/>
+                                        <i class="ti ti-star"></i> Premium
+                                    </label>
+                                    <label class="tipo-chip chip-free">
+                                        <input type="radio" name="tipo" value="FREE"
+                                               th:checked="${plan.tipo == 'FREE'}"/>
+                                        <i class="ti ti-user"></i> Free
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label"><i class="ti ti-coin"></i> Precio mensual (₡)</label>
+                                <input type="number" name="precio" class="form-control"
+                                       placeholder="0.00"
+                                       th:value="${plan.precio}"
+                                       step="0.01" min="0" required/>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label"><i class="ti ti-calendar-stats"></i> Duración (meses)</label>
+                                <input type="number" name="cantidad" class="form-control"
+                                       placeholder="1"
+                                       th:value="${plan.cantidad > 0 ? plan.cantidad : 1}"
+                                       min="1" max="60" required/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ti ti-device-floppy"></i>
+                            <span th:text="${modoEdicion} ? 'Actualizar' : 'Guardar'">Guardar</span>
+                        </button>
+                        <a th:href="@{/admin/suscripciones/}" class="btn btn-secondary">
+                            <i class="ti ti-x"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

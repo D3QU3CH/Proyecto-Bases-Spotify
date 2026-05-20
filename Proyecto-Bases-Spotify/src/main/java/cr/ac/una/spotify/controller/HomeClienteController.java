@@ -24,9 +24,7 @@ public class HomeClienteController {
         model.addAttribute("nombreUsuario", usuario.getNombre());
         model.addAttribute("usuario",       usuario);
 
-        // promoActiva se puede agregar aquí cuando exista el servicio de promos
-        // model.addAttribute("promoActiva", promoActiva);
-
+       
         return "cliente/home/index";
     }
 }
