@@ -1,4 +1,4 @@
-package cr.ac.una.spotify.controller;
+package cr.ac.una.spotify.controller.admin;
 
 import cr.ac.una.spotify.domain.Artista;
 import cr.ac.una.spotify.services.ArtistaServices;
