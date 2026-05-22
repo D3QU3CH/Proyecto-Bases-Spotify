@@ -1608,3 +1608,55 @@ tr.hidden-row {
         padding: 24px 20px;
     }
 }
+
+/* ── Suscripción selector ───────────────────────────── */
+.suscripcion-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.suscripcion-opcion input[type="radio"] {
+    display: none;
+}
+
+.suscripcion-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 20px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    min-width: 120px;
+    background: var(--surface);
+}
+
+.suscripcion-opcion input[type="radio"]:checked + .suscripcion-card {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.suscripcion-card:hover {
+    border-color: var(--accent);
+}
+
+.sus-nombre {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.sus-precio {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.sus-duracion {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}

@@ -1,18 +1,31 @@
 package cr.ac.una.spotify.services;
 
+import cr.ac.una.spotify.domain.Suscripcion;
 import cr.ac.una.spotify.domain.Usuario;
+import cr.ac.una.spotify.domain.UsuarioFree;
+import cr.ac.una.spotify.domain.UsuarioPremium;
+import cr.ac.una.spotify.repository.UsuarioFreeRepository;
+import cr.ac.una.spotify.repository.UsuarioPremiumRepository;
 import cr.ac.una.spotify.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UsuarioServices implements CRUD<Usuario> {
 
     @Autowired
     private UsuarioRepository dao;
+
+    @Autowired
+    private UsuarioFreeServices usuarioFreeServices;
+
+    @Autowired
+    private UsuarioPremiumServices usuarioPremiumServices;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -24,7 +37,10 @@ public class UsuarioServices implements CRUD<Usuario> {
 
     @Override
     public void delete(int id) {
-        dao.deleteById(id);
+        Usuario u = dao.findById(id).orElse(null);
+        if (u != null) {
+            dao.delete(u);
+        }
     }
 
     @Override
@@ -38,9 +54,6 @@ public class UsuarioServices implements CRUD<Usuario> {
     }
 
     public void registrar(Usuario usuario) {
-        if (dao.existsByCorreo(usuario.getCorreo())) {
-            throw new IllegalArgumentException("El correo ya está registrado.");
-        }
         usuario.setContrasena(passwordEncoder.encode(usuario.getContrasena()));
         dao.save(usuario);
     }
@@ -48,7 +61,13 @@ public class UsuarioServices implements CRUD<Usuario> {
     public Usuario getByCorreo(String correo) {
         return dao.findByCorreo(correo).orElse(null);
     }
-
+    
+    // getSuscripcionDeUsuario: ahora se consulta por el service, no por instanceof
+    public Suscripcion getSuscripcion(int idUsuario) {
+        UsuarioPremium up = usuarioPremiumServices.getById(idUsuario);
+        return up != null ? up.getSuscripcion() : null;
+    }
+    
     public String validar(Usuario u, boolean esNuevo) {
 
         if (u.getNombre() == null || u.getNombre().trim().length() < 2) {
@@ -103,5 +122,37 @@ public class UsuarioServices implements CRUD<Usuario> {
             return "El usuario no existe.";
         }
         return null;
+    }
+
+    @Transactional
+    public void cambiarTipo(Usuario datos, String contrasenaNueva,
+            Integer idSuscripcion, SuscripcionService suscripcionService) {
+
+        Usuario padre = dao.findById(datos.getIdUsuario()).orElse(null);
+        String tipoAnterior = padre.getTipoUsuario();
+        String tipoNuevo = datos.getTipoUsuario();
+
+        padre.setNombre(datos.getNombre());
+        padre.setCorreo(datos.getCorreo());
+        padre.setFecha_nacimiento(datos.getFecha_nacimiento());
+        padre.setFecha_registro(datos.getFecha_registro());
+        padre.setContrasena(contrasenaNueva);
+        padre.setTipoUsuario(tipoNuevo);
+        dao.save(padre);
+
+        switch (tipoAnterior) {
+            case "FREE" ->
+                usuarioFreeServices.eliminar(padre.getIdUsuario());
+            case "PREMIUM" ->
+                usuarioPremiumServices.eliminar(padre.getIdUsuario());
+        }
+
+        switch (tipoNuevo) {
+            case "FREE" ->
+                usuarioFreeServices.agregar(padre);
+            case "PREMIUM" ->
+                usuarioPremiumServices.agregar(padre,
+                        suscripcionService.obtenerPorId(idSuscripcion));
+        }
     }
 }

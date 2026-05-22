@@ -1,23 +1,18 @@
 package cr.ac.una.spotify.domain;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
-import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 @Table(name = "Usuario")
-@Inheritance(strategy = InheritanceType.JOINED)
 public class Usuario {
 
     @Id
@@ -28,16 +23,14 @@ public class Usuario {
     private String nombre;
     private String correo;
     private String contrasena;
+    
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate fecha_nacimiento;
+    
     private String tipoUsuario;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fecha_registro;
-
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate fecha_nacimiento;
-
-    @OneToMany(mappedBy = "usuario", cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
-    private List<Suscripcion> suscripciones;
 
     public Usuario() {}
 
@@ -71,9 +64,6 @@ public class Usuario {
 
     public LocalDate getFecha_nacimiento() { return fecha_nacimiento; }
     public void setFecha_nacimiento(LocalDate fecha_nacimiento) { this.fecha_nacimiento = fecha_nacimiento; }
-
-    public List<Suscripcion> getSuscripciones() { return suscripciones; }
-    public void setSuscripciones(List<Suscripcion> suscripciones) { this.suscripciones = suscripciones; }
 
     @Override
     public String toString() {

@@ -1,36 +1,55 @@
 package cr.ac.una.spotify.domain;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "UsuarioPremium")
-public class UsuarioPremium extends Usuario {
+public class UsuarioPremium {
 
-    private String tipoDePremium;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario")
+    private Usuario usuario;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_suscripcion")
+    private Suscripcion suscripcion;
 
     public UsuarioPremium() {
     }
 
-    public UsuarioPremium(String nombre, String correo, String contrasena,
-            LocalDate fecha_registro, LocalDate fecha_nacimiento,
-            String tipoUsuario, String tipoDePremium) {
-        super(nombre, correo, contrasena, fecha_registro, fecha_nacimiento, tipoUsuario);
-        this.tipoDePremium = tipoDePremium;
+    public int getId() {
+        return id;
     }
 
-    public String getTipoDePremium() {
-        return tipoDePremium;
+    public void setId(int id) {
+        this.id = id;
     }
 
-    public void setTipoDePremium(String tipoDePremium) {
-        this.tipoDePremium = tipoDePremium;
+    public Usuario getUsuario() {
+        return usuario;
     }
 
-    @Override
-    public String toString() {
-        return "UsuarioPremium{id=" + getIdUsuario() + ", nombre=" + getNombre()
-                + ", tipo=" + tipoDePremium + "}";
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    public Suscripcion getSuscripcion() {
+        return suscripcion;
+    }
+
+    public void setSuscripcion(Suscripcion suscripcion) {
+        this.suscripcion = suscripcion;
     }
 }

@@ -101,16 +101,40 @@
                             </div>
                         </div>
 
-                        <!-- Actions -->
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="ti ti-device-floppy"></i> Guardar
-                            </button>
-                            <a th:href="@{/admin/usuarios/}" class="btn btn-secondary">
-                                <i class="ti ti-x"></i> Cancelar
-                            </a>
-                        </div>
+                        <!-- SECCIÓN: Suscripción (solo visible si se elige PREMIUM) -->
+                        <div class="form-section" id="seccionSuscripcion" style="display:none;">
+                            <span class="form-section-label">Plan de suscripción</span>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="ti ti-receipt"></i> Seleccioná un plan
+                                </label>
+                                <div class="suscripcion-lista">
+                                    <div th:each="plan : ${plantillas}" class="suscripcion-opcion">
+                                        <label>
+                                            <input type="radio" name="idPlantilla"
+                                                   th:value="${plan.id}"
+                                                   th:attrappend="checked=${suscripcionSeleccionada == plan.id ? 'checked' : null}"/>
+                                            <div class="suscripcion-card">
+                                                <span class="sus-nombre" th:text="${plan.nombre}">Plan</span>
+                                                <span class="sus-precio" th:text="'₡' + ${plan.precio}">₡0</span>
+                                                <span class="sus-duracion" th:text="${plan.cantidad} + ' mes(es)'">1 mes</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>                               
+                            </div>
                     </form>
+
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-device-floppy"></i> Guardar
+                    </button>
+                    <a th:href="@{/admin/usuarios/}" class="btn btn-secondary">
+                        <i class="ti ti-x"></i> Cancelar
+                    </a>
                 </div>
 
             </main>

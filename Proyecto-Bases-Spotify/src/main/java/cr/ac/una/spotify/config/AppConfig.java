@@ -1,7 +1,7 @@
 package cr.ac.una.spotify.config;
 
 import cr.ac.una.spotify.domain.Usuario;
-import cr.ac.una.spotify.domain.UsuarioFree;
+import cr.ac.una.spotify.repository.UsuarioFreeRepository;
 import cr.ac.una.spotify.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,6 +17,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import cr.ac.una.spotify.domain.UsuarioFree;
 
 @Configuration
 @EnableWebSecurity
@@ -33,7 +34,6 @@ public class AppConfig {
             Usuario u = repo.findByCorreo(correo)
                     .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + correo));
 
-            // "ADMIN" → "ROLE_ADMIN" | "FREE" → "ROLE_FREE" | "PREMIUM" → "ROLE_PREMIUM"
             String rol = "ROLE_" + u.getTipoUsuario().toUpperCase();
 
             return new User(u.getCorreo(), u.getContrasena(),
@@ -71,7 +71,9 @@ public class AppConfig {
     }
 
     @Bean
-    public CommandLineRunner initDatos(UsuarioRepository repo, PasswordEncoder encoder) {
+    public CommandLineRunner initDatos(UsuarioRepository repo,
+            UsuarioFreeRepository freeRepo,
+            PasswordEncoder encoder) {
         return args -> {
 
             // Admin
@@ -89,15 +91,20 @@ public class AppConfig {
 
             // Cliente Free de prueba
             if (repo.findByCorreo("cliente@spotify.com").isEmpty()) {
-                UsuarioFree cliente = new UsuarioFree();
+                Usuario cliente = new Usuario();
                 cliente.setNombre("Cliente Prueba");
                 cliente.setCorreo("cliente@spotify.com");
                 cliente.setContrasena(encoder.encode("cliente1234"));
                 cliente.setTipoUsuario("FREE");
                 cliente.setFecha_registro(LocalDate.now());
                 cliente.setFecha_nacimiento(LocalDate.of(2000, 6, 15));
-                cliente.setCantidadDeSaltos(6);
                 repo.save(cliente);
+
+                UsuarioFree free = new UsuarioFree();
+                free.setUsuario(cliente);
+                free.setCantidadDeSaltos(6);
+                freeRepo.save(free);
+
                 System.out.println("✅ Cliente creado: cliente@spotify.com / cliente1234");
             }
         };

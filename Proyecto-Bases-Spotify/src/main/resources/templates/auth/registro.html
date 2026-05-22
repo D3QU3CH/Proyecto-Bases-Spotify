@@ -16,59 +16,34 @@
             </div>
 
             <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+            <div th:if="${exitoso}" class="success-msg" th:text="${exitoso}"></div>
 
-            <form th:action="@{/auth/registro}" method="post"
+            <form th:action="@{/auth/registro}" th:object="${usuario}" method="post"
                   style="display:flex; flex-direction:column; gap:14px;">
                 <div class="form-grid">
 
                     <div class="form-group form-full">
                         <label class="form-label">Nombre de Usuario</label>
-                        <input class="form-control" type="text" name="nombre"
+                        <input class="form-control" type="text" th:field="*{nombre}"
                                placeholder="Andres Quesada" required/>
                     </div>
 
                     <div class="form-group form-full">
                         <label class="form-label">Correo electrónico</label>
-                        <input class="form-control" type="email" name="correo"
+                        <input class="form-control" type="email" th:field="*{correo}"
                                placeholder="correo@ejemplo.com" required/>
                     </div>
 
                     <div class="form-group form-full">
-                        <label class="form-label">Contraseña</label>
-                        <input class="form-control" type="password" name="contrasena"
-                               placeholder="Mínimo 8 caracteres" minlength="8" required/>
-                    </div>
-
-                    <div class="form-group">
                         <label class="form-label">Fecha de nacimiento</label>
-                        <input class="form-control" type="date" name="fecha_nacimiento" required/>
+                        <input class="form-control" type="date" name="fecha_nacimiento"
+                               th:value="${usuario.fecha_nacimiento}" required/>
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Plan</label>
-                        <select class="form-control" name="tipoUsuario" id="tipoUsuario"
-                                onchange="togglePlanFields(this.value)" required>
-                            <option value="">Seleccionar...</option>
-                            <option value="FREE">Free</option>
-                            <option value="PREMIUM">Premium</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group form-full" id="fieldSaltos" style="display:none;">
-                        <label class="form-label">Cantidad de saltos</label>
-                        <input class="form-control" type="number" name="cantidadDeSaltos"
-                               placeholder="Máximo 6" min="0" max="6"/>
-                    </div>
-
-                    <div class="form-group form-full" id="fieldPremium" style="display:none;">
-                        <label class="form-label">Tipo de Premium</label>
-                        <select class="form-control" name="tipoDePremium">
-                            <option value="">Seleccionar...</option>
-                            <option value="Individual">Individual</option>
-                            <option value="Duo">Duo</option>
-                            <option value="Familiar">Familiar</option>
-                            <option value="Estudiante">Estudiante</option>
-                        </select>
+                    <div class="form-group form-full">
+                        <label class="form-label">Contraseña</label>
+                        <input class="form-control" type="password" th:field="*{contrasena}"
+                               placeholder="Mínimo 8 caracteres" minlength="8" required/>
                     </div>
 
                 </div>
