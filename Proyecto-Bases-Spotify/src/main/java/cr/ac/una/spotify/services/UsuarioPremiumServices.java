@@ -8,6 +8,7 @@ import cr.ac.una.spotify.domain.Suscripcion;
 import cr.ac.una.spotify.domain.Usuario;
 import cr.ac.una.spotify.domain.UsuarioPremium;
 import cr.ac.una.spotify.repository.UsuarioPremiumRepository;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,7 +28,9 @@ public class UsuarioPremiumServices implements CRUD<UsuarioPremium> {
     @Override
     @Transactional
     public void delete(int idUsuario) {
-        dao.findByUsuario_IdUsuario(idUsuario).ifPresent(dao::delete);
+        if (dao.existsById(idUsuario)) {
+            dao.deleteById(idUsuario);
+        }
     }
 
     @Override
@@ -45,11 +48,11 @@ public class UsuarioPremiumServices implements CRUD<UsuarioPremium> {
         UsuarioPremium p = new UsuarioPremium();
         p.setUsuario(usuario);
         p.setSuscripcion(suscripcion);
-        dao.save(p);
-    }
 
-    @Transactional
-    public void eliminar(int idUsuario) {
-        delete(idUsuario);
+        LocalDate inicio = LocalDate.now();
+        p.setFechaInicio(inicio);
+        p.setFechaFin(inicio.plusMonths(suscripcion.getDuracionMeses()));
+
+        dao.save(p);
     }
 }

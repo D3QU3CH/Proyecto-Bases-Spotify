@@ -92,7 +92,7 @@
                                     </div>
                                 </td>
                                 <td th:text="'₡' + ${#numbers.formatDecimal(s.precio, 1, 2)}">₡0.00</td>
-                                <td th:text="${s.cantidad} + ' mes(es)'">1 mes(es)</td>
+                                <td th:text="${s.duracionMeses} + ' mes(es)'">1 mes(es)</td>
                                 <td>
                                     <span th:if="${s.estado}" class="badge badge-active">
                                         <i class="ti ti-circle-check"></i> Activa

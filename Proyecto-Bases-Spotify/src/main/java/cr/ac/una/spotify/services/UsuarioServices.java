@@ -57,13 +57,7 @@ public class UsuarioServices implements CRUD<Usuario> {
     public Usuario getByCorreo(String correo) {
         return dao.findByCorreo(correo).orElse(null);
     }
-    
-    // getSuscripcionDeUsuario: ahora se consulta por el service, no por instanceof
-    public Suscripcion getSuscripcion(int idUsuario) {
-        UsuarioPremium up = usuarioPremiumServices.getById(idUsuario);
-        return up != null ? up.getSuscripcion() : null;
-    }
-    
+
     public String validar(Usuario u, boolean esNuevo) {
 
         if (u.getNombre() == null || u.getNombre().trim().length() < 2) {
@@ -120,6 +114,12 @@ public class UsuarioServices implements CRUD<Usuario> {
         return null;
     }
 
+    // getSuscripcionDeUsuario: ahora se consulta por el service, no por instanceof
+    public Suscripcion getSuscripcion(int idUsuario) {
+        UsuarioPremium up = usuarioPremiumServices.getById(idUsuario);
+        return up != null ? up.getSuscripcion() : null;
+    }
+
     @Transactional
     public void cambiarTipo(Usuario datos, String contrasenaNueva,
             Integer idSuscripcion, SuscripcionService suscripcionService) {
@@ -128,6 +128,19 @@ public class UsuarioServices implements CRUD<Usuario> {
         String tipoAnterior = padre.getTipoUsuario();
         String tipoNuevo = datos.getTipoUsuario();
 
+        // 1. Eliminar hijo anterior
+        switch (tipoAnterior) {
+            case "FREE" ->
+                usuarioFreeServices.delete(padre.getIdUsuario());
+            case "PREMIUM" ->
+                usuarioPremiumServices.delete(padre.getIdUsuario());
+        }
+
+        // 2. Limpiar referencias en memoria para que JPA no intente mergear el hijo eliminado
+        padre.setUsuarioFree(null);
+        padre.setUsuarioPremium(null);
+
+        // 3. Actualizar y guardar el padre
         padre.setNombre(datos.getNombre());
         padre.setCorreo(datos.getCorreo());
         padre.setFecha_nacimiento(datos.getFecha_nacimiento());
@@ -136,13 +149,7 @@ public class UsuarioServices implements CRUD<Usuario> {
         padre.setTipoUsuario(tipoNuevo);
         dao.save(padre);
 
-        switch (tipoAnterior) {
-            case "FREE" ->
-                usuarioFreeServices.eliminar(padre.getIdUsuario());
-            case "PREMIUM" ->
-                usuarioPremiumServices.eliminar(padre.getIdUsuario());
-        }
-
+        // 4. Crear nuevo hijo
         switch (tipoNuevo) {
             case "FREE" ->
                 usuarioFreeServices.agregar(padre);

@@ -26,7 +26,9 @@ public class UsuarioFreeServices implements CRUD<UsuarioFree> {
     @Override
     @Transactional
     public void delete(int idUsuario) {
-        dao.findByUsuario_IdUsuario(idUsuario).ifPresent(dao::delete);
+        if (dao.existsById(idUsuario)) {
+            dao.deleteById(idUsuario);
+        }
     }
 
     @Override
@@ -45,10 +47,5 @@ public class UsuarioFreeServices implements CRUD<UsuarioFree> {
         f.setUsuario(usuario);
         f.setCantidadDeSaltos(6);
         dao.save(f);
-    }
-
-    @Transactional
-    public void eliminar(int idUsuario) {
-        delete(idUsuario); // delega al método de la interfaz
     }
 }

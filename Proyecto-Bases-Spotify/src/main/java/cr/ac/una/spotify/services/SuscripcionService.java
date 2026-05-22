@@ -59,7 +59,7 @@ public class SuscripcionService implements CRUD<Suscripcion> {
 
         existente.setNombre(datos.getNombre());
         existente.setPrecio(datos.getPrecio());
-        existente.setCantidad(datos.getCantidad());
+        existente.setDuracionMeses(datos.getDuracionMeses());
         suscripcionRepository.save(existente);
         return null;
     }
@@ -81,9 +81,10 @@ public class SuscripcionService implements CRUD<Suscripcion> {
         if (s.getPrecio() < 0) {
             return "El precio no puede ser negativo.";
         }
-        if (s.getCantidad() <= 0) {
+        if (s.getDuracionMeses() <= 0) {
             return "La duración debe ser mayor a 0 meses.";
         }
         return null;
     }
+    
 }

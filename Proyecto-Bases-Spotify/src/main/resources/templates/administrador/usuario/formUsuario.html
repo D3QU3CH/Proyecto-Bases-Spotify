@@ -12,7 +12,6 @@
         <div class="main-content">
             <main class="page-main">
 
-                <!-- Header -->
                 <div class="page-header-enhanced">
                     <div>
                         <a th:href="@{/admin/usuarios/}" class="page-back">
@@ -23,10 +22,8 @@
                     </div>
                 </div>
 
-                <!-- Form Card -->
                 <div class="form-card">
 
-                    <!-- Error -->
                     <div th:if="${error}" class="error-msg">
                         <i class="ti ti-alert-circle"></i>
                         <span th:text="${error}"></span>
@@ -35,7 +32,7 @@
                     <form th:action="@{/admin/usuarios/save}" th:object="${usuario}" method="post">
                         <input type="hidden" th:field="*{idUsuario}"/>
 
-                        <!-- SECCIÓN: Información personal -->
+                        <!-- Información personal -->
                         <div class="form-section">
                             <span class="form-section-label">Información personal</span>
                             <div class="form-grid">
@@ -65,12 +62,13 @@
                                         <i class="ti ti-calendar-plus"></i> Fecha de registro
                                     </label>
                                     <input type="date" id="fecha_registro" th:field="*{fecha_registro}"
-                                           class="form-control" required/>
+                                           class="form-control"
+                                           th:attr="readonly=${usuario.idUsuario == 0 ? 'readonly' : null}"/>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- SECCIÓN: Acceso -->
+                        <!-- Acceso y permisos -->
                         <div class="form-section">
                             <span class="form-section-label">Acceso y permisos</span>
                             <div class="form-group" style="margin-bottom: 14px;">
@@ -101,7 +99,7 @@
                             </div>
                         </div>
 
-                        <!-- SECCIÓN: Suscripción (solo visible si se elige PREMIUM) -->
+                        <!-- Suscripción — solo si PREMIUM -->
                         <div class="form-section" id="seccionSuscripcion" style="display:none;">
                             <span class="form-section-label">Plan de suscripción</span>
                             <div class="form-group">
@@ -109,7 +107,7 @@
                                     <i class="ti ti-receipt"></i> Seleccioná un plan
                                 </label>
                                 <div class="suscripcion-lista">
-                                    <div th:each="plan : ${plantillas}" class="suscripcion-opcion">
+                                    <div th:each="plan : ${plantillas}" th:if="${plan.estado}" class="suscripcion-opcion">
                                         <label>
                                             <input type="radio" name="idPlantilla"
                                                    th:value="${plan.id}"
@@ -117,24 +115,25 @@
                                             <div class="suscripcion-card">
                                                 <span class="sus-nombre" th:text="${plan.nombre}">Plan</span>
                                                 <span class="sus-precio" th:text="'₡' + ${plan.precio}">₡0</span>
-                                                <span class="sus-duracion" th:text="${plan.cantidad} + ' mes(es)'">1 mes</span>
+                                                <span class="sus-duracion" th:text="${plan.duracionMeses} + ' mes(es)'">0 meses</span>
                                             </div>
                                         </label>
                                     </div>
-                                </div>                               
+                                </div>
                             </div>
-                    </form>
+                        </div>
 
-                </div>
+                        <!-- ✅ Botones DENTRO del form -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti ti-device-floppy"></i> Guardar
+                            </button>
+                            <a th:href="@{/admin/usuarios/}" class="btn btn-secondary">
+                                <i class="ti ti-x"></i> Cancelar
+                            </a>
+                        </div>
 
-                <!-- Actions -->
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="ti ti-device-floppy"></i> Guardar
-                    </button>
-                    <a th:href="@{/admin/usuarios/}" class="btn btn-secondary">
-                        <i class="ti ti-x"></i> Cancelar
-                    </a>
+                    </form> 
                 </div>
 
             </main>

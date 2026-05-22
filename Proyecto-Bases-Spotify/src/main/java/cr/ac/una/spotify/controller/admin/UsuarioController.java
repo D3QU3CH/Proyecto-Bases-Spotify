@@ -159,7 +159,13 @@ public class UsuarioController {
             if ("PREMIUM".equals(tipoNuevo) && idPlantilla != null) {
                 var up = usuarioPremiumServices.getById(existente.getIdUsuario());
                 if (up != null) {
-                    up.setSuscripcion(suscripcionService.getById(idPlantilla));
+                    Suscripcion nuevaSuscripcion = suscripcionService.getById(idPlantilla);
+                    up.setSuscripcion(nuevaSuscripcion);
+
+                    LocalDate inicio = LocalDate.now();
+                    up.setFechaInicio(inicio);
+                    up.setFechaFin(inicio.plusMonths(nuevaSuscripcion.getDuracionMeses()));
+
                     usuarioPremiumServices.save(up);
                 }
             }
