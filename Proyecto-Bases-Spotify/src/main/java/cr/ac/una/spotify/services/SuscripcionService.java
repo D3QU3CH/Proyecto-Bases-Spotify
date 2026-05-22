@@ -7,6 +7,7 @@ import cr.ac.una.spotify.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -21,15 +22,14 @@ public class SuscripcionService {
     private UsuarioRepository usuarioRepository;
 
     public List<Suscripcion> listarPlantillas() {
-        return suscripcionRepository.findByEsPlantillaTrueOrderByNombreAsc();
+        return suscripcionRepository.findByEsPlantillaTrueOrderByTipoAsc();
     }
 
     @Transactional
     public String crearPlantilla(Suscripcion s) {
         String err = validarPlantilla(s);
-        if (err != null) {
-            return err;
-        }
+        if (err != null) return err;
+
         s.setEsPlantilla(true);
         s.setUsuario(null);
         s.setFechaInicio(null);
@@ -41,14 +41,11 @@ public class SuscripcionService {
     @Transactional
     public String actualizarPlantilla(int id, Suscripcion datos) {
         Suscripcion existente = suscripcionRepository.findById(id).orElse(null);
-        if (existente == null || !existente.isEsPlantilla()) {
-            return "Plan no encontrado.";
-        }
+        if (existente == null || !existente.isEsPlantilla()) return "Plan no encontrado.";
+
         String err = validarPlantilla(datos);
-        if (err != null) {
-            return err;
-        }
-        existente.setNombre(datos.getNombre().trim());
+        if (err != null) return err;
+
         existente.setTipo(datos.getTipo());
         existente.setPrecio(datos.getPrecio());
         existente.setCantidad(datos.getCantidad());
@@ -59,9 +56,7 @@ public class SuscripcionService {
     @Transactional
     public String eliminarPlantilla(int id) {
         Suscripcion s = suscripcionRepository.findById(id).orElse(null);
-        if (s == null || !s.isEsPlantilla()) {
-            return "Plan no encontrado.";
-        }
+        if (s == null || !s.isEsPlantilla()) return "Plan no encontrado.";
         suscripcionRepository.deleteById(id);
         return null;
     }
@@ -73,20 +68,15 @@ public class SuscripcionService {
     @Transactional
     public String contratar(int idPlantilla, int idUsuario, LocalDate fechaInicio) {
         Suscripcion plantilla = suscripcionRepository.findById(idPlantilla).orElse(null);
-        if (plantilla == null || !plantilla.isEsPlantilla()) {
-            return "Plan no encontrado.";
-        }
+        if (plantilla == null || !plantilla.isEsPlantilla()) return "Plan no encontrado.";
 
         Usuario usuario = usuarioRepository.findById(idUsuario).orElse(null);
-        if (usuario == null) {
-            return "Usuario no encontrado.";
-        }
+        if (usuario == null) return "Usuario no encontrado.";
 
         suscripcionRepository.findByUsuario_IdUsuarioAndEsPlantillaFalse(idUsuario)
                 .ifPresent(suscripcionRepository::delete);
 
         Suscripcion nueva = new Suscripcion();
-        nueva.setNombre(plantilla.getNombre());
         nueva.setTipo(plantilla.getTipo());
         nueva.setPrecio(plantilla.getPrecio());
         nueva.setCantidad(plantilla.getCantidad());
@@ -106,9 +96,7 @@ public class SuscripcionService {
     public String cancelar(int idUsuario) {
         Suscripcion s = suscripcionRepository
                 .findByUsuario_IdUsuarioAndEsPlantillaFalse(idUsuario).orElse(null);
-        if (s == null) {
-            return "No tenés una suscripción activa.";
-        }
+        if (s == null) return "No tenés una suscripción activa.";
 
         Usuario usuario = usuarioRepository.findById(idUsuario).orElse(null);
         if (usuario != null) {
@@ -133,18 +121,9 @@ public class SuscripcionService {
     }
 
     private String validarPlantilla(Suscripcion s) {
-        if (s.getNombre() == null || s.getNombre().isBlank()) {
-            return "El nombre es obligatorio.";
-        }
-        if (s.getTipo() == null || s.getTipo().isBlank()) {
-            return "El tipo es obligatorio.";
-        }
-        if (s.getPrecio() == null || s.getPrecio().signum() < 0) {
-            return "El precio debe ser mayor o igual a 0.";
-        }
-        if (s.getCantidad() <= 0) {
-            return "La duración debe ser mayor a 0 meses.";
-        }
+        if (s.getTipo() == null || s.getTipo().isBlank()) return "El tipo es obligatorio.";
+        if (s.getPrecio() == null || s.getPrecio().signum() < 0) return "El precio debe ser mayor o igual a 0.";
+        if (s.getCantidad() <= 0) return "La duración debe ser mayor a 0 meses.";
         return null;
     }
 }

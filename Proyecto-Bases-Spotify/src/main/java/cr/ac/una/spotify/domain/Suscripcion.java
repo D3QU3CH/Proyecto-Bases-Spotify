@@ -12,9 +12,6 @@ public class Suscripcion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column(nullable = false, length = 50)
-    private String nombre;
-
     @Column(nullable = false, length = 20)
     private String tipo; // "PREMIUM" o "FREE"
 
@@ -29,7 +26,7 @@ public class Suscripcion {
 
     @Column(nullable = true)
     private LocalDate fechaFin;
-    
+
     @Column(nullable = false)
     private boolean esPlantilla = false;
 
@@ -57,14 +54,6 @@ public class Suscripcion {
 
     public void setId(int id) {
         this.id = id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
     }
 
     public String getTipo() {

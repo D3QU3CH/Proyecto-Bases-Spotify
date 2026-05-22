@@ -19,21 +19,9 @@ public class SuscripcionAdminController {
     @GetMapping({"", "/"})
     public String lista(@RequestParam(required = false) String tipo,
             Model model, Authentication authentication) {
-        var suscripciones = (tipo != null && !tipo.isBlank())
-                ? suscripcionService.listarPorTipo(tipo)
-                : suscripcionService.listarTodas();
-
-        long totalPremium = suscripciones.stream().filter(s -> "PREMIUM".equals(s.getTipo())).count();
-        long totalFree = suscripciones.stream().filter(s -> "FREE".equals(s.getTipo())).count();
-        long totalActivas = suscripciones.stream().filter(Suscripcion::isActiva).count();
 
         model.addAttribute("planes", suscripcionService.listarPlantillas());
-        model.addAttribute("suscripciones", suscripciones);
         model.addAttribute("tipoFiltro", tipo != null ? tipo : "");
-        model.addAttribute("totalPremium", totalPremium);
-        model.addAttribute("totalFree", totalFree);
-        model.addAttribute("totalActivas", totalActivas);
-        model.addAttribute("totalRegistros", suscripciones.size());
         model.addAttribute("activePage", "suscripciones");
         model.addAttribute("nombreUsuario", authentication.getName());
         return "administrador/suscripciones/listSuscripciones";
@@ -49,8 +37,7 @@ public class SuscripcionAdminController {
     }
 
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Suscripcion plan,
-            RedirectAttributes flash) {
+    public String guardar(@ModelAttribute Suscripcion plan, RedirectAttributes flash) {
         String error = suscripcionService.crearPlantilla(plan);
         if (error != null) {
             flash.addFlashAttribute("error", error);
