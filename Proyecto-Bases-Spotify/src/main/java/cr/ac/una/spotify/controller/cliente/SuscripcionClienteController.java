@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.time.LocalDate;
 
 @Controller
@@ -18,6 +19,7 @@ public class SuscripcionClienteController {
 
     @Autowired
     private SuscripcionService suscripcionService;
+
     @Autowired
     private UsuarioServices usuarioServices;
 
@@ -27,8 +29,9 @@ public class SuscripcionClienteController {
         var suscripcionActual = suscripcionService.obtenerSuscripcionActiva(u.getIdUsuario());
         var planesDisponibles = suscripcionService.listarPlantillas();
 
-        suscripcionActual.ifPresent(actual
-                -> planesDisponibles.removeIf(p -> p.getNombre().equals(actual.getNombre()))
+        // Excluir el plan del mismo tipo que ya tiene activo el usuario
+        suscripcionActual.ifPresent(actual ->
+                planesDisponibles.removeIf(p -> p.getTipo().equals(actual.getTipo()))
         );
 
         model.addAttribute("suscripcionActual", suscripcionActual.orElse(null));
@@ -45,7 +48,6 @@ public class SuscripcionClienteController {
         if (plan == null || !plan.isEsPlantilla()) {
             return "redirect:/cliente/suscripciones/";
         }
-
         model.addAttribute("plan", plan);
         model.addAttribute("nombreUsuario", u.getNombre());
         model.addAttribute("usuario", u);

@@ -16,7 +16,8 @@
                     <a th:href="@{/admin/suscripciones/}" class="page-back">
                         <i class="ti ti-arrow-left"></i> Volver
                     </a>
-                    <h1 class="page-title-main" th:text="${modoEdicion} ? 'Editar Plan' : 'Nuevo Plan'">Plan</h1>
+                    <h1 class="page-title-main"
+                        th:text="${modoEdicion} ? 'Editar Plan' : 'Nuevo Plan'">Plan</h1>
                     <p class="page-title-sub">Configurá los detalles del plan de suscripción</p>
                 </div>
             </div>
@@ -36,28 +37,13 @@
                             <i class="ti ti-credit-card"></i> Información del Plan
                         </span>
                         <div class="form-grid">
-                            <div class="form-group">
-                                <label class="form-label"><i class="ti ti-tag"></i> Nombre del Plan</label>
-                                <input type="text" name="nombre" class="form-control"
-                                       placeholder="Ej: Premium Individual"
-                                       th:value="${plan.nombre}"
-                                       required maxlength="50" autofocus/>
-                            </div>
 
                             <div class="form-group">
-                                <label class="form-label"><i class="ti ti-list"></i> Tipo</label>
-                                <div class="tipo-chips">
-                                    <label class="tipo-chip chip-premium">
-                                        <input type="radio" name="tipo" value="PREMIUM"
-                                               th:checked="${plan.tipo == 'PREMIUM' or plan.tipo == null}"/>
-                                        <i class="ti ti-star"></i> Premium
-                                    </label>
-                                    <label class="tipo-chip chip-free">
-                                        <input type="radio" name="tipo" value="FREE"
-                                               th:checked="${plan.tipo == 'FREE'}"/>
-                                        <i class="ti ti-user"></i> Free
-                                    </label>
-                                </div>
+                                <label class="form-label"><i class="ti ti-tag"></i> Tipo de Plan</label>
+                                <input type="text" name="tipo" class="form-control"
+                                       placeholder="Ej: Premium Individual, Familiar, Estudiante..."
+                                       th:value="${plan.tipo}"
+                                       required maxlength="50" autofocus/>
                             </div>
 
                             <div class="form-group">
@@ -69,12 +55,15 @@
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label"><i class="ti ti-calendar-stats"></i> Duración (meses)</label>
+                                <label class="form-label">
+                                    <i class="ti ti-calendar-stats"></i> Duración (meses)
+                                </label>
                                 <input type="number" name="cantidad" class="form-control"
                                        placeholder="1"
                                        th:value="${plan.cantidad > 0 ? plan.cantidad : 1}"
                                        min="1" max="60" required/>
                             </div>
+
                         </div>
                     </div>
 
