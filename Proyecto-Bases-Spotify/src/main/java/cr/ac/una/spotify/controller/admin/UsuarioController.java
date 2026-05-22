@@ -48,7 +48,7 @@ public class UsuarioController {
         Usuario u = new Usuario();
         u.setFecha_registro(LocalDate.now());
         model.addAttribute("usuario", u);
-        model.addAttribute("plantillas", suscripcionService.listarPlantillas());
+        model.addAttribute("plantillas", suscripcionService.getAll());
         model.addAttribute("formTitle", "Nuevo Usuario");
         return "administrador/usuario/formUsuario";
     }
@@ -71,7 +71,7 @@ public class UsuarioController {
         }
 
         model.addAttribute("usuario", usuario);
-        model.addAttribute("plantillas", suscripcionService.listarPlantillas());
+        model.addAttribute("plantillas", suscripcionService.getAll());
         model.addAttribute("suscripcionSeleccionada", suscripcionSeleccionada);
         model.addAttribute("formTitle", "Editar Usuario");
         return "administrador/usuario/formUsuario";
@@ -94,7 +94,7 @@ public class UsuarioController {
         if (error != null) {
             model.addAttribute("error", error);
             model.addAttribute("usuario", usuarioNew);
-            model.addAttribute("plantillas", suscripcionService.listarPlantillas());
+            model.addAttribute("plantillas", suscripcionService.getAll());
             model.addAttribute("formTitle", esNuevo ? "Nuevo Usuario" : "Editar Usuario");
             return "administrador/usuario/formUsuario";
         }
@@ -133,7 +133,7 @@ public class UsuarioController {
                 usuarioFreeServices.agregar(datos);
 
             case "PREMIUM" -> {
-                Suscripcion s = suscripcionService.obtenerPorId(idPlantilla);
+                Suscripcion s = suscripcionService.getById(idPlantilla);
                 usuarioPremiumServices.agregar(datos, s);
             }
             // ADMIN: no tiene tabla hija
@@ -159,7 +159,7 @@ public class UsuarioController {
             if ("PREMIUM".equals(tipoNuevo) && idPlantilla != null) {
                 var up = usuarioPremiumServices.getById(existente.getIdUsuario());
                 if (up != null) {
-                    up.setSuscripcion(suscripcionService.obtenerPorId(idPlantilla));
+                    up.setSuscripcion(suscripcionService.getById(idPlantilla));
                     usuarioPremiumServices.save(up);
                 }
             }

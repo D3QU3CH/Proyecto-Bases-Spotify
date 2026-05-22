@@ -3,7 +3,7 @@ package cr.ac.una.spotify.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "artista")
+@Table(name = "Artista")
 public class Artista {
 
     @Id
@@ -11,27 +11,39 @@ public class Artista {
     @Column(name = "id_artista")
     private Integer idArtista;
 
-    @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @Column(name = "pais", nullable = false)
     private String pais;
 
-    // ─── Constructores ────────────────────────────────────────────────────────
-    public Artista() {}
+    public Artista() {
+    }
 
     public Artista(String nombre, String pais) {
         this.nombre = nombre;
-        this.pais   = pais;
+        this.pais = pais;
     }
 
-    // ─── Getters y Setters ────────────────────────────────────────────────────
-    public Integer getIdArtista()              { return idArtista; }
-    public void setIdArtista(Integer idArtista){ this.idArtista = idArtista; }
+    public Integer getIdArtista() {
+        return idArtista;
+    }
 
-    public String getNombre()                  { return nombre; }
-    public void setNombre(String nombre)       { this.nombre = nombre; }
+    public void setIdArtista(Integer idArtista) {
+        this.idArtista = idArtista;
+    }
 
-    public String getPais()                    { return pais; }
-    public void setPais(String pais)           { this.pais = pais; }
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getPais() {
+        return pais;
+    }
+
+    public void setPais(String pais) {
+        this.pais = pais;
+    }
 }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title th:text="${modoEdicion} ? 'Editar Plan' : 'Nuevo Plan'">Plan</title>
+    <title th:text="${modoEdicion} ? 'Editar Suscripción' : 'Nueva Suscripción'">Suscripción</title>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <link rel="stylesheet" th:href="@{/css/style.css}"/>
@@ -17,8 +17,8 @@
                         <i class="ti ti-arrow-left"></i> Volver
                     </a>
                     <h1 class="page-title-main"
-                        th:text="${modoEdicion} ? 'Editar Plan' : 'Nuevo Plan'">Plan</h1>
-                    <p class="page-title-sub">Configurá los detalles del plan de suscripción</p>
+                        th:text="${modoEdicion} ? 'Editar Suscripción' : 'Nueva Suscripción'">Suscripción</h1>
+                    <p class="page-title-sub">Configurá los detalles de la suscripción</p>
                 </div>
             </div>
 
@@ -30,19 +30,19 @@
             <div class="form-card">
                 <form th:action="${modoEdicion} ? @{/admin/suscripciones/actualizar} : @{/admin/suscripciones/guardar}"
                       method="post">
-                    <input type="hidden" th:if="${modoEdicion}" name="id" th:value="${plan.id}"/>
+                    <input type="hidden" th:if="${modoEdicion}" name="id" th:value="${suscripcion.id}"/>
 
                     <div class="form-section">
                         <span class="form-section-label">
-                            <i class="ti ti-credit-card"></i> Información del Plan
+                            <i class="ti ti-credit-card"></i> Información de la Suscripción
                         </span>
                         <div class="form-grid">
 
                             <div class="form-group">
-                                <label class="form-label"><i class="ti ti-tag"></i> Tipo de Plan</label>
-                                <input type="text" name="tipo" class="form-control"
+                                <label class="form-label"><i class="ti ti-tag"></i> Nombre</label>
+                                <input type="text" name="nombre" class="form-control"
                                        placeholder="Ej: Premium Individual, Familiar, Estudiante..."
-                                       th:value="${plan.tipo}"
+                                       th:value="${suscripcion.nombre}"
                                        required maxlength="50" autofocus/>
                             </div>
 
@@ -50,7 +50,7 @@
                                 <label class="form-label"><i class="ti ti-coin"></i> Precio mensual (₡)</label>
                                 <input type="number" name="precio" class="form-control"
                                        placeholder="0.00"
-                                       th:value="${plan.precio}"
+                                       th:value="${suscripcion.precio}"
                                        step="0.01" min="0" required/>
                             </div>
 
@@ -60,7 +60,7 @@
                                 </label>
                                 <input type="number" name="cantidad" class="form-control"
                                        placeholder="1"
-                                       th:value="${plan.cantidad > 0 ? plan.cantidad : 1}"
+                                       th:value="${suscripcion.cantidad > 0 ? suscripcion.cantidad : 1}"
                                        min="1" max="60" required/>
                             </div>
 

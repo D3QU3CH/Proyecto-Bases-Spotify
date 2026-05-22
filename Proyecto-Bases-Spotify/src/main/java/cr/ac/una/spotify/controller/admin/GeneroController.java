@@ -18,7 +18,7 @@ public class GeneroController {
 
     @GetMapping({"", "/"})
     public String lista(Model model, Authentication authentication) {
-        model.addAttribute("generos",  generoService.listarTodos());
+        model.addAttribute("generos",  generoService.getAll());
         model.addAttribute("activePage", "generos");
         model.addAttribute("nombreUsuario", authentication.getName());
         return "administrador/generos/listGeneros";
@@ -56,7 +56,7 @@ public class GeneroController {
                          Model model,
                          RedirectAttributes flash,
                          Authentication authentication) {
-        Genero g = generoService.obtenerPorId(id);
+        Genero g = generoService.getById(id);
         if (g == null) {
             flash.addFlashAttribute("error", "Género no encontrado.");
             return "redirect:/admin/generos/";

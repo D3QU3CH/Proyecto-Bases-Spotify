@@ -2,17 +2,13 @@ package cr.ac.una.spotify.services;
 
 import cr.ac.una.spotify.domain.Suscripcion;
 import cr.ac.una.spotify.domain.Usuario;
-import cr.ac.una.spotify.domain.UsuarioFree;
 import cr.ac.una.spotify.domain.UsuarioPremium;
-import cr.ac.una.spotify.repository.UsuarioFreeRepository;
-import cr.ac.una.spotify.repository.UsuarioPremiumRepository;
 import cr.ac.una.spotify.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -152,7 +148,7 @@ public class UsuarioServices implements CRUD<Usuario> {
                 usuarioFreeServices.agregar(padre);
             case "PREMIUM" ->
                 usuarioPremiumServices.agregar(padre,
-                        suscripcionService.obtenerPorId(idSuscripcion));
+                        suscripcionService.getById(idSuscripcion));
         }
     }
 }

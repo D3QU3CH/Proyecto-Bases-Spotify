@@ -26,15 +26,10 @@ public class SuscripcionClienteController {
     @GetMapping({"", "/"})
     public String miSuscripcion(Model model, Authentication authentication) {
         Usuario u = usuarioServices.getByCorreo(authentication.getName());
-        var suscripcionActual = suscripcionService.obtenerSuscripcionActiva(u.getIdUsuario());
-        var planesDisponibles = suscripcionService.listarPlantillas();
+        var suscripcionActual = suscripcionService.getById(u.getIdUsuario());
+        var planesDisponibles = suscripcionService.getAll();
 
-        // Excluir el plan del mismo tipo que ya tiene activo el usuario
-        suscripcionActual.ifPresent(actual ->
-                planesDisponibles.removeIf(p -> p.getTipo().equals(actual.getTipo()))
-        );
-
-        model.addAttribute("suscripcionActual", suscripcionActual.orElse(null));
+        model.addAttribute("suscripcionActual", suscripcionActual);
         model.addAttribute("planes", planesDisponibles);
         model.addAttribute("nombreUsuario", u.getNombre());
         model.addAttribute("usuario", u);
@@ -44,8 +39,8 @@ public class SuscripcionClienteController {
     @GetMapping("/confirmar")
     public String confirmar(@RequestParam int idPlan, Model model, Authentication authentication) {
         Usuario u = usuarioServices.getByCorreo(authentication.getName());
-        Suscripcion plan = suscripcionService.obtenerPorId(idPlan);
-        if (plan == null || !plan.isEsPlantilla()) {
+        Suscripcion plan = suscripcionService.getById(idPlan);
+        if (plan == null || !plan.isEstado()) {
             return "redirect:/cliente/suscripciones/";
         }
         model.addAttribute("plan", plan);
@@ -55,31 +50,10 @@ public class SuscripcionClienteController {
         return "cliente/suscripciones/confirmarSuscripcion";
     }
 
-    @PostMapping("/contratar")
-    public String contratar(@RequestParam int idPlan,
-            @RequestParam String fechaInicio,
-            RedirectAttributes flash,
-            Authentication authentication) {
-        Usuario u = usuarioServices.getByCorreo(authentication.getName());
-        LocalDate fecha = LocalDate.parse(fechaInicio);
-        String error = suscripcionService.contratar(idPlan, u.getIdUsuario(), fecha);
-        if (error != null) {
-            flash.addFlashAttribute("error", error);
-        } else {
-            flash.addFlashAttribute("exito", "¡Suscripción contratada correctamente!");
-        }
-        return "redirect:/cliente/suscripciones/";
-    }
-
     @PostMapping("/cancelar")
     public String cancelar(RedirectAttributes flash, Authentication authentication) {
         Usuario u = usuarioServices.getByCorreo(authentication.getName());
-        String error = suscripcionService.cancelar(u.getIdUsuario());
-        if (error != null) {
-            flash.addFlashAttribute("error", error);
-        } else {
-            flash.addFlashAttribute("exito", "Suscripción cancelada. Ahora estás en plan Free.");
-        }
+       
         return "redirect:/cliente/suscripciones/";
     }
 }

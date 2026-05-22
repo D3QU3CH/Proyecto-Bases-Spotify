@@ -37,13 +37,6 @@ public class ArtistaServices implements CRUD<Artista> {
 
     // ─── Validaciones ─────────────────────────────────────────────────────────
 
-    /**
-     * Valida los datos del artista antes de guardar o actualizar.
-     *
-     * @param artista El artista a validar
-     * @param esNuevo true si es un registro nuevo, false si es edición
-     * @return Mensaje de error si hay problema, null si todo está bien
-     */
     public String validar(Artista artista, boolean esNuevo) {
 
         // Nombre obligatorio, mínimo 2 caracteres
@@ -74,11 +67,6 @@ public class ArtistaServices implements CRUD<Artista> {
         return null; // Sin errores
     }
 
-    /**
-     * Valida que el artista a eliminar exista.
-     *
-     * @return Mensaje de error si no existe, null si puede eliminarse
-     */
     public String validarEliminar(int id) {
         if (getById(id) == null) {
             return "El artista no existe.";

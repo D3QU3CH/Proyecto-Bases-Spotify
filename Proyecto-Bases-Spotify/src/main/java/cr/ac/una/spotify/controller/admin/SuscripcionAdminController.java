@@ -20,7 +20,7 @@ public class SuscripcionAdminController {
     public String lista(@RequestParam(required = false) String tipo,
             Model model, Authentication authentication) {
 
-        model.addAttribute("planes", suscripcionService.listarPlantillas());
+        model.addAttribute("suscripciones", suscripcionService.getAll());
         model.addAttribute("tipoFiltro", tipo != null ? tipo : "");
         model.addAttribute("activePage", "suscripciones");
         model.addAttribute("nombreUsuario", authentication.getName());
@@ -29,57 +29,57 @@ public class SuscripcionAdminController {
 
     @GetMapping("/nuevo")
     public String nuevo(Model model, Authentication authentication) {
-        model.addAttribute("plan", new Suscripcion());
+        model.addAttribute("suscripcion", new Suscripcion());
         model.addAttribute("modoEdicion", false);
         model.addAttribute("activePage", "suscripciones");
         model.addAttribute("nombreUsuario", authentication.getName());
-        return "administrador/suscripciones/formPlan";
+        return "administrador/suscripciones/formSuscripcion";
     }
 
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Suscripcion plan, RedirectAttributes flash) {
-        String error = suscripcionService.crearPlantilla(plan);
+    public String guardar(@ModelAttribute Suscripcion suscripcion, RedirectAttributes flash) {
+        String error = suscripcionService.crearSuscripcion(suscripcion);
         if (error != null) {
             flash.addFlashAttribute("error", error);
             return "redirect:/admin/suscripciones/nuevo";
         }
-        flash.addFlashAttribute("exito", "Plan creado correctamente.");
+        flash.addFlashAttribute("exito", "Suscripcion creada correctamente.");
         return "redirect:/admin/suscripciones/";
     }
 
     @GetMapping("/editar")
     public String editar(@RequestParam int id, Model model, Authentication authentication) {
-        Suscripcion plan = suscripcionService.obtenerPorId(id);
-        if (plan == null || !plan.isEsPlantilla()) {
+        Suscripcion suscripcion = suscripcionService.getById(id);
+        if (suscripcion == null || !suscripcion.isEstado()) {
             return "redirect:/admin/suscripciones/";
         }
-        model.addAttribute("plan", plan);
+        model.addAttribute("suscripcion", suscripcion);
         model.addAttribute("modoEdicion", true);
         model.addAttribute("activePage", "suscripciones");
         model.addAttribute("nombreUsuario", authentication.getName());
-        return "administrador/suscripciones/formPlan";
+        return "administrador/suscripciones/formSuscripcion";
     }
 
     @PostMapping("/actualizar")
     public String actualizar(@RequestParam int id,
-            @ModelAttribute Suscripcion plan,
+            @ModelAttribute Suscripcion suscripcion,
             RedirectAttributes flash) {
-        String error = suscripcionService.actualizarPlantilla(id, plan);
+        String error = suscripcionService.actualizarSuscripcion(id, suscripcion);
         if (error != null) {
             flash.addFlashAttribute("error", error);
         } else {
-            flash.addFlashAttribute("exito", "Plan actualizado correctamente.");
+            flash.addFlashAttribute("exito", "Suscripcion actualizada correctamente.");
         }
         return "redirect:/admin/suscripciones/";
     }
 
     @GetMapping("/eliminar")
     public String eliminar(@RequestParam int id, RedirectAttributes flash) {
-        String error = suscripcionService.eliminarPlantilla(id);
+        String error = suscripcionService.eliminarSuscripcion(id);
         if (error != null) {
             flash.addFlashAttribute("error", error);
         } else {
-            flash.addFlashAttribute("exito", "Plan eliminado correctamente.");
+            flash.addFlashAttribute("exito", "Suscripcion eliminada correctamente.");
         }
         return "redirect:/admin/suscripciones/";
     }

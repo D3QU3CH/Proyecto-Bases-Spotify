@@ -14,7 +14,15 @@
         <div class="main-content">
             <main class="page-main">
 
-                <!-- Encabezado -->
+                <div th:if="${exito}" class="success-msg">
+                    <i class="ti ti-circle-check"></i>
+                    <span th:text="${exito}"></span>
+                </div>
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
                 <div class="page-header">
                     <div>
                         <h1 class="page-title-main">Géneros Musicales</h1>
@@ -25,39 +33,20 @@
                     </a>
                 </div>
 
-                <!-- Mensajes flash -->
-                <div th:if="${exito}" class="success-msg">
-                    <i class="ti ti-circle-check"></i>
-                    <span th:text="${exito}"></span>
-                </div>
-                <div th:if="${error}" class="error-msg">
-                    <i class="ti ti-alert-circle"></i>
-                    <span th:text="${error}"></span>
-                </div>
-
-                <!-- Stats -->
+                <!-- Contadores -->
                 <div class="stats-row">
                     <div class="stat-card">
-                        <div class="stat-icon stat-icon-green"><i class="ti ti-category"></i></div>
-                        <div>
+                        <div class="stat-icon stat-icon-green">
+                            <i class="ti ti-category"></i>
+                        </div>
+                        <div class="stat-info">
                             <div class="stat-value" th:text="${#lists.size(generos)}">0</div>
                             <div class="stat-label">Total Géneros</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Tabla -->
                 <div class="table-card">
-                    <div class="table-toolbar">
-                        <div class="table-toolbar-left">
-                            <div class="table-search">
-                                <i class="ti ti-search"></i>
-                                <input type="text" id="buscador" placeholder="Buscar género..." autocomplete="off"/>
-                            </div>
-                            <span class="table-count"
-                                  th:text="${#lists.size(generos)} + ' géneros'">0 géneros</span>
-                        </div>
-                    </div>
 
                     <div th:if="${#lists.isEmpty(generos)}" class="empty-state">
                         <div class="empty-state-icon"><i class="ti ti-category-2"></i></div>
@@ -68,14 +57,12 @@
                     <table class="data-table" th:if="${!#lists.isEmpty(generos)}">
                         <thead>
                             <tr>
-                                <th>#</th>
                                 <th>Nombre</th>
                                 <th>Acciones</th>
                             </tr>
                         </thead>
-                        <tbody id="tablaBody">
-                            <tr th:each="g, iter : ${generos}">
-                                <td th:text="${iter.index + 1}">1</td>
+                        <tbody>
+                            <tr th:each="g : ${generos}">
                                 <td>
                                     <div class="user-cell">
                                         <div class="user-avatar">
@@ -105,15 +92,5 @@
 
             </main>
         </div>
-
-        <script>
-            document.getElementById('buscador').addEventListener('input', function () {
-                const q = this.value.toLowerCase();
-                document.querySelectorAll('#tablaBody tr').forEach(row => {
-                    row.classList.toggle('hidden-row',
-                            !row.textContent.toLowerCase().includes(q));
-                });
-            });
-        </script>
     </body>
 </html>

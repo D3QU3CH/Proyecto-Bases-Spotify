@@ -1,48 +1,36 @@
 package cr.ac.una.spotify.domain;
 
 import jakarta.persistence.*;
-import java.math.BigDecimal;
 import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
-@Table(name = "suscripciones")
+@Table(name = "Suscripción")
 public class Suscripcion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column(nullable = false, length = 20)
-    private String tipo; // "PREMIUM" o "FREE"
+    private String nombre;
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal precio = BigDecimal.ZERO;
+    private double precio;
 
-    @Column(nullable = false)
-    private int cantidad; // duración en meses
+    private int cantidad;
 
-    @Column(nullable = true)
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fechaInicio;
-
-    @Column(nullable = true)
+    
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fechaFin;
 
-    @Column(nullable = false)
-    private boolean esPlantilla = false;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario_id", nullable = true)
-    private Usuario usuario;
+    private boolean estado = false;
 
     public Suscripcion() {
     }
 
-    public String getNombreUsuario() {
-        return usuario != null ? usuario.getNombre() : null;
-    }
-
     public boolean isActiva() {
-        if (esPlantilla) {
+        if (estado) {
             return false;
         }
         return fechaFin != null && !LocalDate.now().isAfter(fechaFin);
@@ -56,19 +44,19 @@ public class Suscripcion {
         this.id = id;
     }
 
-    public String getTipo() {
-        return tipo;
+    public String getNombre() {
+        return nombre;
     }
 
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
     }
 
-    public BigDecimal getPrecio() {
+    public double getPrecio() {
         return precio;
     }
 
-    public void setPrecio(BigDecimal precio) {
+    public void setPrecio(double precio) {
         this.precio = precio;
     }
 
@@ -96,19 +84,11 @@ public class Suscripcion {
         this.fechaFin = fechaFin;
     }
 
-    public boolean isEsPlantilla() {
-        return esPlantilla;
+    public boolean isEstado() {
+        return estado;
     }
 
-    public void setEsPlantilla(boolean esPlantilla) {
-        this.esPlantilla = esPlantilla;
-    }
-
-    public Usuario getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
+    public void setEstado(boolean esPlantilla) {
+        this.estado = esPlantilla;
     }
 }

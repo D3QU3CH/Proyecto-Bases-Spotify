@@ -25,68 +25,92 @@
 
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title-main">Planes de Suscripción</h1>
-                        <p class="page-title-sub">Administrá los planes disponibles para los usuarios</p>
+                        <h1 class="page-title-main">Suscripciones</h1>
+                        <p class="page-title-sub">Administrá las suscripciones disponibles para los usuarios</p>
                     </div>
                     <a th:href="@{/admin/suscripciones/nuevo}" class="btn btn-primary">
-                        <i class="ti ti-plus"></i> Nuevo Plan
+                        <i class="ti ti-plus"></i> Nueva Suscripción
                     </a>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-blue">
+                            <i class="ti ti-credit-card"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value"
+                                 th:text="${#lists.size(suscripciones)}">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green">
+                            <i class="ti ti-circle-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value"
+                                 th:text="${#lists.size(suscripciones.?[estado == true])}">0</div>
+                            <div class="stat-label">Activas</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-red">
+                            <i class="ti ti-circle-x"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value"
+                                 th:text="${#lists.size(suscripciones.?[estado == false])}">0</div>
+                            <div class="stat-label">Inactivas</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="table-card">
 
-                    <div class="table-toolbar">
-                        <div class="table-toolbar-left">
-                            <div class="table-search">
-                                <i class="ti ti-search"></i>
-                                <input type="text" id="buscador"
-                                       placeholder="Buscar plan..." autocomplete="off"/>
-                            </div>
-                            <span class="table-count"
-                                  th:text="${#lists.size(planes)} + ' planes'">0 planes</span>
-                        </div>
-                    </div>
-
-                    <div th:if="${#lists.isEmpty(planes)}" class="empty-state">
+                    <div th:if="${#lists.isEmpty(suscripciones)}" class="empty-state">
                         <div class="empty-state-icon"><i class="ti ti-credit-card"></i></div>
-                        <h3>No hay planes creados</h3>
-                        <p>Creá el primer plan para que los usuarios puedan suscribirse.</p>
+                        <h3>No hay suscripciones creadas</h3>
+                        <p>Creá la primera suscripción para que los usuarios puedan suscribirse.</p>
                     </div>
 
-                    <table class="data-table" th:if="${!#lists.isEmpty(planes)}">
+                    <table class="data-table" th:if="${!#lists.isEmpty(suscripciones)}">
                         <thead>
                             <tr>
-                                <th>#</th>
-                                <th>Tipo</th>
+                                <th>Nombre</th>
                                 <th>Precio</th>
                                 <th>Duración</th>
+                                <th>Estado</th>
                                 <th>Acciones</th>
                             </tr>
                         </thead>
-                        <tbody id="tablaBody">
-                            <tr th:each="p, iter : ${planes}">
-                                <td th:text="${iter.index + 1}">1</td>
+                        <tbody>
+                            <tr th:each="s : ${suscripciones}">
                                 <td>
                                     <div class="user-cell">
-                                        <div class="stat-icon stat-icon-blue"
-                                             style="width:32px; height:32px; font-size:14px;">
-                                            <i class="ti ti-credit-card"></i>
-                                        </div>
-                                        <span class="user-name" th:text="${p.tipo}">Tipo</span>
+                                        <span class="user-name" th:text="${s.nombre}">Nombre</span>
                                     </div>
                                 </td>
-                                <td th:text="'₡' + ${#numbers.formatDecimal(p.precio, 1, 2)}">₡0.00</td>
-                                <td th:text="${p.cantidad} + ' mes(es)'">1 mes(es)</td>
+                                <td th:text="'₡' + ${#numbers.formatDecimal(s.precio, 1, 2)}">₡0.00</td>
+                                <td th:text="${s.cantidad} + ' mes(es)'">1 mes(es)</td>
+                                <td>
+                                    <span th:if="${s.estado}" class="badge badge-active">
+                                        <i class="ti ti-circle-check"></i> Activa
+                                    </span>
+                                    <span th:unless="${s.estado}" class="badge badge-inactive">
+                                        <i class="ti ti-circle-x"></i> Inactiva
+                                    </span>
+                                </td>
                                 <td>
                                     <div class="actions-cell">
-                                        <a th:href="@{/admin/suscripciones/editar(id=${p.id})}"
+                                        <a th:href="@{/admin/suscripciones/editar(id=${s.id})}"
                                            class="btn-action btn-edit">
                                             <i class="ti ti-pencil"></i> Editar
                                         </a>
-                                        <a th:href="@{/admin/suscripciones/eliminar(id=${p.id})}"
+                                        <a th:href="@{/admin/suscripciones/eliminar(id=${s.id})}"
                                            class="btn-action btn-delete"
-                                           th:data-tipo="${p.tipo}"
-                                           onclick="return confirm('¿Eliminar el plan ' + this.getAttribute('data-tipo') + '?')">
+                                           th:data-nombre="${s.nombre}"
+                                           onclick="return confirm('¿Eliminar la suscripción ' + this.getAttribute('data-nombre') + '?')">
                                             <i class="ti ti-trash"></i> Eliminar
                                         </a>
                                     </div>
@@ -98,14 +122,5 @@
 
             </main>
         </div>
-
-        <script>
-            document.getElementById('buscador').addEventListener('input', function () {
-                const q = this.value.toLowerCase();
-                document.querySelectorAll('#tablaBody tr').forEach(row => {
-                    row.classList.toggle('hidden-row', !row.textContent.toLowerCase().includes(q));
-                });
-            });
-        </script>
     </body>
 </html>

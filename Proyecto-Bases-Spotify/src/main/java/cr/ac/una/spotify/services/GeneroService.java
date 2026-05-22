@@ -1,5 +1,6 @@
 package cr.ac.una.spotify.services;
 
+import cr.ac.una.spotify.domain.Cancion;
 import cr.ac.una.spotify.domain.Genero;
 import cr.ac.una.spotify.repository.GeneroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,20 +9,31 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class GeneroService {
-
+public class GeneroService implements CRUD<Genero>{
+    
     @Autowired
     private GeneroRepository generoRepository;
-
-    public List<Genero> listarTodos() {
-        return generoRepository.findAllByOrderByNombreAsc();
+    
+    @Override
+    public void save(Genero item) {
+        generoRepository.save(item);
     }
 
-    public Genero obtenerPorId(int id) {
+    @Override
+    public void delete(int id) {
+        generoRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Genero> getAll() {
+        return generoRepository.findAll();
+    }
+
+    @Override
+    public Genero getById(int id) {
         return generoRepository.findById(id).orElse(null);
     }
 
-   
     @Transactional
     public String crear(Genero genero) {
         if (genero.getNombre() == null || genero.getNombre().isBlank())
