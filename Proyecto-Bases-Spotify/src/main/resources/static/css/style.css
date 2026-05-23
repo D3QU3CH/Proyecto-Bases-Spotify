@@ -51,6 +51,13 @@ button {
     background: none;
 }
 
+.form-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--color-text-secondary, #888);
+}
+
 input, select, textarea {
     font-family: var(--font);
 }
@@ -1707,8 +1714,12 @@ tr.hidden-row {
 
 @keyframes pulse-green {
     0%,
-    100% { box-shadow: 0 0 4px rgba(29, 185, 84, .5); }
-    50%  { box-shadow: 0 0 10px rgba(29, 185, 84, .9); }
+    100% {
+        box-shadow: 0 0 4px rgba(29, 185, 84, .5);
+    }
+    50%  {
+        box-shadow: 0 0 10px rgba(29, 185, 84, .9);
+    }
 }
 
 .stat-icon-purple {

@@ -2,6 +2,8 @@ package cr.ac.una.spotify.controller.admin;
 
 import cr.ac.una.spotify.domain.Artista;
 import cr.ac.una.spotify.services.ArtistaServices;
+import cr.ac.una.spotify.services.GeneroService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,8 +17,6 @@ public class ArtistaController {
     @Autowired
     private ArtistaServices artistaServices;
 
-    // ─── READ: Listar todos ───────────────────────────────────────────────────
-    // GET /admin/artistas/
     @GetMapping("/")
     public String listar(Model model) {
         model.addAttribute("artistas", artistaServices.getAll());
@@ -24,75 +24,67 @@ public class ArtistaController {
         return "administrador/artistas/listArtista";
     }
 
-    // ─── CREATE: Mostrar formulario ───────────────────────────────────────────
-    // GET /admin/artistas/crear
+    @Autowired
+    private GeneroService generoService;
+
     @GetMapping("/crear")
     public String mostrarCrear(Model model) {
         model.addAttribute("artista", new Artista());
+        model.addAttribute("generosDisponibles", generoService.getAll()); // ← agregar
         model.addAttribute("activePage", "artistas");
         return "administrador/artistas/formArtista";
     }
 
-    // ─── CREATE: Guardar nuevo ────────────────────────────────────────────────
-    // POST /admin/artistas/crear
     @PostMapping("/crear")
     public String crear(@ModelAttribute("artista") Artista artista,
-                        RedirectAttributes redirectAttributes,
-                        Model model) {
-
+            @RequestParam(value = "generoIds", required = false) List<Integer> generoIds,
+            RedirectAttributes redirectAttributes,
+            Model model) {
         String error = artistaServices.validar(artista, true);
         if (error != null) {
             model.addAttribute("error", error);
+            model.addAttribute("generosDisponibles", generoService.getAll());
             model.addAttribute("activePage", "artistas");
             return "administrador/artistas/formArtista";
         }
-
-        artistaServices.save(artista);
+        artistaServices.saveConGeneros(artista, generoIds);
         redirectAttributes.addFlashAttribute("mensaje", "Artista creado exitosamente.");
         return "redirect:/admin/artistas/";
     }
 
-    // ─── UPDATE: Mostrar formulario con datos ─────────────────────────────────
-    // GET /admin/artistas/editar/{id}
     @GetMapping("/editar/{id}")
     public String mostrarEditar(@PathVariable int id, Model model,
-                                RedirectAttributes redirectAttributes) {
-
+            RedirectAttributes redirectAttributes) {
         Artista artista = artistaServices.getById(id);
         if (artista == null) {
             redirectAttributes.addFlashAttribute("error", "Artista no encontrado.");
             return "redirect:/admin/artistas/";
         }
-
         model.addAttribute("artista", artista);
+        model.addAttribute("generosDisponibles", generoService.getAll()); // ← agregar
         model.addAttribute("activePage", "artistas");
         return "administrador/artistas/formArtista";
     }
 
-    // ─── UPDATE: Guardar cambios ──────────────────────────────────────────────
-    // POST /admin/artistas/editar/{id}
     @PostMapping("/editar/{id}")
     public String editar(@PathVariable int id,
-                         @ModelAttribute("artista") Artista artista,
-                         RedirectAttributes redirectAttributes,
-                         Model model) {
-
+            @ModelAttribute("artista") Artista artista,
+            @RequestParam(value = "generoIds", required = false) List<Integer> generoIds,
+            RedirectAttributes redirectAttributes,
+            Model model) {
         artista.setIdArtista(id);
-
         String error = artistaServices.validar(artista, false);
         if (error != null) {
             model.addAttribute("error", error);
+            model.addAttribute("generosDisponibles", generoService.getAll());
             model.addAttribute("activePage", "artistas");
             return "administrador/artistas/formArtista";
         }
-
-        artistaServices.save(artista);
+        artistaServices.saveConGeneros(artista, generoIds);
         redirectAttributes.addFlashAttribute("mensaje", "Artista actualizado exitosamente.");
         return "redirect:/admin/artistas/";
     }
 
-    // ─── DELETE: Eliminar artista ─────────────────────────────────────────────
-    // POST /admin/artistas/eliminar/{id}
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable int id, RedirectAttributes redirectAttributes) {
 

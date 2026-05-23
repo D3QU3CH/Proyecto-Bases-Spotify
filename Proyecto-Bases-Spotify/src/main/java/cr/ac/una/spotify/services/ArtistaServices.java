@@ -1,7 +1,9 @@
 package cr.ac.una.spotify.services;
 
 import cr.ac.una.spotify.domain.Artista;
+import cr.ac.una.spotify.domain.Genero;
 import cr.ac.una.spotify.repository.ArtistaRepository;
+import cr.ac.una.spotify.repository.GeneroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,8 +14,9 @@ public class ArtistaServices implements CRUD<Artista> {
 
     @Autowired
     private ArtistaRepository dao;
-
-    // ─── CRUD base ────────────────────────────────────────────────────────────
+    
+    @Autowired
+    private GeneroRepository generoRepository;
 
     @Override
     public void save(Artista item) {
@@ -35,26 +38,30 @@ public class ArtistaServices implements CRUD<Artista> {
         return dao.findById(id).orElse(null);
     }
 
-    // ─── Validaciones ─────────────────────────────────────────────────────────
+    public void saveConGeneros(Artista artista, List<Integer> generoIds) {
+        if (generoIds != null && !generoIds.isEmpty()) {
+            List<Genero> generos = generoRepository.findAllById(generoIds);
+            artista.setGeneros(generos);
+        } else {
+            artista.setGeneros(new java.util.ArrayList<>());
+        }
+        dao.save(artista);
+    }
 
     public String validar(Artista artista, boolean esNuevo) {
 
-        // Nombre obligatorio, mínimo 2 caracteres
         if (artista.getNombre() == null || artista.getNombre().trim().length() < 2) {
             return "El nombre del artista debe tener al menos 2 caracteres.";
         }
 
-        // País obligatorio
         if (artista.getPais() == null || artista.getPais().trim().isEmpty()) {
             return "El país es obligatorio.";
         }
 
-        // Nombre duplicado al crear
         if (esNuevo && dao.existsByNombre(artista.getNombre().trim())) {
             return "Ya existe un artista con ese nombre.";
         }
 
-        // Nombre duplicado al editar (verificar que no sea el mismo registro)
         if (!esNuevo) {
             Artista existente = dao.findById(artista.getIdArtista()).orElse(null);
             if (existente != null
@@ -64,7 +71,7 @@ public class ArtistaServices implements CRUD<Artista> {
             }
         }
 
-        return null; // Sin errores
+        return null;
     }
 
     public String validarEliminar(int id) {

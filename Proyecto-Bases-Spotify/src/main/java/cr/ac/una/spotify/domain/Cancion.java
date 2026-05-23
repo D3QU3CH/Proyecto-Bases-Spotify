@@ -1,6 +1,7 @@
 package cr.ac.una.spotify.domain;
 
 import jakarta.persistence.*;
+import java.util.List;
 
 @Entity
 @Table(name = "Canción")
@@ -12,16 +13,7 @@ public class Cancion {
     private Integer idCancion;
 
     private String titulo;
-
     private Double duracion;
-
-    public Cancion() {
-    }
-
-    public Cancion(String titulo, Double duracion) {
-        this.titulo = titulo;
-        this.duracion = duracion;
-    }
 
     public Integer getIdCancion() {
         return idCancion;
@@ -47,7 +39,41 @@ public class Cancion {
         this.duracion = duracion;
     }
 
-    // ─── Utilitario: duración en formato mm:ss ────────────────────────────────
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "cancion_artista",
+            joinColumns = @JoinColumn(name = "id_cancion"),
+            inverseJoinColumns = @JoinColumn(name = "id_artista")
+    )
+    private List<Artista> artistas;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "cancion_genero",
+            joinColumns = @JoinColumn(name = "id_cancion"),
+            inverseJoinColumns = @JoinColumn(name = "id_genero")
+    )
+    private List<Genero> generos;
+
+    public Cancion() {
+    }
+
+    public List<Artista> getArtistas() {
+        return artistas;
+    }
+
+    public void setArtistas(List<Artista> artistas) {
+        this.artistas = artistas;
+    }
+
+    public List<Genero> getGeneros() {
+        return generos;
+    }
+
+    public void setGeneros(List<Genero> generos) {
+        this.generos = generos;
+    }
+
     public String getDuracionFormateada() {
         if (duracion == null) {
             return "0:00";

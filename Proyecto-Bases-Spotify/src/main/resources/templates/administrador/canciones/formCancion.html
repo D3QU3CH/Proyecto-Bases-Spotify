@@ -1,94 +1,139 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title th:text="${cancion.idCancion == null} ? 'Nueva Canción' : 'Editar Canción'">Canción - Spotify Admin</title>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <link rel="stylesheet" th:href="@{/css/style.css}"/>
-    <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
-</head>
-<body class="with-sidebar">
+    <head>
+        <title th:text="${cancion.idCancion == null} ? 'Nueva Canción' : 'Editar Canción'">Canción - Spotify Admin</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-sidebar">
 
-    <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
 
-    <div class="main-content">
-        <main class="page-main">
+        <div class="main-content">
+            <main class="page-main">
 
-            <div class="page-header">
-                <div class="page-header-text">
-                    <h1>
-                        <i class="ti ti-music"></i>
-                        <span th:text="${cancion.idCancion == null} ? 'Nueva Canción' : 'Editar Canción'"></span>
-                    </h1>
-                    <p th:text="${cancion.idCancion == null}
-                        ? 'Completá los datos para registrar una nueva canción.'
-                        : 'Modificá los datos de la canción.'">
-                    </p>
+                <div class="page-header-enhanced">
+                    <div>
+                        <a th:href="@{/admin/canciones/}" class="page-back">
+                            <i class="ti ti-arrow-left"></i> Volver a Canciones
+                        </a>
+                        <h1 class="page-title-main"
+                            th:text="${cancion.idCancion == null} ? 'Nueva Canción' : 'Editar Canción'">Canción</h1>
+                        <p class="page-title-sub"
+                           th:text="${cancion.idCancion == null}
+                           ? 'Completá los datos para registrar una nueva canción.'
+                           : 'Modificá los datos de la canción.'">
+                        </p>
+                    </div>
                 </div>
-                <a th:href="@{/admin/canciones/}" class="btn btn-secondary">
-                    <i class="ti ti-arrow-left"></i> Volver
-                </a>
-            </div>
 
-            <!-- Error de validación -->
-            <div th:if="${error}" class="alert alert-error">
-                <i class="ti ti-alert-circle"></i>
-                <span th:text="${error}"></span>
-            </div>
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
 
-            <div class="form-card">
-                <form th:action="${cancion.idCancion == null}
+                <div class="form-card">
+                    <form th:action="${cancion.idCancion == null}
                           ? @{/admin/canciones/crear}
                           : @{/admin/canciones/editar/{id}(id=${cancion.idCancion})}"
-                      th:object="${cancion}"
-                      method="post">
+                          th:object="${cancion}"
+                          method="post">
 
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
-                    <!-- Título -->
-                    <div class="form-group">
-                        <label for="titulo">
-                            <i class="ti ti-music-note"></i> Título
-                        </label>
-                        <input type="text"
-                               id="titulo"
-                               th:field="*{titulo}"
-                               class="form-control"
-                               placeholder="Ej: Tití Me Preguntó"
-                               required/>
-                    </div>
+                        <div class="form-section">
+                            <span class="form-section-label">
+                                <i class="ti ti-music"></i> Información de la Canción
+                            </span>
 
-                    <!-- Duración -->
-                    <div class="form-group">
-                        <label for="duracion">
-                            <i class="ti ti-clock"></i> Duración (segundos)
-                        </label>
-                        <input type="number"
-                               id="duracion"
-                               th:field="*{duracion}"
-                               class="form-control"
-                               placeholder="Ej: 234"
-                               min="1"
-                               max="7200"
-                               required/>
-                        <small class="form-hint">Ej: 3 min 54 seg = 234 segundos</small>
-                    </div>
+                            <div class="form-grid">
 
-                    <!-- Botones -->
-                    <div class="form-actions">
-                        <a th:href="@{/admin/canciones/}" class="btn btn-secondary">
-                            <i class="ti ti-x"></i> Cancelar
-                        </a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="ti ti-device-floppy"></i>
-                            <span th:text="${cancion.idCancion == null} ? 'Guardar Canción' : 'Actualizar Canción'"></span>
-                        </button>
-                    </div>
+                                <!-- Título -->
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-music-note"></i> Título
+                                    </label>
+                                    <input type="text"
+                                           th:field="*{titulo}"
+                                           class="form-control"
+                                           placeholder="Ej: Tití Me Preguntó"
+                                           required
+                                           autofocus/>
+                                </div>
 
-                </form>
-            </div>
+                                <!-- Duración -->
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-clock"></i> Duración (segundos)
+                                    </label>
+                                    <input type="number"
+                                           th:field="*{duracion}"
+                                           class="form-control"
+                                           placeholder="Ej: 234"
+                                           min="1"
+                                           max="7200"
+                                           required/>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Ej: 3 min 54 seg = 234 segundos
+                                    </small>
 
-        </main>
-    </div>
-</body>
+                                    <!-- Artistas -->
+                                    <div class="form-group form-full">
+                                        <label class="form-label">
+                                            <i class="ti ti-microphone"></i> Artistas
+                                        </label>
+                                        <select name="artistaIds" multiple class="form-control" style="height: 160px;">
+                                            <option th:each="artista : ${artistasDisponibles}"
+                                                    th:value="${artista.idArtista}"
+                                                    th:text="${artista.nombre}"
+                                                    th:selected="${cancion.artistas != null and cancion.artistas.contains(artista)}">
+                                            </option>
+                                        </select>
+                                        <small class="form-hint">
+                                            <i class="ti ti-info-circle"></i>
+                                            Mantené presionado <strong>Ctrl</strong> (o <strong>Cmd</strong>) para seleccionar varios.
+                                        </small>
+                                    </div>
+
+                                    <!-- Géneros -->
+                                    <div class="form-group form-full">
+                                        <label class="form-label">
+                                            <i class="ti ti-category"></i> Géneros Musicales
+                                        </label>
+                                        <select name="generoIds" multiple class="form-control" style="height: 160px;">
+                                            <option th:each="genero : ${generosDisponibles}"
+                                                    th:value="${genero.id}"
+                                                    th:text="${genero.nombre}"
+                                                    th:selected="${cancion.generos != null and cancion.generos.contains(genero)}">
+                                            </option>
+                                        </select>
+                                        <small class="form-hint">
+                                            <i class="ti ti-info-circle"></i>
+                                            Mantené presionado <strong>Ctrl</strong> (o <strong>Cmd</strong>) para seleccionar varios.
+                                        </small>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti ti-device-floppy"></i>
+                                <span th:text="${cancion.idCancion == null} ? 'Guardar Canción' : 'Actualizar Canción'"></span>
+                            </button>
+                            <a th:href="@{/admin/canciones/}" class="btn btn-secondary">
+                                <i class="ti ti-x"></i> Cancelar
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+
+            </main>
+        </div>
+    </body>
 </html>
