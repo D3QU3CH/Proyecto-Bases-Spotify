@@ -14,15 +14,6 @@
         <div class="main-content">
             <main class="page-main">
 
-                <div th:if="${exito}" class="success-msg">
-                    <i class="ti ti-circle-check"></i>
-                    <span th:text="${exito}"></span>
-                </div>
-                <div th:if="${error}" class="error-msg">
-                    <i class="ti ti-alert-circle"></i>
-                    <span th:text="${error}"></span>
-                </div>
-
                 <div class="page-header">
                     <div>
                         <h1 class="page-title-main">Géneros Musicales</h1>
@@ -45,6 +36,16 @@
                         </div>
                     </div>
                 </div>
+
+                <div th:if="${exito}" class="success-msg">
+                    <i class="ti ti-circle-check"></i>
+                    <span th:text="${exito}"></span>
+                </div>
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
 
                 <div class="table-card">
 
