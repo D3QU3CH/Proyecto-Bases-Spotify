@@ -16,17 +16,16 @@ public class SuscripcionAdminController {
     @Autowired
     private SuscripcionService suscripcionService;
 
+    // ─── READ: Listar todas ───────────────────────────────────────────────────
     @GetMapping({"", "/"})
-    public String lista(@RequestParam(required = false) String tipo,
-            Model model, Authentication authentication) {
-
+    public String lista(Model model, Authentication authentication) {
         model.addAttribute("suscripciones", suscripcionService.getAll());
-        model.addAttribute("tipoFiltro", tipo != null ? tipo : "");
         model.addAttribute("activePage", "suscripciones");
         model.addAttribute("nombreUsuario", authentication.getName());
         return "administrador/suscripciones/listSuscripciones";
     }
 
+    // ─── CREATE: Mostrar formulario ───────────────────────────────────────────
     @GetMapping("/nuevo")
     public String nuevo(Model model, Authentication authentication) {
         model.addAttribute("suscripcion", new Suscripcion());
@@ -36,21 +35,34 @@ public class SuscripcionAdminController {
         return "administrador/suscripciones/formSuscripcion";
     }
 
+    // ─── CREATE: Guardar nueva ────────────────────────────────────────────────
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Suscripcion suscripcion, RedirectAttributes flash) {
-        String error = suscripcionService.crearSuscripcion(suscripcion);
+    public String guardar(@ModelAttribute("suscripcion") Suscripcion suscripcion,
+            RedirectAttributes flash,
+            Model model,
+            Authentication authentication) {
+        String error = suscripcionService.validar(suscripcion, true);
         if (error != null) {
-            flash.addFlashAttribute("error", error);
-            return "redirect:/admin/suscripciones/nuevo";
+            model.addAttribute("error", error);
+            model.addAttribute("modoEdicion", false);
+            model.addAttribute("activePage", "suscripciones");
+            model.addAttribute("nombreUsuario", authentication.getName());
+            return "administrador/suscripciones/formSuscripcion";
         }
-        flash.addFlashAttribute("exito", "Suscripcion creada correctamente.");
+        suscripcion.setEstado(true);
+        suscripcionService.save(suscripcion);
+        flash.addFlashAttribute("exito", "Suscripción creada correctamente.");
         return "redirect:/admin/suscripciones/";
     }
 
+    // ─── UPDATE: Mostrar formulario con datos ─────────────────────────────────
     @GetMapping("/editar")
-    public String editar(@RequestParam int id, Model model, Authentication authentication) {
+    public String editar(@RequestParam int id, Model model,
+            Authentication authentication,
+            RedirectAttributes flash) {
         Suscripcion suscripcion = suscripcionService.getById(id);
-        if (suscripcion == null || !suscripcion.isEstado()) {
+        if (suscripcion == null) {
+            flash.addFlashAttribute("error", "Suscripción no encontrada.");
             return "redirect:/admin/suscripciones/";
         }
         model.addAttribute("suscripcion", suscripcion);
@@ -60,26 +72,57 @@ public class SuscripcionAdminController {
         return "administrador/suscripciones/formSuscripcion";
     }
 
+    // ─── UPDATE: Guardar cambios ──────────────────────────────────────────────
     @PostMapping("/actualizar")
     public String actualizar(@RequestParam int id,
-            @ModelAttribute Suscripcion suscripcion,
-            RedirectAttributes flash) {
-        String error = suscripcionService.actualizarSuscripcion(id, suscripcion);
+            @ModelAttribute("suscripcion") Suscripcion suscripcion,
+            RedirectAttributes flash,
+            Model model,
+            Authentication authentication) {
+
+        String error = suscripcionService.validar(suscripcion, false);
+        if (error != null) {
+            model.addAttribute("error", error);
+            model.addAttribute("modoEdicion", true);
+            model.addAttribute("activePage", "suscripciones");
+            model.addAttribute("nombreUsuario", authentication.getName());
+            return "administrador/suscripciones/formSuscripcion";
+        }
+
+        Suscripcion existente = suscripcionService.getById(id);
+        existente.setNombre(suscripcion.getNombre());
+        existente.setPrecio(suscripcion.getPrecio());
+        existente.setDuracionMeses(suscripcion.getDuracionMeses());
+        suscripcionService.save(existente);
+
+        // Recalcular fechaFin de todos los usuarios premium con esta suscripcion
+        suscripcionService.recalcularFechasUsuariosPremium(id, suscripcion.getDuracionMeses());
+
+        flash.addFlashAttribute("exito", "Suscripción actualizada correctamente.");
+        return "redirect:/admin/suscripciones/";
+    }
+
+    // ─── DELETE ───────────────────────────────────────────────────────────────
+    @GetMapping("/eliminar")
+    public String eliminar(@RequestParam int id, RedirectAttributes flash) {
+        String error = suscripcionService.validarEliminar(id);
         if (error != null) {
             flash.addFlashAttribute("error", error);
         } else {
-            flash.addFlashAttribute("exito", "Suscripcion actualizada correctamente.");
+            suscripcionService.delete(id);
+            flash.addFlashAttribute("exito", "Suscripción eliminada correctamente.");
         }
         return "redirect:/admin/suscripciones/";
     }
 
-    @GetMapping("/eliminar")
-    public String eliminar(@RequestParam int id, RedirectAttributes flash) {
-        String error = suscripcionService.eliminarSuscripcion(id);
+    // ─── TOGGLE: Activar / Desactivar ────────────────────────────────────────
+    @GetMapping("/toggle")
+    public String toggle(@RequestParam int id, RedirectAttributes flash) {
+        String error = suscripcionService.toggleEstado(id);
         if (error != null) {
             flash.addFlashAttribute("error", error);
         } else {
-            flash.addFlashAttribute("exito", "Suscripcion eliminada correctamente.");
+            flash.addFlashAttribute("exito", "Estado de la suscripción actualizado.");
         }
         return "redirect:/admin/suscripciones/";
     }

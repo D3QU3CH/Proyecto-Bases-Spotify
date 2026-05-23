@@ -1,8 +1,6 @@
 package cr.ac.una.spotify.domain;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
-import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 @Table(name = "Suscripción")

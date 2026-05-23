@@ -39,8 +39,7 @@
                             <i class="ti ti-credit-card"></i>
                         </div>
                         <div class="stat-info">
-                            <div class="stat-value"
-                                 th:text="${#lists.size(suscripciones)}">0</div>
+                            <div class="stat-value" th:text="${#lists.size(suscripciones)}">0</div>
                             <div class="stat-label">Total</div>
                         </div>
                     </div>
@@ -103,16 +102,32 @@
                                 </td>
                                 <td>
                                     <div class="actions-cell">
+
+                                        <!-- Editar -->
                                         <a th:href="@{/admin/suscripciones/editar(id=${s.id})}"
                                            class="btn-action btn-edit">
                                             <i class="ti ti-pencil"></i> Editar
                                         </a>
+
+                                        <!-- Activar / Desactivar -->
+                                        <!-- Activar / Desactivar -->
+                                        <a th:href="@{/admin/suscripciones/toggle(id=${s.id})}"
+                                           th:class="${s.estado} ? 'btn-action btn-delete' : 'btn-action btn-edit'"
+                                           th:data-nombre="${s.nombre}"
+                                           th:data-accion="${s.estado} ? 'desactivar' : 'activar'"
+                                           onclick="return confirm('¿Seguro que querés ' + this.getAttribute('data-accion') + ' la suscripción ' + this.getAttribute('data-nombre') + '?')">
+                                            <i th:class="${s.estado} ? 'ti ti-toggle-left' : 'ti ti-toggle-right'"></i>
+                                            <span th:text="${s.estado} ? 'Desactivar' : 'Activar'">Toggle</span>
+                                        </a>
+
+                                        <!-- Eliminar -->
                                         <a th:href="@{/admin/suscripciones/eliminar(id=${s.id})}"
                                            class="btn-action btn-delete"
                                            th:data-nombre="${s.nombre}"
                                            onclick="return confirm('¿Eliminar la suscripción ' + this.getAttribute('data-nombre') + '?')">
                                             <i class="ti ti-trash"></i> Eliminar
                                         </a>
+
                                     </div>
                                 </td>
                             </tr>
