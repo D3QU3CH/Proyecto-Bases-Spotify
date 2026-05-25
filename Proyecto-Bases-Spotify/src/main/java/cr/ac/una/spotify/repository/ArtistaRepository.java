@@ -12,4 +12,6 @@ public interface ArtistaRepository extends JpaRepository<Artista, Integer> {
 
     // Busca artistas por nombre (búsqueda parcial, sin importar mayúsculas)
     List<Artista> findByNombreContainingIgnoreCase(String nombre);
+    
+    boolean existsByNombreIgnoreCase(String nombre);
 }

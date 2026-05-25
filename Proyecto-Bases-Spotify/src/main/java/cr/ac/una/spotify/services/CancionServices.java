@@ -2,12 +2,14 @@ package cr.ac.una.spotify.services;
 
 import cr.ac.una.spotify.domain.Artista;
 import cr.ac.una.spotify.domain.Cancion;
+import cr.ac.una.spotify.domain.Genero;
 import cr.ac.una.spotify.repository.ArtistaRepository;
 import cr.ac.una.spotify.repository.CancionRepository;
 import cr.ac.una.spotify.repository.GeneroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -42,47 +44,50 @@ public class CancionServices implements CRUD<Cancion> {
         return dao.findById(id).orElse(null);
     }
 
+    @Transactional
     public void saveConRelaciones(Cancion cancion,
             List<Integer> artistaIds,
             List<Integer> generoIds) {
-
-        List<Artista> artistas = new java.util.ArrayList<>();
         if (artistaIds != null && !artistaIds.isEmpty()) {
-            artistas = artistaRepository.findAllById(artistaIds);
-            cancion.setArtistas(artistas);
+            cancion.setArtistas(artistaRepository.findAllById(artistaIds));
         } else {
-            cancion.setArtistas(new java.util.ArrayList<>());
+            cancion.setArtistas(new ArrayList<>());
         }
 
         if (generoIds != null && !generoIds.isEmpty()) {
             cancion.setGeneros(generoRepository.findAllById(generoIds));
         } else {
-            cancion.setGeneros(new java.util.ArrayList<>());
+            cancion.setGeneros(new ArrayList<>());
         }
 
         dao.save(cancion);
-
-        // Si hay 2 o más artistas, registrar colaboraciones entre todos los pares
-        if (artistas.size() >= 2) {
-            registrarColaboraciones(artistas);
-        }
+        sincronizarColaboraciones();
     }
 
-    private void registrarColaboraciones(List<Artista> artistas) {
-        // Genera todos los pares posibles: A colabora con B y B colabora con A
-        for (int i = 0; i < artistas.size(); i++) {
-            for (int j = 0; j < artistas.size(); j++) {
-                if (i != j) {
-                    Artista artista = artistas.get(i);
-                    Artista colaborador = artistas.get(j);
-
-                    // Solo agregar si no existe ya esa colaboración
-                    if (artista.getColaboradores() == null) {
-                        artista.setColaboradores(new java.util.ArrayList<>());
+    @Transactional
+    private void sincronizarColaboraciones() {
+        for (Artista artista : artistaRepository.findAll()) {
+            artista.getColaboradores().clear();
+            artistaRepository.save(artista);
+        }
+        for (Cancion c : dao.findAll()) {
+            List<Artista> artistas = c.getArtistas();
+            if (artistas == null || artistas.size() < 2) {
+                continue;
+            }
+            for (int i = 0; i < artistas.size(); i++) {
+                for (int j = 0; j < artistas.size(); j++) {
+                    if (i == j) {
+                        continue;
                     }
-                    if (!artista.getColaboradores().contains(colaborador)) {
-                        artista.getColaboradores().add(colaborador);
-                        artistaRepository.save(artista);
+                    Artista a = artistaRepository.findById(artistas.get(i).getIdArtista()).orElse(null);
+                    Artista b = artistaRepository.findById(artistas.get(j).getIdArtista()).orElse(null);
+                    if (a == null || b == null) {
+                        continue;
+                    }
+                    if (!a.getColaboradores().contains(b)) {
+                        a.getColaboradores().add(b);
+                        artistaRepository.save(a);
                     }
                 }
             }
@@ -90,9 +95,8 @@ public class CancionServices implements CRUD<Cancion> {
     }
 
     public String validar(Cancion cancion, boolean esNuevo) {
-
-        if (cancion.getTitulo() == null || cancion.getTitulo().trim().isEmpty()) {
-            return "El título de la canción es obligatorio.";
+        if (cancion.getTitulo() == null || cancion.getTitulo().trim().length() < 2) {
+            return "El título debe tener al menos 2 caracteres.";
         }
 
         if (cancion.getDuracion() == null || cancion.getDuracion() <= 0) {
@@ -101,6 +105,19 @@ public class CancionServices implements CRUD<Cancion> {
 
         if (cancion.getDuracion() > 7200) {
             return "La duración no puede superar las 2 horas (7200 segundos).";
+        }
+
+        if (esNuevo) {
+            if (dao.existsByTituloIgnoreCase(cancion.getTitulo().trim())) {
+                return "Ya existe una canción con ese título.";
+            }
+        } else {
+            Cancion existente = dao.findById(cancion.getIdCancion()).orElse(null);
+            if (existente != null
+                    && !existente.getTitulo().equalsIgnoreCase(cancion.getTitulo().trim())
+                    && dao.existsByTituloIgnoreCase(cancion.getTitulo().trim())) {
+                return "Ya existe una canción con ese título.";
+            }
         }
 
         return null;

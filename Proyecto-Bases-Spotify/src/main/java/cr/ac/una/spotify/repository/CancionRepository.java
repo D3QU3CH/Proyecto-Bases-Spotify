@@ -9,4 +9,7 @@ public interface CancionRepository extends JpaRepository<Cancion, Integer> {
 
     // Busca canciones cuyo título contenga el texto (sin importar mayúsculas)
     List<Cancion> findByTituloContainingIgnoreCase(String titulo);
+
+    boolean existsByTituloIgnoreCase(String titulo);
+
 }

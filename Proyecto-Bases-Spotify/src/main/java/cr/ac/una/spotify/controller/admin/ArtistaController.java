@@ -30,7 +30,7 @@ public class ArtistaController {
     @GetMapping("/crear")
     public String mostrarCrear(Model model) {
         model.addAttribute("artista", new Artista());
-        model.addAttribute("generosDisponibles", generoService.getAll()); // ← agregar
+        model.addAttribute("generosDisponibles", generoService.getAll()); 
         model.addAttribute("activePage", "artistas");
         return "administrador/artistas/formArtista";
     }
@@ -61,7 +61,7 @@ public class ArtistaController {
             return "redirect:/admin/artistas/";
         }
         model.addAttribute("artista", artista);
-        model.addAttribute("generosDisponibles", generoService.getAll()); // ← agregar
+        model.addAttribute("generosDisponibles", generoService.getAll());
         model.addAttribute("activePage", "artistas");
         return "administrador/artistas/formArtista";
     }
@@ -87,14 +87,12 @@ public class ArtistaController {
 
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable int id, RedirectAttributes redirectAttributes) {
-
         String error = artistaServices.validarEliminar(id);
         if (error != null) {
             redirectAttributes.addFlashAttribute("error", error);
             return "redirect:/admin/artistas/";
         }
-
-        artistaServices.delete(id);
+        artistaServices.eliminarConRelaciones(id);
         redirectAttributes.addFlashAttribute("mensaje", "Artista eliminado exitosamente.");
         return "redirect:/admin/artistas/";
     }

@@ -18,7 +18,7 @@ public class GeneroController {
 
     @GetMapping({"", "/"})
     public String lista(Model model, Authentication authentication) {
-        model.addAttribute("generos",  generoService.getAll());
+        model.addAttribute("generos", generoService.getAll());
         model.addAttribute("activePage", "generos");
         model.addAttribute("nombreUsuario", authentication.getName());
         return "administrador/generos/listGeneros";
@@ -26,7 +26,7 @@ public class GeneroController {
 
     @GetMapping("/nuevo")
     public String nuevo(Model model, Authentication authentication) {
-        model.addAttribute("genero",     new Genero());
+        model.addAttribute("genero", new Genero());
         model.addAttribute("modoEdicion", false);
         model.addAttribute("activePage", "generos");
         model.addAttribute("nombreUsuario", authentication.getName());
@@ -35,13 +35,13 @@ public class GeneroController {
 
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute Genero genero,
-                          Model model,
-                          RedirectAttributes flash,
-                          Authentication authentication) {
+            Model model,
+            RedirectAttributes flash,
+            Authentication authentication) {
         String error = generoService.crear(genero);
         if (error != null) {
-            model.addAttribute("error",      error);
-            model.addAttribute("genero",     genero);
+            model.addAttribute("error", error);
+            model.addAttribute("genero", genero);
             model.addAttribute("modoEdicion", false);
             model.addAttribute("activePage", "generos");
             model.addAttribute("nombreUsuario", authentication.getName());
@@ -53,15 +53,15 @@ public class GeneroController {
 
     @GetMapping("/editar")
     public String editar(@RequestParam int id,
-                         Model model,
-                         RedirectAttributes flash,
-                         Authentication authentication) {
+            Model model,
+            RedirectAttributes flash,
+            Authentication authentication) {
         Genero g = generoService.getById(id);
         if (g == null) {
             flash.addFlashAttribute("error", "Género no encontrado.");
             return "redirect:/admin/generos/";
         }
-        model.addAttribute("genero",     g);
+        model.addAttribute("genero", g);
         model.addAttribute("modoEdicion", true);
         model.addAttribute("activePage", "generos");
         model.addAttribute("nombreUsuario", authentication.getName());
@@ -70,14 +70,14 @@ public class GeneroController {
 
     @PostMapping("/actualizar")
     public String actualizar(@RequestParam int id,
-                             @ModelAttribute Genero genero,
-                             Model model,
-                             RedirectAttributes flash,
-                             Authentication authentication) {
+            @ModelAttribute Genero genero,
+            Model model,
+            RedirectAttributes flash,
+            Authentication authentication) {
         String error = generoService.actualizar(id, genero);
         if (error != null) {
-            model.addAttribute("error",      error);
-            model.addAttribute("genero",     genero);
+            model.addAttribute("error", error);
+            model.addAttribute("genero", genero);
             model.addAttribute("modoEdicion", true);
             model.addAttribute("activePage", "generos");
             model.addAttribute("nombreUsuario", authentication.getName());
@@ -88,11 +88,13 @@ public class GeneroController {
     }
 
     @GetMapping("/eliminar")
-    public String eliminar(@RequestParam int id,
-                           RedirectAttributes flash) {
-        String error = generoService.eliminar(id);
-        if (error != null) flash.addFlashAttribute("error", error);
-        else flash.addFlashAttribute("exito", "Género eliminado correctamente.");
+    public String eliminar(@RequestParam int id, RedirectAttributes flash) {
+        String error = generoService.eliminarConRelaciones(id);
+        if (error != null) {
+            flash.addFlashAttribute("error", error);
+        } else {
+            flash.addFlashAttribute("exito", "Género eliminado correctamente.");
+        }
         return "redirect:/admin/generos/";
     }
 }

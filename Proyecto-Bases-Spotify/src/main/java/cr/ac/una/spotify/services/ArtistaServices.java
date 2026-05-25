@@ -1,13 +1,16 @@
 package cr.ac.una.spotify.services;
 
 import cr.ac.una.spotify.domain.Artista;
+import cr.ac.una.spotify.domain.Cancion;
 import cr.ac.una.spotify.domain.Genero;
 import cr.ac.una.spotify.repository.ArtistaRepository;
+import cr.ac.una.spotify.repository.CancionRepository;
 import cr.ac.una.spotify.repository.GeneroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ArtistaServices implements CRUD<Artista> {
@@ -15,6 +18,9 @@ public class ArtistaServices implements CRUD<Artista> {
     @Autowired
     private ArtistaRepository dao;
     
+      @Autowired
+    private CancionRepository cancionRepository;
+
     @Autowired
     private GeneroRepository generoRepository;
 
@@ -79,5 +85,36 @@ public class ArtistaServices implements CRUD<Artista> {
             return "El artista no existe.";
         }
         return null;
+    }
+
+    @Transactional
+    public void eliminarConRelaciones(int id) {
+        Artista artista = dao.findById(id).orElse(null);
+        if (artista == null) {
+            return;
+        }
+
+        // 1. Quitar al artista de todas las canciones donde aparece
+        for (Cancion cancion : cancionRepository.findAll()) {
+            if (cancion.getArtistas() != null && cancion.getArtistas().contains(artista)) {
+                cancion.getArtistas().remove(artista);
+                cancionRepository.save(cancion);
+            }
+        }
+
+        // 2. Quitar al artista de las colaboraciones de otros artistas
+        for (Artista otro : dao.findAll()) {
+            if (otro.getColaboradores() != null && otro.getColaboradores().contains(artista)) {
+                otro.getColaboradores().remove(artista);
+                dao.save(otro);
+            }
+        }
+
+        // 3. Limpiar sus propias colaboraciones
+        artista.getColaboradores().clear();
+        dao.save(artista);
+
+        // 4. Eliminar el artista
+        dao.deleteById(id);
     }
 }

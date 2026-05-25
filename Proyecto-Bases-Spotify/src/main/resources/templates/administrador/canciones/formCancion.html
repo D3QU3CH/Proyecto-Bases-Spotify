@@ -50,7 +50,6 @@
 
                             <div class="form-grid">
 
-                                <!-- Título -->
                                 <div class="form-group form-full">
                                     <label class="form-label">
                                         <i class="ti ti-music-note"></i> Título
@@ -59,11 +58,16 @@
                                            th:field="*{titulo}"
                                            class="form-control"
                                            placeholder="Ej: Tití Me Preguntó"
+                                           minlength="2"
+                                           maxlength="150"
                                            required
                                            autofocus/>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Mínimo 2 caracteres.
+                                    </small>
                                 </div>
 
-                                <!-- Duración -->
                                 <div class="form-group form-full">
                                     <label class="form-label">
                                         <i class="ti ti-clock"></i> Duración (segundos)
@@ -77,44 +81,42 @@
                                            required/>
                                     <small class="form-hint">
                                         <i class="ti ti-info-circle"></i>
-                                        Ej: 3 min 54 seg = 234 segundos
+                                        Ej: 3 min 54 seg = 234 segundos. Máximo 7200 (2 horas).
                                     </small>
+                                </div>
 
-                                    <!-- Artistas -->
-                                    <div class="form-group form-full">
-                                        <label class="form-label">
-                                            <i class="ti ti-microphone"></i> Artistas
-                                        </label>
-                                        <select name="artistaIds" multiple class="form-control" style="height: 160px;">
-                                            <option th:each="artista : ${artistasDisponibles}"
-                                                    th:value="${artista.idArtista}"
-                                                    th:text="${artista.nombre}"
-                                                    th:selected="${cancion.artistas != null and cancion.artistas.contains(artista)}">
-                                            </option>
-                                        </select>
-                                        <small class="form-hint">
-                                            <i class="ti ti-info-circle"></i>
-                                            Mantené presionado <strong>Ctrl</strong> (o <strong>Cmd</strong>) para seleccionar varios.
-                                        </small>
-                                    </div>
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-microphone"></i> Artistas
+                                    </label>
+                                    <select name="artistaIds" multiple class="form-control" style="height: 160px;">
+                                        <option th:each="artista : ${artistasDisponibles}"
+                                                th:value="${artista.idArtista}"
+                                                th:text="${artista.nombre}"
+                                                th:selected="${cancion.artistas != null and cancion.artistas.contains(artista)}">
+                                        </option>
+                                    </select>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Mantené presionado <strong>Ctrl</strong> para seleccionar varios.
+                                    </small>
+                                </div>
 
-                                    <!-- Géneros -->
-                                    <div class="form-group form-full">
-                                        <label class="form-label">
-                                            <i class="ti ti-category"></i> Géneros Musicales
-                                        </label>
-                                        <select name="generoIds" multiple class="form-control" style="height: 160px;">
-                                            <option th:each="genero : ${generosDisponibles}"
-                                                    th:value="${genero.id}"
-                                                    th:text="${genero.nombre}"
-                                                    th:selected="${cancion.generos != null and cancion.generos.contains(genero)}">
-                                            </option>
-                                        </select>
-                                        <small class="form-hint">
-                                            <i class="ti ti-info-circle"></i>
-                                            Mantené presionado <strong>Ctrl</strong> (o <strong>Cmd</strong>) para seleccionar varios.
-                                        </small>
-                                    </div>
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-category"></i> Géneros Musicales
+                                    </label>
+                                    <select name="generoIds" multiple class="form-control" style="height: 160px;">
+                                        <option th:each="genero : ${generosDisponibles}"
+                                                th:value="${genero.id}"
+                                                th:text="${genero.nombre}"
+                                                th:selected="${cancion.generos != null and cancion.generos.contains(genero)}">
+                                        </option>
+                                    </select>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Mantené presionado <strong>Ctrl</strong> para seleccionar varios.
+                                    </small>
                                 </div>
 
                             </div>
