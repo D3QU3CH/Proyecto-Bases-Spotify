@@ -3,7 +3,7 @@ package cr.ac.una.spotify.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Suscripción")
+@Table(name = "Suscripcion")
 public class Suscripcion {
 
     @Id

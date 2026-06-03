@@ -27,6 +27,7 @@ public class Usuario {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fecha_nacimiento;
 
+    @Column(name = "tipoUsuario")
     private String tipoUsuario;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -121,3 +122,4 @@ public class Usuario {
                 + ", correo=" + correo + ", tipo=" + tipoUsuario + "}";
     }
 }
+
