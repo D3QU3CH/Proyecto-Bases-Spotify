@@ -15,6 +15,15 @@ public class Cancion {
     private String titulo;
     private Double duracion;
 
+    @Column(name = "deezer_id")
+    private Long deezerId;
+
+    @Column(name = "preview_url")
+    private String previewUrl;
+
+    @Column(name = "portada_url")
+    private String portadaUrl;
+
     public Integer getIdCancion() {
         return idCancion;
     }
@@ -37,6 +46,30 @@ public class Cancion {
 
     public void setDuracion(Double duracion) {
         this.duracion = duracion;
+    }
+
+    public Long getDeezerId() {
+        return deezerId;
+    }
+
+    public void setDeezerId(Long deezerId) {
+        this.deezerId = deezerId;
+    }
+
+    public String getPreviewUrl() {
+        return previewUrl;
+    }
+
+    public void setPreviewUrl(String previewUrl) {
+        this.previewUrl = previewUrl;
+    }
+
+    public String getPortadaUrl() {
+        return portadaUrl;
+    }
+
+    public void setPortadaUrl(String portadaUrl) {
+        this.portadaUrl = portadaUrl;
     }
 
     @ManyToMany(fetch = FetchType.EAGER)
