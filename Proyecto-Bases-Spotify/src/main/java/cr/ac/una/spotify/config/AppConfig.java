@@ -1,6 +1,7 @@
 package cr.ac.una.spotify.config;
 
 import cr.ac.una.spotify.domain.Usuario;
+import cr.ac.una.spotify.domain.UsuarioFree;
 import cr.ac.una.spotify.repository.UsuarioFreeRepository;
 import cr.ac.una.spotify.repository.UsuarioRepository;
 import java.time.LocalDate;
@@ -17,7 +18,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import cr.ac.una.spotify.domain.UsuarioFree;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @EnableWebSecurity
@@ -45,7 +47,10 @@ public class AppConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
+                // 🔥 PERMITIR ACCESO A RECURSOS ESTÁTICOS Y ENDPOINTS DE BÚSQUEDA
                 .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/cliente/playlists/buscar-canciones").permitAll() // ✅ Permitir búsqueda sin autenticación
+                .requestMatchers("/cliente/playlists/**").hasAnyRole("FREE", "PREMIUM")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/cliente/**").hasAnyRole("FREE", "PREMIUM")
                 .anyRequest().authenticated()
@@ -65,9 +70,28 @@ public class AppConfig {
             )
             .exceptionHandling(ex -> ex
                 .accessDeniedPage("/auth/login")
+            )
+            // 🔥 DESHABILITAR CSRF PARA ENDPOINTS DE BÚSQUEDA (opcional, pero ayuda)
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers("/cliente/playlists/buscar-canciones")
             );
 
         return http.build();
+    }
+
+    // 🔥 CONFIGURACIÓN CORS PARA PERMITIR CONEXIONES DESDE EL FRONTEND
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/**")
+                    .allowedOrigins("http://localhost:5001")
+                    .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                    .allowedHeaders("*")
+                    .allowCredentials(true);
+            }
+        };
     }
 
     @Bean
@@ -106,6 +130,19 @@ public class AppConfig {
                 freeRepo.save(free);
 
                 System.out.println("✅ Cliente creado: cliente@spotify.com / cliente1234");
+            }
+            
+            // Cliente Premium de prueba
+            if (repo.findByCorreo("premium@spotify.com").isEmpty()) {
+                Usuario premium = new Usuario();
+                premium.setNombre("Usuario Premium");
+                premium.setCorreo("premium@spotify.com");
+                premium.setContrasena(encoder.encode("premium1234"));
+                premium.setTipoUsuario("PREMIUM");
+                premium.setFecha_registro(LocalDate.now());
+                premium.setFecha_nacimiento(LocalDate.of(1995, 5, 20));
+                repo.save(premium);
+                System.out.println("✅ Premium creado: premium@spotify.com / premium1234");
             }
         };
     }

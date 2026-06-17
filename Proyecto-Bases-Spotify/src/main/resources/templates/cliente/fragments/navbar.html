@@ -2,27 +2,87 @@
 <html xmlns:th="http://www.thymeleaf.org">
     <head><title>navbar</title></head>
     <body>
-        <header th:fragment="navbar" class="cliente-navbar">
-            <div class="navbar-brand">
-                <img th:src="@{/images/logo.png}" class="navbar-logo" alt="Spotify"/>
-                <span class="navbar-title">Spotify</span>
+        <nav th:fragment="navbar" class="sidebar">
+
+            <div class="sidebar-brand">
+                <img th:src="@{/images/logo.png}" class="sidebar-logo" alt="Spotify"/>
+                <span class="sidebar-title">Spotify</span>
             </div>
-            <div class="navbar-user">
-                <div class="navbar-avatar"
+
+            <ul class="sidebar-menu">
+                <li>
+                    <a th:href="@{/cliente/home}"
+                       th:classappend="${activePage == 'home'} ? 'active'">
+                        <i class="ti ti-home"></i>
+                        <span class="nav-label">Inicio</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-divider"></li>
+                <li><span class="sidebar-section-label">Tu música</span></li>
+
+                <li>
+                    <a th:href="@{/cliente/artistas/}"
+                       th:classappend="${activePage == 'artistas'} ? 'active'">
+                        <i class="ti ti-microphone"></i>
+                        <span class="nav-label">Artistas</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/cliente/canciones/}"
+                       th:classappend="${activePage == 'canciones'} ? 'active'">
+                        <i class="ti ti-music"></i>
+                        <span class="nav-label">Canciones</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-divider"></li>
+                <li><span class="sidebar-section-label">Biblioteca</span></li>
+
+                <li>
+                    <a th:href="@{/cliente/playlists/}"
+                       th:classappend="${activePage == 'playlists'} ? 'active'">
+                        <i class="ti ti-playlist"></i>
+                        <span class="nav-label">Playlists</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/cliente/albums/}"
+                       th:classappend="${activePage == 'albums'} ? 'active'">
+                        <i class="ti ti-disc"></i>
+                        <span class="nav-label">Álbums</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-divider"></li>
+                <li><span class="sidebar-section-label">Tu cuenta</span></li>
+
+                <li>
+                    <a th:href="@{/cliente/suscripciones/}"
+                       th:classappend="${activePage == 'suscripciones'} ? 'active'">
+                        <i class="ti ti-credit-card"></i>
+                        <span class="nav-label">Suscripción</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-user">
+                <div class="sidebar-avatar"
                      th:text="${#strings.toUpperCase(#strings.substring(nombreUsuario, 0, 2))}">US</div>
-                <span class="navbar-username" th:text="${nombreUsuario}">Usuario</span>
-                <a th:href="@{/cliente/home}" class="nav-pill-active">
-                    <i class="ti ti-home" style="font-size:13px;"></i>
-                    Inicio
-                </a>
-                <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                <span class="sidebar-username" th:text="${nombreUsuario}">Usuario</span>
+            </div>
+
+            <div class="sidebar-logout">
+                <form th:action="@{/auth/logout}" method="post">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    <button type="submit" class="btn-logout"
+                    <button type="submit"
                             onclick="return confirm('¿Seguro que deseas cerrar sesión?')">
-                        Cerrar Sesión
+                        <i class="ti ti-logout"></i>
+                        <span class="nav-label">Cerrar Sesión</span>
                     </button>
                 </form>
             </div>
-        </header>
+
+        </nav>
     </body>
 </html>
