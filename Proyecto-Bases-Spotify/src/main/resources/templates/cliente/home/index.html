@@ -176,8 +176,113 @@
                     <button class="carousel-btn carousel-btn-right" id="dz3BtnR"><i class="ti ti-chevron-right"></i></button>
                 </div>
 
-            </div><!-- /sp-content-wrap -->
-        </main>
+                            <!-- ════════════════════════════════════════════════════════════ -->
+                <!-- 🔥 NUEVAS SECCIONES PARA QUE EL HOME SE VEA MÁS CARGADO 🔥 -->
+                <!-- ════════════════════════════════════════════════════════════ -->
+
+                <!-- 4. Lanzamientos recientes -->
+                <div class="home-row-header">
+                    <span class="home-section-title">🚀 Lanzamientos recientes</span>
+                    <a href="/cliente/playlists/" class="home-see-all">Mostrar todo</a>
+                </div>
+                <div class="carousel-wrap">
+                    <button class="carousel-btn carousel-btn-left" id="dz4BtnL"><i class="ti ti-chevron-left"></i></button>
+                    <div class="carousel-track" id="dz4Track">
+                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
+                            <div class="song-cover skeleton-box"></div>
+                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
+                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right" id="dz4BtnR"><i class="ti ti-chevron-right"></i></button>
+                </div>
+
+                <!-- 5. Estaciones recomendadas -->
+                <div class="home-row-header">
+                    <span class="home-section-title">🎧 Estaciones para vos</span>
+                    <a href="/cliente/playlists/" class="home-see-all">Mostrar todo</a>
+                </div>
+                <div class="carousel-wrap">
+                    <button class="carousel-btn carousel-btn-left" id="dz5BtnL"><i class="ti ti-chevron-left"></i></button>
+                    <div class="carousel-track" id="dz5Track">
+                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
+                            <div class="song-cover skeleton-box"></div>
+                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
+                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right" id="dz5BtnR"><i class="ti ti-chevron-right"></i></button>
+                </div>
+
+                <!-- 6. Éxitos del momento -->
+                <div class="home-row-header">
+                    <span class="home-section-title">🔥 Éxitos del momento</span>
+                    <a href="/cliente/playlists/" class="home-see-all">Mostrar todo</a>
+                </div>
+                <div class="carousel-wrap">
+                    <button class="carousel-btn carousel-btn-left" id="dz6BtnL"><i class="ti ti-chevron-left"></i></button>
+                    <div class="carousel-track" id="dz6Track">
+                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
+                            <div class="song-cover skeleton-box"></div>
+                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
+                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right" id="dz6BtnR"><i class="ti ti-chevron-right"></i></button>
+                </div>
+
+                <!-- 7. Bad Bunny - Lanzamientos nuevos -->
+                <div class="home-row-header">
+                    <span class="home-section-title">🐰 Bad Bunny - Lanzamientos nuevos</span>
+                    <a href="/cliente/artistas/" class="home-see-all">Ver artista</a>
+                </div>
+                <div class="carousel-wrap">
+                    <button class="carousel-btn carousel-btn-left" id="dz7BtnL"><i class="ti ti-chevron-left"></i></button>
+                    <div class="carousel-track" id="dz7Track">
+                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
+                            <div class="song-cover skeleton-box"></div>
+                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
+                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right" id="dz7BtnR"><i class="ti ti-chevron-right"></i></button>
+                </div>
+
+                <!-- 8. Taylor Swift - Lanzamientos nuevos -->
+                <div class="home-row-header">
+                    <span class="home-section-title">🎵 Taylor Swift - Lanzamientos nuevos</span>
+                    <a href="/cliente/artistas/" class="home-see-all">Ver artista</a>
+                </div>
+                <div class="carousel-wrap">
+                    <button class="carousel-btn carousel-btn-left" id="dz8BtnL"><i class="ti ti-chevron-left"></i></button>
+                    <div class="carousel-track" id="dz8Track">
+                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
+                            <div class="song-cover skeleton-box"></div>
+                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
+                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right" id="dz8BtnR"><i class="ti ti-chevron-right"></i></button>
+                </div>
+
+                <!-- 9. Feid - Lanzamientos nuevos -->
+                <div class="home-row-header">
+                    <span class="home-section-title">🎤 Feid - Lanzamientos nuevos</span>
+                    <a href="/cliente/artistas/" class="home-see-all">Ver artista</a>
+                </div>
+                <div class="carousel-wrap">
+                    <button class="carousel-btn carousel-btn-left" id="dz9BtnL"><i class="ti ti-chevron-left"></i></button>
+                    <div class="carousel-track" id="dz9Track">
+                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
+                            <div class="song-cover skeleton-box"></div>
+                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
+                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right" id="dz9BtnR"><i class="ti ti-chevron-right"></i></button>
+                </div>
+                </div><!-- /sp-content-wrap -->
+            </main>
 
         <!-- ══ MINI PLAYER ════════════════════════════════════ -->
         <div class="mini-player" id="miniPlayer" style="display:none;">

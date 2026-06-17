@@ -98,4 +98,23 @@ public class PlaylistService {
 
         return playlist;
     }
+
+    // 🔥 NUEVO MÉTODO PARA ELIMINAR PLAYLIST 🔥
+    @Transactional
+    public void eliminarPlaylist(Integer idPlaylist, Usuario usuario) {
+        Playlist playlist = playlistRepository.findById(idPlaylist)
+                .orElseThrow(() -> new RuntimeException("Playlist no encontrada"));
+
+        // ✅ CORRECTO - usar == para comparar ints
+        if (playlist.getUsuario().getIdUsuario() != usuario.getIdUsuario()) {
+            throw new RuntimeException("No tienes permiso para eliminar esta playlist");
+        }
+
+        // Primero eliminar todas las canciones asociadas a la playlist
+        List<PlaylistCancion> canciones = playlistCancionRepository.findByPlaylist_IdPlaylist(idPlaylist);
+        playlistCancionRepository.deleteAll(canciones);
+
+        // Luego eliminar la playlist
+        playlistRepository.delete(playlist);
+    }
 }

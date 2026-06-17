@@ -127,6 +127,28 @@
                         </button>
                     </form>
                 </div>
+                <!-- ── Detalle / Agregar canciones a playlist existente ── -->
+                <div class="form-card" id="seccionDetalle" style="margin-top: 24px; display:none;">
+                    <div class="form-card-header" style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <h2 class="form-card-title">
+                            <i class="ti ti-list-details"></i>
+                            <span id="nombrePlaylistDetalle">Playlist</span>
+                        </h2>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <!-- 🔥 Botón eliminar en detalle -->
+                            <button type="button" class="btn-action btn-delete" 
+                                    onclick="eliminarPlaylist(playlistSeleccionadaId, document.getElementById('nombrePlaylistDetalle').textContent)">
+                                <i class="ti ti-trash"></i> Eliminar playlist
+                            </button>
+                            <button type="button"
+                                    onclick="document.getElementById('seccionDetalle').style.display = 'none'"
+                                    style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:18px;">
+                                <i class="ti ti-x"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- ... resto del contenido ... -->
+                </div>
             </div>
 
         </main>

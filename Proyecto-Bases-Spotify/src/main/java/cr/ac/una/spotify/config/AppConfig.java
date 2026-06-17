@@ -47,9 +47,8 @@ public class AppConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                // 🔥 PERMITIR ACCESO A RECURSOS ESTÁTICOS Y ENDPOINTS DE BÚSQUEDA
                 .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**").permitAll()
-                .requestMatchers("/cliente/playlists/buscar-canciones").permitAll() // ✅ Permitir búsqueda sin autenticación
+                .requestMatchers("/cliente/playlists/buscar-canciones").permitAll()
                 .requestMatchers("/cliente/playlists/**").hasAnyRole("FREE", "PREMIUM")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/cliente/**").hasAnyRole("FREE", "PREMIUM")
@@ -71,7 +70,6 @@ public class AppConfig {
             .exceptionHandling(ex -> ex
                 .accessDeniedPage("/auth/login")
             )
-            // 🔥 DESHABILITAR CSRF PARA ENDPOINTS DE BÚSQUEDA (opcional, pero ayuda)
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/cliente/playlists/buscar-canciones")
             );
@@ -79,7 +77,6 @@ public class AppConfig {
         return http.build();
     }
 
-    // 🔥 CONFIGURACIÓN CORS PARA PERMITIR CONEXIONES DESDE EL FRONTEND
     @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
