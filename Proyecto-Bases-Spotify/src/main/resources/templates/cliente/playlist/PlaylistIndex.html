@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Playlists - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <meta name="_csrf" th:content="${_csrf.token}"/>
+        <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-navbar">
+        <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
+
+        <main class="cliente-main">
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title-main">Playlists</h1>
+                    <p class="page-title-sub">Crea una playlist y agrega canciones buscando directamente en Deezer.</p>
+                </div>
+            </div>
+
+            <div class="form-card" style="max-width: 100%;">
+
+                <div id="alertaContenedor"></div>
+
+                <form id="formPlaylist">
+
+                    <div class="form-section">
+                        <div class="form-section-label">Datos de la playlist</div>
+
+                        <div class="form-grid">
+                            <div class="form-group form-full">
+                                <label class="form-label" for="nombrePlaylist">
+                                    <i class="ti ti-playlist"></i> Nombre de la playlist
+                                </label>
+                                <input type="text" id="nombrePlaylist" class="form-control"
+                                       placeholder="Ej. Para programar de noche" required/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-label">Buscar canciones en Deezer</div>
+
+                        <div class="form-grid">
+                            <div class="form-group form-full">
+                                <div class="table-search" style="width: 100%;">
+                                    <i class="ti ti-search"></i>
+                                    <input type="text" id="inputBuscarCancion"
+                                           placeholder="Busca un artista o canción..." style="width: 100%;"/>
+                                </div>
+                                <span class="form-hint">Escribe al menos 2 caracteres. Se buscará automáticamente.</span>
+                            </div>
+                        </div>
+
+                        <div id="resultadosBusqueda" class="resultados-busqueda"></div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-label">Canciones seleccionadas</div>
+
+                        <div id="cancionesSeleccionadas" class="canciones-seleccionadas">
+                            <div class="empty-state" id="estadoVacioSeleccion">
+                                <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
+                                <h3>Sin canciones todavía</h3>
+                                <p>Busca arriba y agrega canciones a tu playlist.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ti ti-check"></i> Guardar playlist
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnLimpiar">
+                            <i class="ti ti-x"></i> Limpiar
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- ── Mis Playlists ── -->
+            <div class="form-card" style="margin-top: 24px;">
+                <div class="form-card-header">
+                    <h2 class="form-card-title">
+                        <i class="ti ti-playlist"></i> Mis Playlists
+                    </h2>
+                </div>
+                <div class="form-card-body">
+                    <div id="misPlaylists">
+                        <p style="color:var(--dim);">Cargando...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Detalle / Agregar canciones a playlist existente ── -->
+            <div class="form-card" id="seccionDetalle" style="margin-top: 24px; display:none;">
+                <div class="form-card-header">
+                    <h2 class="form-card-title">
+                        <i class="ti ti-list-details"></i>
+                        <span id="nombrePlaylistDetalle">Playlist</span>
+                    </h2>
+                    <button type="button"
+                            onclick="document.getElementById('seccionDetalle').style.display = 'none'"
+                            style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:18px;">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+                <div class="form-card-body">
+
+                    <p class="form-label" style="margin-bottom:12px;">Canciones en esta playlist</p>
+                    <div id="listaCancionesDetalle" class="canciones-seleccionadas"></div>
+
+                    <hr style="border-color:var(--border); margin: 24px 0;">
+
+                    <p class="form-label" style="margin-bottom:12px;">Agregar más canciones</p>
+                    <form id="formAgregarCanciones">
+                        <p style="color:var(--dim); font-size:13px;">
+                            Usa el buscador de arriba para seleccionar canciones,
+                            luego haz clic en el botón de abajo.
+                        </p>
+                        <button type="submit" class="btn btn-primary" style="margin-top:12px;">
+                            <i class="ti ti-plus"></i> Agregar canciones seleccionadas
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+
+        <audio id="reproductorPreview"></audio>
+
+        <script th:inline="javascript">
+            const urlBuscar = /*[[@{/cliente/playlists/buscar-canciones}]]*/ '/cliente/playlists/buscar-canciones';
+            const urlCrear = /*[[@{/cliente/playlists}]]*/ '/cliente/playlists';
+            const urlMisPlaylists = /*[[@{/cliente/playlists/mis-playlists}]]*/ '/cliente/playlists/mis-playlists';
+            const urlCancionesPlaylist = '/cliente/playlists/__ID__/canciones';
+            const urlAgregarCanciones = '/cliente/playlists/__ID__/canciones';
+        </script>
+        <script th:src="@{/js/playlistForm.js}"></script>
+    </body>
+</html>
