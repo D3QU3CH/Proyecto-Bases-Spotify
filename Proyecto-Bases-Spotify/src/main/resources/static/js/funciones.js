@@ -12,6 +12,29 @@ function initTipoUsuarioForm() {
     toggleSuscripcion(); // ejecutar al cargar por si ya está seleccionado PREMIUM
 }
 
+function initHomeCarousels() {
+    document.querySelectorAll('.carousel-wrap').forEach(wrap => {
+        const track = wrap.querySelector('.carousel-track');
+        const btnLeft = wrap.querySelector('.carousel-btn-left');
+        const btnRight = wrap.querySelector('.carousel-btn-right');
+        if (!track) return;
+
+        const scrollAmount = () => track.clientWidth * 0.8;
+
+        if (btnLeft) {
+            btnLeft.addEventListener('click', () => {
+                track.scrollBy({ left: -scrollAmount(), behavior: 'smooth' });
+            });
+        }
+        if (btnRight) {
+            btnRight.addEventListener('click', () => {
+                track.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
+            });
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     initTipoUsuarioForm();
+    initHomeCarousels();
 });

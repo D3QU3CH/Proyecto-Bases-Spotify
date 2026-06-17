@@ -1726,3 +1726,220 @@ tr.hidden-row {
     background: rgba(160, 83, 255, .12);
     color: #a053ff;
 }
+
+/* ═══════════════════════════════════════════
+   HOME — SWATCHES DE COLOR (sin imágenes)
+═══════════════════════════════════════════ */
+
+.swatch-icon {
+    background: var(--surface);
+}
+
+.swatch-0 { background: linear-gradient(135deg, #1db954, #0f5c2c); }
+.swatch-1 { background: linear-gradient(135deg, #5382ff, #1f3fa6); }
+.swatch-2 { background: linear-gradient(135deg, #ffa42b, #b35e00); }
+.swatch-3 { background: linear-gradient(135deg, #e91429, #7a0c16); }
+.swatch-4 { background: linear-gradient(135deg, #a053ff, #5b1fb0); }
+.swatch-5 { background: linear-gradient(135deg, #2bc6c6, #136868); }
+
+.cliente-card-icon-wrap.swatch-icon i {
+    color: #fff;
+}
+
+/* ═══════════════════════════════════════════
+   HOME — ENCABEZADO DE FILA CON "VER TODO"
+═══════════════════════════════════════════ */
+
+.home-row-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 36px;
+    margin-bottom: 16px;
+}
+
+.home-row-header .home-section-title {
+    margin-bottom: 0;
+}
+
+.home-see-all {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    transition: color .15s;
+}
+
+.home-see-all:hover {
+    color: var(--text);
+    text-decoration: underline;
+}
+
+/* ═══════════════════════════════════════════
+   HOME — CARRUSEL HORIZONTAL
+═══════════════════════════════════════════ */
+
+.carousel-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.carousel-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 4px 2px 12px;
+    flex: 1;
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+.carousel-btn {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--sub);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s, color .2s, transform .15s;
+}
+
+.carousel-btn:hover {
+    background: var(--card-h);
+    color: var(--text);
+    transform: scale(1.06);
+}
+
+.carousel-btn i {
+    font-size: 16px;
+}
+
+/* ── Tarjeta de artista ──────────────────────────────── */
+
+.artist-card {
+    flex-shrink: 0;
+    width: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    padding: 16px 12px 18px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    transition: background .2s, border-color .2s, transform .15s;
+}
+
+.artist-card:hover {
+    background: var(--card-h);
+    border-color: rgba(29,185,84,.35);
+    transform: translateY(-2px);
+}
+
+.artist-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -.5px;
+}
+
+.artist-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.artist-country {
+    font-size: 11.5px;
+    color: var(--dim);
+}
+
+/* ── Tarjeta de canción ──────────────────────────────── */
+
+.song-card {
+    flex-shrink: 0;
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    transition: background .2s, border-color .2s, transform .15s;
+}
+
+.song-card:hover {
+    background: var(--card-h);
+    border-color: rgba(29,185,84,.35);
+    transform: translateY(-2px);
+}
+
+.song-cover {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: rgba(255,255,255,.85);
+}
+
+.song-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.song-meta {
+    font-size: 11.5px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Estado vacío de fila ────────────────────────────── */
+
+.empty-row {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    text-align: center;
+    color: var(--dim);
+    font-size: 13.5px;
+}
+
+@media (max-width: 580px) {
+    .artist-card { width: 116px; }
+    .song-card { width: 130px; }
+}

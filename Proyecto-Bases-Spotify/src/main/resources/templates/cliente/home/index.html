@@ -14,8 +14,8 @@
             <div class="cliente-hero">
                 <div class="cliente-hero-top">
                     <div>
-           
-                        <h1>Explorá música, artistas y tus playlists favoritas.</h1>
+                        <h1 th:text="|${saludo}, ${nombreUsuario}.|">Buenas tardes</h1>
+                        <p>Esto es lo que te espera hoy en Spotify.</p>
                     </div>
                     <div>
                         <span th:if="${usuario.tipoUsuario == 'FREE'}" class="badge badge-gray">
@@ -32,37 +32,91 @@
 
             <div class="cliente-nav-grid-new">
                 <a th:href="@{/cliente/suscripciones/}" class="cliente-nav-card-new">
-                    <div class="cliente-card-icon-wrap">
+                    <div class="cliente-card-icon-wrap swatch-icon swatch-0">
                         <i class="ti ti-credit-card"></i>
                     </div>
                     <span class="cliente-card-label">Suscripciones</span>
                 </a>
                 <a th:href="@{/cliente/artistas/}" class="cliente-nav-card-new">
-                    <div class="cliente-card-icon-wrap">
+                    <div class="cliente-card-icon-wrap swatch-icon swatch-1">
                         <i class="ti ti-microphone"></i>
                     </div>
                     <span class="cliente-card-label">Artistas</span>
                 </a>
                 <a th:href="@{/cliente/canciones/}" class="cliente-nav-card-new">
-                    <div class="cliente-card-icon-wrap">
+                    <div class="cliente-card-icon-wrap swatch-icon swatch-2">
                         <i class="ti ti-music"></i>
                     </div>
                     <span class="cliente-card-label">Canciones</span>
                 </a>
                 <a th:href="@{/cliente/playlists/}" class="cliente-nav-card-new">
-                    <div class="cliente-card-icon-wrap">
+                    <div class="cliente-card-icon-wrap swatch-icon swatch-3">
                         <i class="ti ti-playlist"></i>
                     </div>
                     <span class="cliente-card-label">Playlists</span>
                 </a>
                 <a th:href="@{/cliente/albums/}" class="cliente-nav-card-new">
-                    <div class="cliente-card-icon-wrap">
+                    <div class="cliente-card-icon-wrap swatch-icon swatch-4">
                         <i class="ti ti-disc"></i>
                     </div>
                     <span class="cliente-card-label">Álbums</span>
                 </a>
             </div>
 
+            <div class="home-row-header">
+                <p class="home-section-title">Artistas para vos</p>
+                <a th:href="@{/cliente/artistas/}" class="home-see-all">Ver todo</a>
+            </div>
+
+            <div class="carousel-wrap" th:if="${!artistas.isEmpty()}">
+                <button class="carousel-btn carousel-btn-left" type="button" aria-label="Anterior">
+                    <i class="ti ti-chevron-left"></i>
+                </button>
+                <div class="carousel-track">
+                    <a th:each="artista : ${artistas}" th:href="@{/cliente/artistas/}" class="artist-card">
+                        <div class="artist-avatar" th:classappend="|swatch-${artista.idArtista % 6}|"
+                             th:text="${#strings.toUpperCase(#strings.substring(artista.nombre, 0, 2))}">AR</div>
+                        <span class="artist-name" th:text="${artista.nombre}">Artista</span>
+                        <span class="artist-country" th:text="${artista.pais}">País</span>
+                    </a>
+                </div>
+                <button class="carousel-btn carousel-btn-right" type="button" aria-label="Siguiente">
+                    <i class="ti ti-chevron-right"></i>
+                </button>
+            </div>
+
+            <div class="empty-row" th:if="${artistas.isEmpty()}">
+                <p>Todavía no hay artistas registrados.</p>
+            </div>
+
+            <div class="home-row-header">
+                <p class="home-section-title">Canciones recientes</p>
+                <a th:href="@{/cliente/canciones/}" class="home-see-all">Ver todo</a>
+            </div>
+
+            <div class="carousel-wrap" th:if="${!canciones.isEmpty()}">
+                <button class="carousel-btn carousel-btn-left" type="button" aria-label="Anterior">
+                    <i class="ti ti-chevron-left"></i>
+                </button>
+                <div class="carousel-track">
+                    <a th:each="cancion : ${canciones}" th:href="@{/cliente/canciones/}" class="song-card">
+                        <div class="song-cover" th:classappend="|swatch-${cancion.idCancion % 6}|">
+                            <i class="ti ti-disc"></i>
+                        </div>
+                        <span class="song-title" th:text="${cancion.titulo}">Título</span>
+                        <span class="song-meta" th:text="${cancion.artistas} + ' · ' + ${cancion.duracion}">Artista · 0:00</span>
+                    </a>
+                </div>
+                <button class="carousel-btn carousel-btn-right" type="button" aria-label="Siguiente">
+                    <i class="ti ti-chevron-right"></i>
+                </button>
+            </div>
+
+            <div class="empty-row" th:if="${canciones.isEmpty()}">
+                <p>Todavía no hay canciones registradas.</p>
+            </div>
+
         </main>
+        <script th:src="@{/js/funciones.js}"></script>
     </body>
 </html>
