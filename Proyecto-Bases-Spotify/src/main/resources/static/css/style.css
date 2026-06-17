@@ -2694,20 +2694,25 @@ body.with-navbar {
 }
 
 /* ─── MINI PLAYER ───────────────────────────────────────────── */
+/* ─── MINI PLAYER ───────────────────────────────────────────── */
 .mini-player {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: var(--sp-player) !important;
-    background: #181818 !important;
-    border-top: 1px solid #282828 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 0 16px !important;
-    z-index: 300 !important;
-    gap: 16px !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--sp-player);
+    background: #181818;
+    border-top: 1px solid #282828;
+    display: none;  /* ← Oculto por defecto */
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 300;
+    gap: 16px;
+}
+
+.mini-player.show {
+    display: flex !important;  /* ← Clase para mostrar cuando se reproduce */
 }
 
 .mini-player-left {
