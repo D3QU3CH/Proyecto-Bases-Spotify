@@ -28,13 +28,20 @@ function fmt(s) {
 
 // ── Play track ───────────────────────────────────────────────
 function playTrack(track, idx) {
+    console.log('▶️ Reproduciendo:', track.title);
     if (idx !== undefined) currentIdx = idx;
-    if (!track || !track.preview) return;
+    if (!track || !track.preview) {
+        console.warn('⚠️ No hay preview disponible');
+        return;
+    }
     audio.src = track.preview;
     const volFill = document.getElementById('volumeFill');
     audio.volume = parseFloat(volFill ? volFill.style.width : '70') / 100 || 0.7;
     audio.play().catch(() => {});
-    miniPlayer.style.display = 'flex';
+    
+    // 🔥 Mostrar player con clase 'show'
+    miniPlayer.classList.add('show');
+    
     const cover = document.getElementById('miniCover');
     const title = document.getElementById('miniTitle');
     const artist = document.getElementById('miniArtist');
@@ -51,10 +58,18 @@ const playIcon = document.getElementById('playIcon');
 
 if (ctrlPlay) {
     ctrlPlay.addEventListener('click', () => {
-        if (!audio.src) return;
+        if (!audio.src) {
+            // Si no hay canción cargada, intentar reproducir la primera de la cola
+            if (queue.length > 0) {
+                playTrack(queue[0], 0);
+            }
+            return;
+        }
         if (audio.paused) {
             audio.play();
             if (playIcon) playIcon.className = 'ti ti-player-pause-filled';
+            // Asegurar que el player esté visible
+            miniPlayer.classList.add('show');
         } else {
             audio.pause();
             if (playIcon) playIcon.className = 'ti ti-player-play-filled';
@@ -122,7 +137,15 @@ if (audio) {
             audio.play();
             return;
         }
-        if (!queue.length) return;
+        if (!queue.length) {
+            // 🔥 Si no hay cola, ocultar el player después de un momento
+            setTimeout(() => {
+                if (audio.paused) {
+                    miniPlayer.classList.remove('show');
+                }
+            }, 2000);
+            return;
+        }
         let next;
         if (isShuffled) {
             const idx = shuffledOrder.indexOf(currentIdx);
@@ -142,6 +165,13 @@ if (audio) {
         if (progressFill) progressFill.style.width = pct + '%';
         if (miniCurrent) miniCurrent.textContent = fmt(audio.currentTime);
         if (miniDuration) miniDuration.textContent = fmt(audio.duration);
+    });
+    
+    // 🔥 Si el audio se pausa y no hay cola, ocultar el player
+    audio.addEventListener('pause', () => {
+        if (queue.length === 0 && audio.currentTime === 0) {
+            miniPlayer.classList.remove('show');
+        }
     });
 }
 
@@ -192,6 +222,8 @@ function buildSongCard(track, globalIdx, localQueue) {
         currentIdx = globalIdx;
         shuffledOrder = [...Array(queue.length).keys()].sort(() => Math.random() - 0.5);
         playTrack(queue[globalIdx], globalIdx);
+        // 🔥 Asegurar que el player se muestre
+        miniPlayer.classList.add('show');
     }
     if (playBtn) playBtn.addEventListener('click', doPlay);
     card.addEventListener('click', doPlay);
@@ -204,15 +236,40 @@ const urlBuscarDeezer = document.querySelector('meta[name="deezer-url"]')?.getAt
 async function loadSection(query, trackEl, btnL, btnR) {
     if (!trackEl) return;
     try {
+        // Mostrar skeleton mientras carga
+        trackEl.innerHTML = '';
+        for (let i = 0; i < 8; i++) {
+            const skeleton = document.createElement('div');
+            skeleton.className = 'song-card skeleton-card';
+            skeleton.innerHTML = 
+                '<div class="song-cover skeleton-box"></div>' +
+                '<div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>' +
+                '<div class="skeleton-line" style="width:55%;height:11px;"></div>';
+            trackEl.appendChild(skeleton);
+        }
+        
         const resp = await fetch(urlBuscarDeezer + '?q=' + encodeURIComponent(query));
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const items = await resp.json();
-        const tracks = items.slice(0, 14).map(s => ({
+        
+        let tracks = items.slice(0, 14).map(s => ({
             title: s.title || '',
             artist: s.artist ? s.artist.name : '',
             cover: s.album ? (s.album.cover_medium || s.album.cover_small || '') : '',
             preview: s.preview || ''
         }));
+
+        if (tracks.length === 0) {
+            console.warn('⚠️ No hay resultados para:', query, 'usando fallback');
+            const fallbackResp = await fetch(urlBuscarDeezer + '?q=music');
+            const fallbackItems = await fallbackResp.json();
+            tracks = fallbackItems.slice(0, 14).map(s => ({
+                title: s.title || '',
+                artist: s.artist ? s.artist.name : '',
+                cover: s.album ? (s.album.cover_medium || s.album.cover_small || '') : '',
+                preview: s.preview || ''
+            }));
+        }
 
         trackEl.innerHTML = '';
         tracks.forEach((t, i) => {
@@ -225,8 +282,8 @@ async function loadSection(query, trackEl, btnL, btnR) {
             btnR.addEventListener('click', () => trackEl.scrollBy({ left: amt(), behavior: 'smooth' }));
         }
     } catch (err) {
+        console.error('Deezer error para query "' + query + '":', err);
         trackEl.innerHTML = '<p style="color:var(--sp-sub);padding:16px;font-size:13px;">No se pudo cargar contenido.</p>';
-        console.error('Deezer error:', err);
     }
 }
 
@@ -282,43 +339,34 @@ window.searchDeezer = async function(q) {
 };
 
 // ── Cargar todas las secciones ──────────────────────────────
+const SECCIONES = [
+    { id: 'dz1Track', query: 'pop hits', btnL: 'dz1BtnL', btnR: 'dz1BtnR', delay: 100 },
+    { id: 'dz2Track', query: 'reggaeton', btnL: 'dz2BtnL', btnR: 'dz2BtnR', delay: 300 },
+    { id: 'dz3Track', query: 'rock', btnL: 'dz3BtnL', btnR: 'dz3BtnR', delay: 500 },
+    { id: 'dz4Track', query: 'new releases', btnL: 'dz4BtnL', btnR: 'dz4BtnR', delay: 700 },
+    { id: 'dz5Track', query: 'latin music', btnL: 'dz5BtnL', btnR: 'dz5BtnR', delay: 900 },
+    { id: 'dz6Track', query: 'viral hits', btnL: 'dz6BtnL', btnR: 'dz6BtnR', delay: 1100 },
+    { id: 'dz7Track', query: 'bad bunny', btnL: 'dz7BtnL', btnR: 'dz7BtnR', delay: 1300 },
+    { id: 'dz8Track', query: 'taylor swift', btnL: 'dz8BtnL', btnR: 'dz8BtnR', delay: 1500 },
+    { id: 'dz9Track', query: 'feid', btnL: 'dz9BtnL', btnR: 'dz9BtnR', delay: 1700 },
+];
 
-// Función para cargar una sección con retardo para no sobrecargar la API
-function cargarSeccionConRetardo(idTrack, query, idBtnL, idBtnR, delay) {
-    setTimeout(() => {
-        const trackEl = document.getElementById(idTrack);
-        const btnL = document.getElementById(idBtnL);
-        const btnR = document.getElementById(idBtnR);
-        if (trackEl) {
-            loadSection(query, trackEl, btnL, btnR);
-        }
-    }, delay || 100);
+function cargarSeccion(config) {
+    const trackEl = document.getElementById(config.id);
+    const btnL = document.getElementById(config.btnL);
+    const btnR = document.getElementById(config.btnR);
+    if (trackEl) {
+        setTimeout(() => {
+            loadSection(config.query, trackEl, btnL, btnR);
+        }, config.delay || 100);
+    } else {
+        console.warn('⚠️ Elemento no encontrado:', config.id);
+    }
 }
 
 // ── Init ──────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-    // Secciones existentes
-    cargarSeccionConRetardo('dz1Track', 'top hits pop 2024', 'dz1BtnL', 'dz1BtnR', 100);
-    cargarSeccionConRetardo('dz2Track', 'latin pop reggaeton', 'dz2BtnL', 'dz2BtnR', 300);
-    cargarSeccionConRetardo('dz3Track', 'rock metal alternative 2024', 'dz3BtnL', 'dz3BtnR', 500);
-    
-    // 🔥 NUEVAS SECCIONES 🔥
-    
-    // 4. Lanzamientos recientes
-    cargarSeccionConRetardo('dz4Track', 'new album release 2024', 'dz4BtnL', 'dz4BtnR', 700);
-    
-    // 5. Estaciones recomendadas
-    cargarSeccionConRetardo('dz5Track', 'latin pop 2024', 'dz5BtnL', 'dz5BtnR', 900);
-    
-    // 6. Éxitos del momento
-    cargarSeccionConRetardo('dz6Track', 'viral hits trending', 'dz6BtnL', 'dz6BtnR', 1100);
-    
-    // 7. Bad Bunny
-    cargarSeccionConRetardo('dz7Track', 'bad bunny new', 'dz7BtnL', 'dz7BtnR', 1300);
-    
-    // 8. Taylor Swift
-    cargarSeccionConRetardo('dz8Track', 'taylor swift', 'dz8BtnL', 'dz8BtnR', 1500);
-    
-    // 9. Feid
-    cargarSeccionConRetardo('dz9Track', 'feid new', 'dz9BtnL', 'dz9BtnR', 1700);
+    console.log('🎵 Cargando secciones del home...');
+    SECCIONES.forEach(cargarSeccion);
+    console.log('✅ ' + SECCIONES.length + ' secciones cargando...');
 });

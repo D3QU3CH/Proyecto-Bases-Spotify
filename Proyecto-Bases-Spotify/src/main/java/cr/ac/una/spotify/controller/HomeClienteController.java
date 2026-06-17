@@ -76,12 +76,12 @@ public class HomeClienteController {
         
         // 2. Estaciones recomendadas - por género/mood
         List<EstacionRecomendada> estaciones = Arrays.asList(
-            new EstacionRecomendada("🎧 Para concentrarse", "focus study work", "#1"),
-            new EstacionRecomendada("🏋️ Para entrenar", "workout gym exercise", "#2"),
-            new EstacionRecomendada("😌 Relajación", "relax calm chill", "#3"),
-            new EstacionRecomendada("🎉 Fiesta", "party dance latin", "#4"),
-            new EstacionRecomendada("💔 Desamor", "sad love ballads", "#5"),
-            new EstacionRecomendada("🚗 Road trip", "road trip driving", "#6")
+            new EstacionRecomendada("Para concentrarse", "focus study work", "#1"),
+            new EstacionRecomendada("Para entrenar", "workout gym exercise", "#2"),
+            new EstacionRecomendada("Relajación", "relax calm chill", "#3"),
+            new EstacionRecomendada("Fiesta", "party dance latin", "#4"),
+            new EstacionRecomendada("Desamor", "sad love ballads", "#5"),
+            new EstacionRecomendada("Road trip", "road trip driving", "#6")
         );
         
         // 3. Artistas populares para sección de lanzamientos
