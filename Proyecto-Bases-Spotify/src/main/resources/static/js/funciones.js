@@ -9,7 +9,7 @@ function initTipoUsuarioForm() {
     }
 
     radios.forEach(r => r.addEventListener('change', toggleSuscripcion));
-    toggleSuscripcion(); // ejecutar al cargar por si ya está seleccionado PREMIUM
+    toggleSuscripcion();
 }
 
 function initHomeCarousels() {
@@ -19,7 +19,7 @@ function initHomeCarousels() {
         const btnRight = wrap.querySelector('.carousel-btn-right');
         if (!track) return;
 
-        const scrollAmount = () => track.clientWidth * 0.8;
+        const scrollAmount = () => Math.min(track.clientWidth * 0.8, 300);
 
         if (btnLeft) {
             btnLeft.addEventListener('click', () => {
@@ -31,10 +31,36 @@ function initHomeCarousels() {
                 track.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
             });
         }
+
+        // Keyboard navigation support
+        track.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                track.scrollBy({ left: -scrollAmount(), behavior: 'smooth' });
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                track.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
+            }
+        });
+    });
+}
+
+// Play button on hover for song cards
+function initSongCardPlayButtons() {
+    document.querySelectorAll('.song-card .song-play-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const card = this.closest('.song-card');
+            const title = card.querySelector('.song-title')?.textContent || 'Canción';
+            alert('🔊 Reproduciendo: ' + title + '\n(Preview de audio - integración con Deezer pendiente)');
+            // Aquí iría la lógica para reproducir el preview real
+        });
     });
 }
 
 document.addEventListener('DOMContentLoaded', function () {
     initTipoUsuarioForm();
     initHomeCarousels();
+    initSongCardPlayButtons();
 });
