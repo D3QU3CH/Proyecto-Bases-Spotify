@@ -13,6 +13,7 @@ import cr.ac.una.spotify.services.PlaylistService;
 import cr.ac.una.spotify.services.UsuarioServices;
 
 import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -50,16 +51,48 @@ public class HomeClienteController {
     public String home(Authentication authentication, Model model) {
         Usuario usuario = usuarioServices.getByCorreo(authentication.getName());
 
+        // Artistas destacados (desde la BD)
         List<Artista> artistas = artistaServices.getAll().stream()
                 .sorted(Comparator.comparing(Artista::getIdArtista).reversed())
                 .limit(LIMITE_DESTACADOS)
                 .collect(Collectors.toList());
 
+        // Canciones recientes (desde la BD)
         List<CancionVista> canciones = cancionServices.getAll().stream()
                 .sorted(Comparator.comparing(Cancion::getIdCancion).reversed())
                 .limit(LIMITE_DESTACADOS)
                 .map(this::aVista)
                 .collect(Collectors.toList());
+
+        // 🔥 NUEVAS SECCIONES PARA EL HOME 🔥
+        
+        // 1. Lanzamientos recientes - diferentes queries para variedad
+        List<String> lanzamientosQueries = Arrays.asList(
+            "new release 2024",
+            "album nuevo", 
+            "latest singles",
+            "nuevos lanzamientos"
+        );
+        
+        // 2. Estaciones recomendadas - por género/mood
+        List<EstacionRecomendada> estaciones = Arrays.asList(
+            new EstacionRecomendada("🎧 Para concentrarse", "focus study work", "#1"),
+            new EstacionRecomendada("🏋️ Para entrenar", "workout gym exercise", "#2"),
+            new EstacionRecomendada("😌 Relajación", "relax calm chill", "#3"),
+            new EstacionRecomendada("🎉 Fiesta", "party dance latin", "#4"),
+            new EstacionRecomendada("💔 Desamor", "sad love ballads", "#5"),
+            new EstacionRecomendada("🚗 Road trip", "road trip driving", "#6")
+        );
+        
+        // 3. Artistas populares para sección de lanzamientos
+        List<ArtistaPopular> artistasPopulares = Arrays.asList(
+            new ArtistaPopular("Bad Bunny", "bad bunny new", "swatch-0"),
+            new ArtistaPopular("Taylor Swift", "taylor swift", "swatch-1"),
+            new ArtistaPopular("Feid", "feid new", "swatch-2"),
+            new ArtistaPopular("Karol G", "karol g", "swatch-3"),
+            new ArtistaPopular("Myke Towers", "myke towers", "swatch-4"),
+            new ArtistaPopular("Shakira", "shakira", "swatch-5")
+        );
 
         model.addAttribute("activePage", "home");
         model.addAttribute("nombreUsuario", usuario.getNombre());
@@ -67,11 +100,16 @@ public class HomeClienteController {
         model.addAttribute("saludo", saludoSegunHora());
         model.addAttribute("artistas", artistas);
         model.addAttribute("canciones", canciones);
+        
+        // 🔥 NUEVOS ATRIBUTOS PARA LAS SECCIONES
+        model.addAttribute("lanzamientosQueries", lanzamientosQueries);
+        model.addAttribute("estaciones", estaciones);
+        model.addAttribute("artistasPopulares", artistasPopulares);
 
         return "cliente/home/index";
     }
 
-    // ── Endpoints específicos PRIMERO ──────────────────────────
+    // ── Endpoints para Deezer ──────────────────────────────────
 
     @GetMapping("/playlists/buscar-canciones")
     @ResponseBody
@@ -137,8 +175,24 @@ public class HomeClienteController {
         model.addAttribute("nombreUsuario", authentication.getName());
         return "cliente/playlist/PlaylistIndex";
     }
+    
+    // ── Eliminar playlist ─────────────────────────────────────────
 
-    // ── Métodos auxiliares para Home ───────────────────────────
+    @DeleteMapping("/playlists/{id}")
+    @ResponseBody
+    public ResponseEntity<String> eliminarPlaylist(
+            @PathVariable Integer id,
+            Authentication authentication) {
+        try {
+            Usuario usuario = usuarioServices.getByCorreo(authentication.getName());
+            playlistService.eliminarPlaylist(id, usuario);
+            return ResponseEntity.ok("Playlist eliminada correctamente");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // ── Métodos auxiliares ────────────────────────────────────
 
     private CancionVista aVista(Cancion cancion) {
         String artistasTexto = (cancion.getArtistas() == null || cancion.getArtistas().isEmpty())
@@ -157,21 +211,14 @@ public class HomeClienteController {
 
     private String saludoSegunHora() {
         int hora = LocalTime.now().getHour();
-
-        if (hora < 12) {
-            return "Buenos días";
-        } else if (hora < 19) {
-            return "Buenas tardes";
-        }
-
+        if (hora < 12) return "Buenos días";
+        else if (hora < 19) return "Buenas tardes";
         return "Buenas noches";
     }
 
-    /**
-     * DTO liviano solo para la vista de inicio.
-     */
-    public static class CancionVista {
+    // ── DTOs ───────────────────────────────────────────────────
 
+    public static class CancionVista {
         private final Integer idCancion;
         private final String titulo;
         private final String duracion;
@@ -184,20 +231,41 @@ public class HomeClienteController {
             this.artistas = artistas;
         }
 
-        public Integer getIdCancion() {
-            return idCancion;
+        public Integer getIdCancion() { return idCancion; }
+        public String getTitulo() { return titulo; }
+        public String getDuracion() { return duracion; }
+        public String getArtistas() { return artistas; }
+    }
+
+    public static class EstacionRecomendada {
+        private final String nombre;
+        private final String query;
+        private final String icono;
+
+        public EstacionRecomendada(String nombre, String query, String icono) {
+            this.nombre = nombre;
+            this.query = query;
+            this.icono = icono;
         }
 
-        public String getTitulo() {
-            return titulo;
+        public String getNombre() { return nombre; }
+        public String getQuery() { return query; }
+        public String getIcono() { return icono; }
+    }
+
+    public static class ArtistaPopular {
+        private final String nombre;
+        private final String query;
+        private final String color;
+
+        public ArtistaPopular(String nombre, String query, String color) {
+            this.nombre = nombre;
+            this.query = query;
+            this.color = color;
         }
 
-        public String getDuracion() {
-            return duracion;
-        }
-
-        public String getArtistas() {
-            return artistas;
-        }
+        public String getNombre() { return nombre; }
+        public String getQuery() { return query; }
+        public String getColor() { return color; }
     }
 }

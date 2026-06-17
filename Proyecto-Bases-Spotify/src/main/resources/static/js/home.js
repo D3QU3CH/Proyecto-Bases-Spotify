@@ -281,18 +281,44 @@ window.searchDeezer = async function(q) {
     }
 };
 
+// ── Cargar todas las secciones ──────────────────────────────
+
+// Función para cargar una sección con retardo para no sobrecargar la API
+function cargarSeccionConRetardo(idTrack, query, idBtnL, idBtnR, delay) {
+    setTimeout(() => {
+        const trackEl = document.getElementById(idTrack);
+        const btnL = document.getElementById(idBtnL);
+        const btnR = document.getElementById(idBtnR);
+        if (trackEl) {
+            loadSection(query, trackEl, btnL, btnR);
+        }
+    }, delay || 100);
+}
+
 // ── Init ──────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-    loadSection('top hits pop 2024',
-        document.getElementById('dz1Track'),
-        document.getElementById('dz1BtnL'),
-        document.getElementById('dz1BtnR'));
-    loadSection('latin pop reggaeton bad bunny',
-        document.getElementById('dz2Track'),
-        document.getElementById('dz2BtnL'),
-        document.getElementById('dz2BtnR'));
-    loadSection('rock metal alternative 2024',
-        document.getElementById('dz3Track'),
-        document.getElementById('dz3BtnL'),
-        document.getElementById('dz3BtnR'));
+    // Secciones existentes
+    cargarSeccionConRetardo('dz1Track', 'top hits pop 2024', 'dz1BtnL', 'dz1BtnR', 100);
+    cargarSeccionConRetardo('dz2Track', 'latin pop reggaeton', 'dz2BtnL', 'dz2BtnR', 300);
+    cargarSeccionConRetardo('dz3Track', 'rock metal alternative 2024', 'dz3BtnL', 'dz3BtnR', 500);
+    
+    // 🔥 NUEVAS SECCIONES 🔥
+    
+    // 4. Lanzamientos recientes
+    cargarSeccionConRetardo('dz4Track', 'new album release 2024', 'dz4BtnL', 'dz4BtnR', 700);
+    
+    // 5. Estaciones recomendadas
+    cargarSeccionConRetardo('dz5Track', 'latin pop 2024', 'dz5BtnL', 'dz5BtnR', 900);
+    
+    // 6. Éxitos del momento
+    cargarSeccionConRetardo('dz6Track', 'viral hits trending', 'dz6BtnL', 'dz6BtnR', 1100);
+    
+    // 7. Bad Bunny
+    cargarSeccionConRetardo('dz7Track', 'bad bunny new', 'dz7BtnL', 'dz7BtnR', 1300);
+    
+    // 8. Taylor Swift
+    cargarSeccionConRetardo('dz8Track', 'taylor swift', 'dz8BtnL', 'dz8BtnR', 1500);
+    
+    // 9. Feid
+    cargarSeccionConRetardo('dz9Track', 'feid new', 'dz9BtnL', 'dz9BtnR', 1700);
 });

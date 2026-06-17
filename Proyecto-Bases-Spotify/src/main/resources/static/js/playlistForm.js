@@ -248,17 +248,22 @@ async function cargarMisPlaylists() {
         }
 
         contenedor.innerHTML = playlists.map(function (p) {
-            return '<div class="resultado-cancion" style="cursor:pointer;" ' +
-                        'onclick="abrirPlaylist(' + p.idPlaylist + ', \'' + escapeHtml(p.nombre) + '\')">' +
-                        '<div style="width:44px;height:44px;border-radius:6px;background:var(--card);' +
-                                    'display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
-                            '<i class="ti ti-playlist" style="font-size:20px;color:var(--green);"></i>' +
+            return '<div class="resultado-cancion" style="cursor:pointer; justify-content: space-between;">' +
+                        '<div style="display:flex; align-items:center; gap:14px; flex:1; min-width:0;" onclick="abrirPlaylist(' + p.idPlaylist + ', \'' + escapeHtml(p.nombre) + '\')">' +
+                            '<div style="width:44px;height:44px;border-radius:6px;background:var(--card);' +
+                                        'display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+                                '<i class="ti ti-playlist" style="font-size:20px;color:var(--green);"></i>' +
+                            '</div>' +
+                            '<div class="resultado-info">' +
+                                '<div class="resultado-titulo">' + escapeHtml(p.nombre) + '</div>' +
+                                '<div class="resultado-artista">Creada el ' + p.fechaCreacion + '</div>' +
+                            '</div>' +
                         '</div>' +
-                        '<div class="resultado-info">' +
-                            '<div class="resultado-titulo">'  + escapeHtml(p.nombre)        + '</div>' +
-                            '<div class="resultado-artista">Creada el ' + p.fechaCreacion  + '</div>' +
-                        '</div>' +
-                        '<i class="ti ti-chevron-right" style="color:var(--dim);"></i>' +
+                        // 🔥 Botón eliminar
+                        '<button class="btn-action btn-delete" style="flex-shrink:0;" ' +
+                                'onclick="eliminarPlaylist(' + p.idPlaylist + ', \'' + escapeHtml(p.nombre) + '\'); event.stopPropagation();">' +
+                            '<i class="ti ti-trash"></i> Eliminar' +
+                        '</button>' +
                     '</div>';
         }).join('');
 
@@ -353,6 +358,45 @@ if (formAgregar) {
             mostrarAlerta('Error de conexión.', 'error');
         }
     });
+}
+
+// ── Eliminar playlist ──────────────────────────────────────────
+async function eliminarPlaylist(idPlaylist, nombre) {
+    if (!confirm('¿Seguro que quieres eliminar la playlist "' + nombre + '"? Esta acción no se puede deshacer.')) {
+        return;
+    }
+
+    try {
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content') || '';
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content') || 'X-CSRF-TOKEN';
+
+        const response = await fetch('/cliente/playlists/' + idPlaylist, {
+            method: 'DELETE',
+            headers: {
+                [csrfHeader]: csrfToken
+            }
+        });
+
+        if (response.ok) {
+            mostrarAlerta('✅ Playlist "' + nombre + '" eliminada correctamente.', 'success');
+            
+            // Si la playlist eliminada es la que está abierta en detalle, cerrarla
+            if (playlistSeleccionadaId === idPlaylist) {
+                const seccion = document.getElementById('seccionDetalle');
+                if (seccion) seccion.style.display = 'none';
+                playlistSeleccionadaId = null;
+            }
+            
+            // Recargar la lista de playlists
+            cargarMisPlaylists();
+        } else {
+            const error = await response.text();
+            mostrarAlerta('❌ Error al eliminar: ' + error, 'error');
+        }
+    } catch (err) {
+        console.error('Error eliminando playlist:', err);
+        mostrarAlerta('❌ Error de conexión.', 'error');
+    }
 }
 
 // ── Inicialización ────────────────────────────────────────────
