@@ -1,7 +1,6 @@
 package cr.ac.una.spotify.controller;
 
 import cr.ac.una.spotify.domain.Usuario;
-import cr.ac.una.spotify.domain.UsuarioFree;
 import cr.ac.una.spotify.services.UsuarioFreeServices;
 import cr.ac.una.spotify.services.UsuarioServices;
 import java.time.LocalDate;

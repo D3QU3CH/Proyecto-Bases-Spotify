@@ -1,8 +1,12 @@
 package cr.ac.una.spotify.config;
 
+import cr.ac.una.spotify.domain.Suscripcion;
 import cr.ac.una.spotify.domain.Usuario;
 import cr.ac.una.spotify.domain.UsuarioFree;
+import cr.ac.una.spotify.domain.UsuarioPremium;
+import cr.ac.una.spotify.repository.SuscripcionRepository;
 import cr.ac.una.spotify.repository.UsuarioFreeRepository;
+import cr.ac.una.spotify.repository.UsuarioPremiumRepository;
 import cr.ac.una.spotify.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.util.List;
@@ -46,33 +50,33 @@ public class AppConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**").permitAll()
                 .requestMatchers("/cliente/playlists/buscar-canciones").permitAll()
                 .requestMatchers("/cliente/playlists/**").hasAnyRole("FREE", "PREMIUM")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/cliente/**").hasAnyRole("FREE", "PREMIUM")
                 .anyRequest().authenticated()
-            )
-            .formLogin(form -> form
+                )
+                .formLogin(form -> form
                 .loginPage("/auth/login")
                 .defaultSuccessUrl("/auth/", true)
                 .failureUrl("/auth/login?error")
                 .permitAll()
-            )
-            .logout(logout -> logout
+                )
+                .logout(logout -> logout
                 .logoutUrl("/auth/logout")
                 .logoutSuccessUrl("/auth/login?logout=true")
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
                 .permitAll()
-            )
-            .exceptionHandling(ex -> ex
+                )
+                .exceptionHandling(ex -> ex
                 .accessDeniedPage("/auth/login")
-            )
-            .csrf(csrf -> csrf
+                )
+                .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/cliente/playlists/buscar-canciones")
-            );
+                );
 
         return http.build();
     }
@@ -83,10 +87,10 @@ public class AppConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                    .allowedOrigins("http://localhost:5001")
-                    .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                    .allowedHeaders("*")
-                    .allowCredentials(true);
+                        .allowedOrigins("http://localhost:5001")
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                        .allowedHeaders("*")
+                        .allowCredentials(true);
             }
         };
     }
@@ -94,10 +98,12 @@ public class AppConfig {
     @Bean
     public CommandLineRunner initDatos(UsuarioRepository repo,
             UsuarioFreeRepository freeRepo,
+            UsuarioPremiumRepository premiumRepo,
+            SuscripcionRepository suscripcionRepo,
             PasswordEncoder encoder) {
         return args -> {
 
-            // Admin
+            // 1. ADMIN
             if (repo.findByCorreo("admin@spotify.com").isEmpty()) {
                 Usuario admin = new Usuario();
                 admin.setNombre("Admin Spotify");
@@ -107,10 +113,9 @@ public class AppConfig {
                 admin.setFecha_registro(LocalDate.now());
                 admin.setFecha_nacimiento(LocalDate.of(1990, 1, 1));
                 repo.save(admin);
-                System.out.println("✅ Admin creado:   admin@spotify.com / admin1234");
             }
 
-            // Cliente Free de prueba
+            // 2. FREE
             if (repo.findByCorreo("cliente@spotify.com").isEmpty()) {
                 Usuario cliente = new Usuario();
                 cliente.setNombre("Cliente Prueba");
@@ -125,11 +130,9 @@ public class AppConfig {
                 free.setUsuario(cliente);
                 free.setCantidadDeSaltos(6);
                 freeRepo.save(free);
-
-                System.out.println("✅ Cliente creado: cliente@spotify.com / cliente1234");
             }
-            
-            // Cliente Premium de prueba
+
+            // 3. PREMIUM
             if (repo.findByCorreo("premium@spotify.com").isEmpty()) {
                 Usuario premium = new Usuario();
                 premium.setNombre("Usuario Premium");
@@ -139,7 +142,88 @@ public class AppConfig {
                 premium.setFecha_registro(LocalDate.now());
                 premium.setFecha_nacimiento(LocalDate.of(1995, 5, 20));
                 repo.save(premium);
-                System.out.println("✅ Premium creado: premium@spotify.com / premium1234");
+
+                Suscripcion suscripcion = suscripcionRepo.findById(1).orElse(null);
+                UsuarioPremium up = new UsuarioPremium();
+                up.setUsuario(premium);
+                up.setSuscripcion(suscripcion);
+                up.setFechaInicio(LocalDate.now());
+                up.setFechaFin(LocalDate.now().plusMonths(suscripcion.getDuracionMeses()));
+                premiumRepo.save(up);
+            }
+
+            // 4. FREE
+            if (repo.findByCorreo("ana.gomez@spotify.com").isEmpty()) {
+                Usuario u = new Usuario();
+                u.setNombre("Ana Gómez");
+                u.setCorreo("ana.gomez@spotify.com");
+                u.setContrasena(encoder.encode("ana1234"));
+                u.setTipoUsuario("FREE");
+                u.setFecha_registro(LocalDate.now());
+                u.setFecha_nacimiento(LocalDate.of(2001, 3, 22));
+                repo.save(u);
+
+                UsuarioFree uf = new UsuarioFree();
+                uf.setUsuario(u);
+                uf.setCantidadDeSaltos(6);
+                freeRepo.save(uf);
+            }
+
+            // 5. PREMIUM
+            if (repo.findByCorreo("carlos.mora@spotify.com").isEmpty()) {
+                Usuario u = new Usuario();
+                u.setNombre("Carlos Mora");
+                u.setCorreo("carlos.mora@spotify.com");
+                u.setContrasena(encoder.encode("carlos1234"));
+                u.setTipoUsuario("PREMIUM");
+                u.setFecha_registro(LocalDate.now());
+                u.setFecha_nacimiento(LocalDate.of(1993, 7, 10));
+                repo.save(u);
+
+                Suscripcion suscripcion = suscripcionRepo.findById(2).orElse(null);
+                UsuarioPremium up = new UsuarioPremium();
+                up.setUsuario(u);
+                up.setSuscripcion(suscripcion);
+                up.setFechaInicio(LocalDate.now());
+                up.setFechaFin(LocalDate.now().plusMonths(suscripcion.getDuracionMeses()));
+                premiumRepo.save(up);
+            }
+
+            // 6. FREE
+            if (repo.findByCorreo("lucia.vargas@spotify.com").isEmpty()) {
+                Usuario u = new Usuario();
+                u.setNombre("Lucía Vargas");
+                u.setCorreo("lucia.vargas@spotify.com");
+                u.setContrasena(encoder.encode("lucia1234"));
+                u.setTipoUsuario("FREE");
+                u.setFecha_registro(LocalDate.now());
+                u.setFecha_nacimiento(LocalDate.of(1999, 11, 5));
+                repo.save(u);
+
+                UsuarioFree uf = new UsuarioFree();
+                uf.setUsuario(u);
+                uf.setCantidadDeSaltos(6);
+                freeRepo.save(uf);
+            }
+
+            // 7. PREMIUM
+            if (repo.findByCorreo("diego.ramirez@spotify.com").isEmpty()) {
+                Usuario u = new Usuario();
+                u.setNombre("Diego Ramírez");
+                u.setCorreo("diego.ramirez@spotify.com");
+                u.setContrasena(encoder.encode("diego1234"));
+                u.setTipoUsuario("PREMIUM");
+                u.setFecha_registro(LocalDate.now());
+                u.setFecha_nacimiento(LocalDate.of(1988, 4, 18));
+                repo.save(u);
+
+                Suscripcion suscripcion = suscripcionRepo.findById(1).orElse(null);
+                UsuarioPremium up = new UsuarioPremium();
+                up.setUsuario(u);
+                up.setSuscripcion(suscripcion);
+                up.setFechaInicio(LocalDate.now());
+                up.setFechaFin(LocalDate.now().plusMonths(suscripcion.getDuracionMeses()));
+                premiumRepo.save(up);
             }
         };
     }
