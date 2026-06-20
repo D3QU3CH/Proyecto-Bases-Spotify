@@ -40,6 +40,7 @@
                 <!-- Artistas para vos -->
                 <div class="home-row-header" th:if="${!artistas.isEmpty()}">
                     <span class="home-section-title">Artistas para vos</span>
+                    <a href="/cliente/artistas/" class="home-see-all">Mostrar todo</a>
                 </div>
                 <div class="carousel-wrap" th:if="${!artistas.isEmpty()}">
                     <button class="carousel-btn carousel-btn-left" type="button">
@@ -70,10 +71,11 @@
                         <i class="ti ti-chevron-right"></i>
                     </button>
                 </div>
-
+  
                 <!-- Canciones (DB) -->
                 <div class="home-row-header" th:if="${!canciones.isEmpty()}">
                     <span class="home-section-title">Canciones para vos</span>
+                    <a href="/cliente/canciones/" class="home-see-all">Mostrar todo</a>
                 </div>
                 <div class="carousel-wrap" th:if="${!canciones.isEmpty()}">
                     <button class="carousel-btn carousel-btn-left" id="dbBtnL"><i class="ti ti-chevron-left"></i></button>
@@ -111,6 +113,7 @@
                 <!-- Artistas para vos -->
                 <div class="home-row-header" th:if="${!artistas.isEmpty()}">
                     <span class="home-section-title">Álbumes para vos</span>
+                    <a href="/cliente/albumes/" class="home-see-all">Mostrar todo</a>
                 </div>
                 <div class="carousel-wrap" th:if="${!artistas.isEmpty()}">
                     <button class="carousel-btn carousel-btn-left" type="button">
