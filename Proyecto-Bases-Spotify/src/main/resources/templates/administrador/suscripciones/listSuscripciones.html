@@ -5,7 +5,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <link rel="stylesheet" th:href="@{/css/style.css}"/>
-        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
     </head>
     <body class="with-sidebar">
 
@@ -68,13 +68,26 @@
 
                 <div class="table-card">
 
+                    <div class="table-toolbar" th:if="${!#lists.isEmpty(suscripciones)}">
+                        <div class="table-toolbar-left">
+                            <div class="table-search">
+                                <i class="ti ti-search"></i>
+                                <input type="text" placeholder="Buscar suscripción..."
+                                       class="js-table-search"
+                                       data-target="suscripcionesTable"
+                                       data-label="suscripciones"/>
+                            </div>
+                        </div>
+                        <span class="table-count" th:text="${#lists.size(suscripciones)} + ' suscripciones'"></span>
+                    </div>
+                    
                     <div th:if="${#lists.isEmpty(suscripciones)}" class="empty-state">
                         <div class="empty-state-icon"><i class="ti ti-credit-card"></i></div>
                         <h3>No hay suscripciones creadas</h3>
                         <p>Creá la primera suscripción para que los usuarios puedan suscribirse.</p>
                     </div>
 
-                    <table class="data-table" th:if="${!#lists.isEmpty(suscripciones)}">
+                   <table class="data-table" id="suscripcionesTable" th:if="${!#lists.isEmpty(suscripciones)}">
                         <thead>
                             <tr>
                                 <th>Nombre</th>
@@ -138,5 +151,6 @@
 
             </main>
         </div>
+        <script th:src="@{/js/funciones.js}"></script>
     </body>
 </html>

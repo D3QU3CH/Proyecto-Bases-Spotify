@@ -120,6 +120,20 @@ public class CancionServices implements CRUD<Cancion> {
             }
         }
 
+        if (cancion.getPortadaUrl() != null && !cancion.getPortadaUrl().trim().isEmpty()) {
+            String url = cancion.getPortadaUrl().trim();
+            if (!url.matches("^https?://.+\\.(jpg|jpeg|png|webp|gif)$")) {
+                return "La URL de la portada debe ser un link válido a una imagen (jpg, png, webp, gif).";
+            }
+        }
+
+        if (cancion.getAudioUrl() != null && !cancion.getAudioUrl().trim().isEmpty()) {
+            String url = cancion.getAudioUrl().trim();
+            if (!url.matches("^https?://.+\\.(mp3|wav|ogg|m4a)$")) {
+                return "La URL del audio debe ser un link válido a un archivo de audio (mp3, wav, ogg, m4a).";
+            }
+        }
+
         return null;
     }
 

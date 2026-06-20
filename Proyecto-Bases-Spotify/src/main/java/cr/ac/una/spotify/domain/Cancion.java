@@ -15,11 +15,8 @@ public class Cancion {
     private String titulo;
     private Double duracion;
 
-    @Column(name = "deezer_id")
-    private Long deezerId;
-
-    @Column(name = "preview_url")
-    private String previewUrl;
+    @Column(name = "audio_url")
+    private String audioUrl;
 
     @Column(name = "portada_url")
     private String portadaUrl;
@@ -48,20 +45,13 @@ public class Cancion {
         this.duracion = duracion;
     }
 
-    public Long getDeezerId() {
-        return deezerId;
+
+    public String getAudioUrl() {
+        return audioUrl;
     }
 
-    public void setDeezerId(Long deezerId) {
-        this.deezerId = deezerId;
-    }
-
-    public String getPreviewUrl() {
-        return previewUrl;
-    }
-
-    public void setPreviewUrl(String previewUrl) {
-        this.previewUrl = previewUrl;
+    public void setAudioUrl(String audioUrl) {
+        this.audioUrl = audioUrl;
     }
 
     public String getPortadaUrl() {

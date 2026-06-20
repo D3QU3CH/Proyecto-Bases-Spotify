@@ -12,7 +12,5 @@ public interface CancionRepository extends JpaRepository<Cancion, Integer> {
     List<Cancion> findByTituloContainingIgnoreCase(String titulo);
 
     boolean existsByTituloIgnoreCase(String titulo);
-   
-    Optional<Cancion> findByDeezerId(Long deezerId);
 
 }

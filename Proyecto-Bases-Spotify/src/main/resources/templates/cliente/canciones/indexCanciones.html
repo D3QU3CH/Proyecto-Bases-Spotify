@@ -1,56 +1,56 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Canciones - Spotify</title>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <link rel="stylesheet" th:href="@{/css/style.css}"/>
-    <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
-</head>
-<body class="with-navbar">
+    <head>
+        <title>Canciones - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+    </head>
+    <body class="with-navbar">
 
-    <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
+        <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
 
-    <main class="cliente-main">
+        <main class="cliente-main">
 
-        <div class="page-header">
-            <div class="page-header-text">
-                <h1><i class="ti ti-music"></i> Canciones</h1>
-                <p>Explorá todo el catálogo de canciones disponibles.</p>
+            <div class="page-header">
+                <div class="page-header-text">
+                    <h1><i class="ti ti-music"></i> Canciones</h1>
+                    <p>Explorá todo el catálogo de canciones disponibles.</p>
+                </div>
+                <a th:href="@{/cliente/home}" class="btn btn-secondary">
+                    <i class="ti ti-arrow-left"></i> Volver
+                </a>
             </div>
-            <a th:href="@{/cliente/home}" class="btn btn-secondary">
-                <i class="ti ti-arrow-left"></i> Volver
-            </a>
-        </div>
 
-        <div class="table-card">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Título</th>
-                        <th>Duración</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:if="${#lists.isEmpty(canciones)}">
-                        <td colspan="3" class="table-empty">
-                            <i class="ti ti-mood-empty"></i>
-                            No hay canciones disponibles todavía.
-                        </td>
-                    </tr>
-                    <tr th:each="cancion : ${canciones}">
-                        <td>
-                            <span class="table-name">
-                                <i class="ti ti-music-note"></i>
-                                <span th:text="${cancion.titulo}"></span>
-                            </span>
-                        </td>
-                        <td th:text="${cancion.duracionFormateada}"></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Duración</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(canciones)}">
+                            <td colspan="3" class="table-empty">
+                                <i class="ti ti-mood-empty"></i>
+                                No hay canciones disponibles todavía.
+                            </td>
+                        </tr>
+                        <tr th:each="cancion : ${canciones}">
+                            <td>
+                                <span class="table-name">
+                                    <i class="ti ti-music-note"></i>
+                                    <span th:text="${cancion.titulo}"></span>
+                                </span>
+                            </td>
+                            <td th:text="${cancion.duracionFormateada}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-    </main>
-</body>
+        </main>
+    </body>
 </html>

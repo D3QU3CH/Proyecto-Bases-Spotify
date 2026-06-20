@@ -48,16 +48,7 @@ public class PlaylistService {
         int posicion = existentes.size() + 1;
 
         for (CancionSeleccionadaDTO dto : canciones) {
-            Cancion cancion = cancionRepository.findByDeezerId(dto.getDeezerId())
-                    .orElseGet(() -> {
-                        Cancion nueva = new Cancion();
-                        nueva.setTitulo(dto.getTitulo());
-                        nueva.setDuracion(dto.getDuracion());
-                        nueva.setDeezerId(dto.getDeezerId());
-                        nueva.setPreviewUrl(dto.getPreviewUrl());
-                        nueva.setPortadaUrl(dto.getPortadaUrl());
-                        return cancionRepository.save(nueva);
-                    });
+            Cancion cancion =  new Cancion();
 
             PlaylistCancion pc = new PlaylistCancion(playlist, cancion, usuario, posicion);
             playlistCancionRepository.save(pc);
@@ -79,16 +70,7 @@ public class PlaylistService {
         if (request.getCanciones() != null) {
             for (CancionSeleccionadaDTO dto : request.getCanciones()) {
 
-                Cancion cancion = cancionRepository.findByDeezerId(dto.getDeezerId())
-                        .orElseGet(() -> {
-                            Cancion nueva = new Cancion();
-                            nueva.setTitulo(dto.getTitulo());
-                            nueva.setDuracion(dto.getDuracion());
-                            nueva.setDeezerId(dto.getDeezerId());
-                            nueva.setPreviewUrl(dto.getPreviewUrl());
-                            nueva.setPortadaUrl(dto.getPortadaUrl());
-                            return cancionRepository.save(nueva);
-                        });
+                Cancion cancion = new Cancion();
 
                 PlaylistCancion pc = new PlaylistCancion(playlist, cancion, usuario, posicion);
                 playlistCancionRepository.save(pc);

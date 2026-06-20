@@ -17,8 +17,8 @@ public class ArtistaServices implements CRUD<Artista> {
 
     @Autowired
     private ArtistaRepository dao;
-    
-      @Autowired
+
+    @Autowired
     private CancionRepository cancionRepository;
 
     @Autowired
@@ -74,6 +74,13 @@ public class ArtistaServices implements CRUD<Artista> {
                     && !existente.getNombre().equalsIgnoreCase(artista.getNombre().trim())
                     && dao.existsByNombre(artista.getNombre().trim())) {
                 return "Ya existe un artista con ese nombre.";
+            }
+        }
+
+        if (artista.getFotoPerfil_url() != null && !artista.getFotoPerfil_url().trim().isEmpty()) {
+            String url = artista.getFotoPerfil_url().trim();
+            if (!url.matches("^https?://.+\\.(jpg|jpeg|png|webp|gif)$")) {
+                return "La URL de la foto debe ser un link válido a una imagen (jpg, png, webp, gif).";
             }
         }
 

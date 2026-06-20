@@ -6,35 +6,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <meta name="deezer-url" th:content="@{/cliente/playlists/buscar-canciones}"/>
         <link rel="stylesheet" th:href="@{/css/style.css}"/>
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128 0C57.308 0 0 57.309 0 128c0 70.696 57.309 128 128 128 70.697 0 128-57.304 128-128C256 57.314 198.697.007 127.998.007l.001-.006Zm58.699 184.614c-2.293 3.76-7.215 4.952-10.975 2.644-30.053-18.357-67.885-22.515-112.44-12.335a7.981 7.981 0 0 1-9.552-6.007 7.968 7.968 0 0 1 6-9.553c48.76-11.14 90.583-6.344 124.323 14.276 3.76 2.308 4.952 7.215 2.644 10.975Zm15.667-34.853c-2.89 4.695-9.034 6.178-13.726 3.289-34.406-21.148-86.853-27.273-127.548-14.92-5.278 1.594-10.852-1.38-12.454-6.649-1.59-5.278 1.386-10.842 6.655-12.446 46.485-14.106 104.275-7.273 143.787 17.007 4.692 2.89 6.175 9.034 3.286 13.72v-.001Zm1.345-36.293C162.457 88.964 94.394 86.71 55.007 98.666c-6.325 1.918-13.014-1.653-14.93-7.978-1.917-6.328 1.65-13.012 7.98-14.935C93.27 62.027 168.434 64.68 215.929 92.876c5.702 3.376 7.566 10.724 4.188 16.405-3.362 5.69-10.73 7.565-16.4 4.187h-.006Z' fill='%231ED760'/%3E%3C/svg%3E"/>    </head>
-    <body class="with-navbar">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>   <body class="with-navbar">
 
-        <!-- ══ SIDEBAR ══════════════════════════════════════ -->
+        <!-- ══ SIDEBAR / NAVBAR GLOBAL ═════════════════════ -->
         <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
-
-        <!-- ══ TOPBAR ════════════════════════════════════════ -->
-        <div class="sp-topbar" id="spTopbar">
-            <div class="sp-nav-btns">
-                <button class="sp-nav-btn" onclick="history.back()" title="Atrás">
-                    <i class="ti ti-chevron-left"></i>
-                </button>
-                <button class="sp-nav-btn" onclick="history.forward()" title="Adelante">
-                    <i class="ti ti-chevron-right"></i>
-                </button>
-            </div>
-
-            <div class="sp-search">
-                <i class="ti ti-search"></i>
-                <input type="text" placeholder="¿Qué quieres reproducir?" id="spSearchInput"
-                       onkeydown="if(event.key==='Enter'&&this.value.trim())searchDeezer(this.value.trim())"/>
-            </div>
-
-            <div class="sp-topbar-right">
-                <button class="sp-topbar-btn" title="Notificaciones"><i class="ti ti-bell"></i></button>
-                <div class="sp-avatar-btn"
-                     th:text="${#strings.toUpperCase(#strings.substring(nombreUsuario,0,2))}">US</div>
-            </div>
-        </div>
 
         <!-- ══ MAIN CONTENT ══════════════════════════════════ -->
         <main class="cliente-main" id="mainContent">
@@ -43,7 +18,7 @@
                 <!-- Hero -->
                 <div class="cliente-hero">
                     <div class="cliente-hero-top">
-                        <h1 th:text="|${saludo}, ${nombreUsuario}.|">Buenas tardes</h1>
+                        <h1 th:text="'Spotify, música para todos...'"></h1>
                         <span th:if="${usuario.tipoUsuario == 'FREE'}" class="badge badge-gray">
                             <i class="ti ti-user"></i> Free
                         </span>
@@ -53,38 +28,18 @@
                     </div>
                 </div>
 
-                <!-- Quick access -->
-                <div class="home-quick-grid">
-                    <a th:href="@{/cliente/playlists/}" class="home-quick-card">
-                        <div class="quick-icon green"><i class="ti ti-heart"></i></div>
-                        <span class="quick-label">Canciones que te gustan</span>
-                    </a>
-                    <a th:href="@{/cliente/artistas/}" class="home-quick-card">
-                        <div class="quick-icon blue"><i class="ti ti-microphone"></i></div>
-                        <span class="quick-label">Artistas</span>
-                    </a>
-                    <a th:href="@{/cliente/canciones/}" class="home-quick-card">
-                        <div class="quick-icon orange"><i class="ti ti-music"></i></div>
-                        <span class="quick-label">Canciones</span>
-                    </a>
-                    <a th:href="@{/cliente/playlists/}" class="home-quick-card">
-                        <div class="quick-icon red"><i class="ti ti-playlist"></i></div>
-                        <span class="quick-label">Mis Playlists</span>
-                    </a>
-                    <a th:href="@{/cliente/suscripciones/}" class="home-quick-card">
-                        <div class="quick-icon purple"><i class="ti ti-star"></i></div>
-                        <span class="quick-label">Suscripción</span>
-                    </a>
-                    <a th:href="@{/cliente/albums/}" class="home-quick-card">
-                        <div class="quick-icon cyan"><i class="ti ti-disc"></i></div>
-                        <span class="quick-label">Álbums</span>
-                    </a>
+                <div class="section-divider">
+                    <div class="section-divider-line"></div>
+                    <span class="section-divider-label">
+                        <i class="ti ti-brand-spotify" style="color:#1db954;"></i>
+                        Contenido vía Spotify
+                    </span>
+                    <div class="section-divider-line"></div>
                 </div>
 
                 <!-- Artistas para vos -->
                 <div class="home-row-header" th:if="${!artistas.isEmpty()}">
                     <span class="home-section-title">Artistas para vos</span>
-                    <a th:href="@{/cliente/artistas/}" class="home-see-all">Mostrar todo</a>
                 </div>
                 <div class="carousel-wrap" th:if="${!artistas.isEmpty()}">
                     <button class="carousel-btn carousel-btn-left" type="button">
@@ -92,11 +47,23 @@
                     </button>
                     <div class="carousel-track" id="trackArtistas">
                         <a th:each="artista : ${artistas}" th:href="@{/cliente/artistas/}" class="artist-card">
+                            <!-- Si tiene foto la muestra, sino muestra las iniciales con color -->
                             <div class="artist-avatar"
-                                 th:classappend="|swatch-${artista.idArtista % 6}|"
-                                 th:text="${#strings.toUpperCase(#strings.substring(artista.nombre,0,2))}">AR</div>
+                                 th:classappend="${(artista.fotoPerfil_url == null or #strings.isEmpty(artista.fotoPerfil_url))} ? |swatch-${artista.idArtista % 6}| : 'has-photo'"
+                                 style="overflow:hidden; position:relative;">
+                                <img th:if="${artista.fotoPerfil_url != null and !#strings.isEmpty(artista.fotoPerfil_url)}"
+                                     th:src="${artista.fotoPerfil_url}"
+                                     alt=""
+                                     style="width:100%;height:100%;object-fit:cover;border-radius:50%;"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+                                <span th:if="${artista.fotoPerfil_url == null or #strings.isEmpty(artista.fotoPerfil_url)}"
+                                      th:text="${#strings.toUpperCase(#strings.substring(artista.nombre,0,2))}">AR</span>
+                            </div>
                             <span class="artist-name" th:text="${artista.nombre}">Artista</span>
-                            <span class="artist-type">Artista</span>
+                            <span class="artist-type">
+                                <i class="ti ti-map-pin" style="font-size:11px;"></i>
+                                <span th:text="${artista.pais != null and !#strings.isEmpty(artista.pais)} ? ${artista.pais} : 'Artista'"></span>
+                            </span>
                         </a>
                     </div>
                     <button class="carousel-btn carousel-btn-right" type="button">
@@ -104,10 +71,75 @@
                     </button>
                 </div>
 
+                <!-- Canciones (DB) -->
+                <div class="home-row-header" th:if="${!canciones.isEmpty()}">
+                    <span class="home-section-title">Canciones para vos</span>
+                </div>
+                <div class="carousel-wrap" th:if="${!canciones.isEmpty()}">
+                    <button class="carousel-btn carousel-btn-left" id="dbBtnL"><i class="ti ti-chevron-left"></i></button>
+                    <div class="carousel-track" id="dbTrack">
+                        <div th:each="cancion : ${canciones}" class="song-card"
+                             th:attr="data-title=${cancion.titulo},
+                             data-artist=${!#lists.isEmpty(cancion.artistas)} ? ${cancion.artistas[0].nombre} : 'Desconocido',
+                             data-cover=${cancion.portadaUrl != null} ? ${cancion.portadaUrl} : '',
+                             data-preview=${cancion.audioUrl != null} ? ${cancion.audioUrl} : ''">
+
+                            <div class="song-cover" th:classappend="|swatch-${cancion.idCancion % 6}|">
+                                <img th:if="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)}"
+                                     th:src="${cancion.portadaUrl}"
+                                     alt=""
+                                     style="width:100%;height:100%;object-fit:cover;border-radius:8px;"/>
+                                <i class="ti ti-disc" th:unless="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)}"></i>
+                                <span class="song-play-btn"><i class="ti ti-player-play-filled"></i></span>
+                            </div>
+
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                                <span class="song-title" th:text="${cancion.titulo}">Título</span>
+                                <span class="song-duration" th:text="${cancion.duracionFormateada}"></span>
+                            </div>
+
+                            <span class="song-meta">
+                                <th:block th:each="a, iter : ${cancion.artistas}">
+                                    <span th:text="${a.nombre}"></span><span th:if="${!iter.last}">, </span>
+                                </th:block>
+                            </span>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right" id="dbBtnR"><i class="ti ti-chevron-right"></i></button>
+                </div>
+
+                <!-- Artistas para vos -->
+                <div class="home-row-header" th:if="${!artistas.isEmpty()}">
+                    <span class="home-section-title">Álbumes para vos</span>
+                </div>
+                <div class="carousel-wrap" th:if="${!artistas.isEmpty()}">
+                    <button class="carousel-btn carousel-btn-left" type="button">
+                        <i class="ti ti-chevron-left"></i>
+                    </button>                  
+                    <button class="carousel-btn carousel-btn-right" type="button">
+                        <i class="ti ti-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- ══ DIVISOR ══════════════════════════════════════ -->
+                <div class="section-divider" id="dividerDeezer">
+                    <div class="section-divider-line"></div>
+                    <span class="section-divider-label">
+                        <i class="ti ti-headphones"></i>
+                        Contenido vía Deezer
+                    </span>
+                    <div class="section-divider-line"></div>
+                </div>
                 <!-- Lo más escuchado - Deezer -->
+                <div class="sp-search">
+                    <i class="ti ti-search"></i>
+                    <input type="text" placeholder="¿Qué quieres reproducir?" id="spSearchInput"
+                           onkeydown="if (event.key === 'Enter' && this.value.trim())
+                                       searchDeezer(this.value.trim())"/>
+                </div>
+
                 <div class="home-row-header">
                     <span class="home-section-title">Lo más escuchado ahora</span>
-                    <a href="/cliente/canciones/" class="home-see-all">Mostrar todo</a>
                 </div>
                 <div class="carousel-wrap">
                     <button class="carousel-btn carousel-btn-left" id="dz1BtnL"><i class="ti ti-chevron-left"></i></button>
@@ -121,47 +153,9 @@
                     <button class="carousel-btn carousel-btn-right" id="dz1BtnR"><i class="ti ti-chevron-right"></i></button>
                 </div>
 
-                <!-- Canciones recientes (DB) -->
-                <div class="home-row-header" th:if="${!canciones.isEmpty()}">
-                    <span class="home-section-title">Canciones recientes</span>
-                    <a th:href="@{/cliente/canciones/}" class="home-see-all">Mostrar todo</a>
-                </div>
-                <div class="carousel-wrap" th:if="${!canciones.isEmpty()}">
-                    <button class="carousel-btn carousel-btn-left"><i class="ti ti-chevron-left"></i></button>
-                    <div class="carousel-track">
-                        <a th:each="cancion : ${canciones}" th:href="@{/cliente/canciones/}" class="song-card">
-                            <div class="song-cover" th:classappend="|swatch-${cancion.idCancion % 6}|">
-                                <i class="ti ti-disc"></i>
-                                <span class="song-play-btn"><i class="ti ti-player-play-filled"></i></span>
-                            </div>
-                            <span class="song-title" th:text="${cancion.titulo}">Título</span>
-                            <span class="song-meta" th:text="${cancion.artistas}">Artista</span>
-                        </a>
-                    </div>
-                    <button class="carousel-btn carousel-btn-right"><i class="ti ti-chevron-right"></i></button>
-                </div>
-
-                <!-- Recomendaciones - Deezer -->
-                <div class="home-row-header">
-                    <span class="home-section-title">Recomendaciones para vos</span>
-                    <a href="/cliente/playlists/" class="home-see-all">Mostrar todo</a>
-                </div>
-                <div class="carousel-wrap">
-                    <button class="carousel-btn carousel-btn-left" id="dz2BtnL"><i class="ti ti-chevron-left"></i></button>
-                    <div class="carousel-track" id="dz2Track">
-                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
-                            <div class="song-cover skeleton-box"></div>
-                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
-                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
-                        </div>
-                    </div>
-                    <button class="carousel-btn carousel-btn-right" id="dz2BtnR"><i class="ti ti-chevron-right"></i></button>
-                </div>
-
                 <!-- Trending global - Deezer -->
                 <div class="home-row-header">
                     <span class="home-section-title">Tendencias globales</span>
-                    <a href="/cliente/playlists/" class="home-see-all">Mostrar todo</a>
                 </div>
                 <div class="carousel-wrap">
                     <button class="carousel-btn carousel-btn-left" id="dz3BtnL"><i class="ti ti-chevron-left"></i></button>
@@ -175,48 +169,9 @@
                     <button class="carousel-btn carousel-btn-right" id="dz3BtnR"><i class="ti ti-chevron-right"></i></button>
                 </div>
 
-                            <!-- ════════════════════════════════════════════════════════════ -->
-                <!-- 🔥 NUEVAS SECCIONES PARA QUE EL HOME SE VEA MÁS CARGADO 🔥 -->
-                <!-- ════════════════════════════════════════════════════════════ -->
-
-                <!-- 4. Lanzamientos recientes -->
-                <div class="home-row-header">
-                    <span class="home-section-title">Lanzamientos recientes</span>
-                    <a href="/cliente/playlists/" class="home-see-all">Mostrar todo</a>
-                </div>
-                <div class="carousel-wrap">
-                    <button class="carousel-btn carousel-btn-left" id="dz4BtnL"><i class="ti ti-chevron-left"></i></button>
-                    <div class="carousel-track" id="dz4Track">
-                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
-                            <div class="song-cover skeleton-box"></div>
-                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
-                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
-                        </div>
-                    </div>
-                    <button class="carousel-btn carousel-btn-right" id="dz4BtnR"><i class="ti ti-chevron-right"></i></button>
-                </div>
-
-                <!-- 5. Estaciones recomendadas -->
-                <div class="home-row-header">
-                    <span class="home-section-title">Estaciones para vos</span>
-                    <a href="/cliente/playlists/" class="home-see-all">Mostrar todo</a>
-                </div>
-                <div class="carousel-wrap">
-                    <button class="carousel-btn carousel-btn-left" id="dz5BtnL"><i class="ti ti-chevron-left"></i></button>
-                    <div class="carousel-track" id="dz5Track">
-                        <div class="song-card skeleton-card" th:each="i : ${#numbers.sequence(1,8)}">
-                            <div class="song-cover skeleton-box"></div>
-                            <div class="skeleton-line" style="width:75%;height:13px;margin-top:2px;"></div>
-                            <div class="skeleton-line" style="width:55%;height:11px;"></div>
-                        </div>
-                    </div>
-                    <button class="carousel-btn carousel-btn-right" id="dz5BtnR"><i class="ti ti-chevron-right"></i></button>
-                </div>
-
                 <!-- 6. Éxitos del momento -->
                 <div class="home-row-header">
-                    <span class="home-section-title">🔥 Éxitos del momento</span>
-                    <a href="/cliente/playlists/" class="home-see-all">Mostrar todo</a>
+                    <span class="home-section-title">Éxitos del momento</span>
                 </div>
                 <div class="carousel-wrap">
                     <button class="carousel-btn carousel-btn-left" id="dz6BtnL"><i class="ti ti-chevron-left"></i></button>
@@ -233,7 +188,6 @@
                 <!-- 7. Bad Bunny - Lanzamientos nuevos -->
                 <div class="home-row-header">
                     <span class="home-section-title">Bad Bunny - Lanzamientos nuevos</span>
-                    <a href="/cliente/artistas/" class="home-see-all">Ver artista</a>
                 </div>
                 <div class="carousel-wrap">
                     <button class="carousel-btn carousel-btn-left" id="dz7BtnL"><i class="ti ti-chevron-left"></i></button>
@@ -250,7 +204,6 @@
                 <!-- 8. Taylor Swift - Lanzamientos nuevos -->
                 <div class="home-row-header">
                     <span class="home-section-title">Taylor Swift - Lanzamientos nuevos</span>
-                    <a href="/cliente/artistas/" class="home-see-all">Ver artista</a>
                 </div>
                 <div class="carousel-wrap">
                     <button class="carousel-btn carousel-btn-left" id="dz8BtnL"><i class="ti ti-chevron-left"></i></button>
@@ -267,7 +220,6 @@
                 <!-- 9. Feid - Lanzamientos nuevos -->
                 <div class="home-row-header">
                     <span class="home-section-title">Feid - Lanzamientos nuevos</span>
-                    <a href="/cliente/artistas/" class="home-see-all">Ver artista</a>
                 </div>
                 <div class="carousel-wrap">
                     <button class="carousel-btn carousel-btn-left" id="dz9BtnL"><i class="ti ti-chevron-left"></i></button>
@@ -280,8 +232,9 @@
                     </div>
                     <button class="carousel-btn carousel-btn-right" id="dz9BtnR"><i class="ti ti-chevron-right"></i></button>
                 </div>
-                </div><!-- /sp-content-wrap -->
-            </main>
+            </div><!-- /sp-content-wrap -->
+        </main>
+
 
         <!-- ══ MINI PLAYER ════════════════════════════════════ -->
         <div class="mini-player" id="miniPlayer">
@@ -291,9 +244,6 @@
                     <span class="mini-player-title" id="miniTitle">—</span>
                     <span class="mini-player-artist" id="miniArtist">—</span>
                 </div>
-                <button class="mini-heart" id="miniHeart" title="Me gusta">
-                    <i class="ti ti-heart"></i>
-                </button>
             </div>
 
             <div class="mini-player-center">
@@ -306,7 +256,7 @@
                     </button>
                     <button class="ctrl-btn ctrl-play" id="ctrlPlay" title="Play/Pausa">
                         <i class="ti ti-player-play-filled" id="playIcon"></i>
-                      </button>
+                    </button>
                     <button class="ctrl-btn" id="ctrlNext" title="Siguiente">
                         <i class="ti ti-player-skip-forward-filled"></i>
                     </button>
@@ -324,9 +274,6 @@
             </div>
 
             <div class="mini-player-right">
-                <button class="ctrl-btn" title="Cola de reproducción">
-                    <i class="ti ti-list-details"></i>
-                </button>
                 <button class="ctrl-btn" id="ctrlVolumeIcon" title="Volumen">
                     <i class="ti ti-volume"></i>
                 </button>

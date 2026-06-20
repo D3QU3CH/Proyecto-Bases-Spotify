@@ -5,7 +5,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <link rel="stylesheet" th:href="@{/css/style.css}"/>
-        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
     </head>
     <body class="with-sidebar">
 
@@ -49,13 +49,27 @@
 
                 <div class="table-card">
 
+                    <!-- 🔍 Buscador -->
+                    <div class="table-toolbar" th:if="${!#lists.isEmpty(generos)}">
+                        <div class="table-toolbar-left">
+                            <div class="table-search">
+                                <i class="ti ti-search"></i>
+                                <input type="text" placeholder="Buscar género..."
+                                       class="js-table-search"
+                                       data-target="generosTable"
+                                       data-label="géneros"/>
+                            </div>
+                        </div>
+                        <span class="table-count" th:text="${#lists.size(generos)} + ' géneros'"></span>
+                    </div>
+
                     <div th:if="${#lists.isEmpty(generos)}" class="empty-state">
                         <div class="empty-state-icon"><i class="ti ti-category-2"></i></div>
                         <h3>No hay géneros registrados</h3>
                         <p>Creá el primer género musical.</p>
                     </div>
 
-                    <table class="data-table" th:if="${!#lists.isEmpty(generos)}">
+                    <table class="data-table" id="generosTable" th:if="${!#lists.isEmpty(generos)}">
                         <thead>
                             <tr>
                                 <th>Nombre</th>
@@ -63,10 +77,10 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="g : ${generos}">
+                            <tr th:each="g, iter : ${generos}">
                                 <td>
                                     <div class="user-cell">
-                                        <div class="user-avatar">
+                                        <div class="user-avatar" th:classappend="|swatch-${iter.index % 6}|">
                                             <i class="ti ti-music"></i>
                                         </div>
                                         <span class="user-name" th:text="${g.nombre}">Rock</span>
@@ -93,5 +107,7 @@
 
             </main>
         </div>
+
+        <script th:src="@{/js/funciones.js}"></script>
     </body>
 </html>

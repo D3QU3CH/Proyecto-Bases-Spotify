@@ -14,6 +14,9 @@ public class Artista {
 
     private String nombre;
     private String pais;
+    
+    @Column(name = "fotoPerfil_url")
+    private String fotoPerfil_url;
 
     public Integer getIdArtista() {
         return idArtista;
@@ -31,6 +34,13 @@ public class Artista {
         this.nombre = nombre;
     }
 
+    public String getFotoPerfil_url() {
+        return fotoPerfil_url;
+    }
+
+    public void setFotoPerfil_url(String fotoPerfil_url) {
+        this.fotoPerfil_url = fotoPerfil_url;
+    }
     public String getPais() {
         return pais;
     }
@@ -71,20 +81,4 @@ public class Artista {
         this.generos = generos;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof Artista)) {
-            return false;
-        }
-        Artista artista = (Artista) o;
-        return java.util.Objects.equals(idArtista, artista.idArtista);
-    }
-
-    @Override
-    public int hashCode() {
-        return java.util.Objects.hash(idArtista);
-    }
 }

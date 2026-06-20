@@ -53,6 +53,7 @@ public class AppConfig {
                 .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**").permitAll()
                 .requestMatchers("/cliente/playlists/buscar-canciones").permitAll()
+                .requestMatchers("/cliente/audio").permitAll()
                 .requestMatchers("/cliente/playlists/**").hasAnyRole("FREE", "PREMIUM")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/cliente/**").hasAnyRole("FREE", "PREMIUM")
@@ -76,6 +77,7 @@ public class AppConfig {
                 )
                 .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/cliente/playlists/buscar-canciones")
+                .ignoringRequestMatchers("/cliente/audio") // ← agregá esto
                 );
 
         return http.build();

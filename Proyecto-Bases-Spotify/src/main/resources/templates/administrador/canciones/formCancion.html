@@ -5,7 +5,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <link rel="stylesheet" th:href="@{/css/style.css}"/>
-        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
     </head>
     <body class="with-sidebar">
 
@@ -39,7 +39,8 @@
                           ? @{/admin/canciones/crear}
                           : @{/admin/canciones/editar/{id}(id=${cancion.idCancion})}"
                           th:object="${cancion}"
-                          method="post">
+                          method="post"
+                          data-min-chips='{"artistaIds": 1, "generoIds": 1}'>
 
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
@@ -70,18 +71,33 @@
 
                                 <div class="form-group form-full">
                                     <label class="form-label">
-                                        <i class="ti ti-clock"></i> Duración (segundos)
+                                        <i class="ti ti-photo"></i> Portada (URL)
                                     </label>
-                                    <input type="number"
-                                           th:field="*{duracion}"
+                                    <input type="url"
+                                           th:field="*{portadaUrl}"
                                            class="form-control"
-                                           placeholder="Ej: 234"
-                                           min="1"
-                                           max="7200"
-                                           required/>
+                                           placeholder="Ej: https://ejemplo.com/portada.jpg"
+                                           required
+                                           maxlength="255"/>
                                     <small class="form-hint">
                                         <i class="ti ti-info-circle"></i>
-                                        Ej: 3 min 54 seg = 234 segundos. Máximo 7200 (2 horas).
+                                        Link directo a una imagen cuadrada (jpg, png, webp).
+                                    </small>
+                                </div>
+
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-music"></i> Audio (URL)
+                                    </label>
+                                    <input type="url"
+                                           th:field="*{audioUrl}"
+                                           class="form-control"
+                                           placeholder="Ej: https://ejemplo.com/cancion.mp3"
+                                           required
+                                           maxlength="255"/>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Link directo a un archivo de audio (mp3, wav, ogg).
                                     </small>
                                 </div>
 
@@ -89,16 +105,21 @@
                                     <label class="form-label">
                                         <i class="ti ti-microphone"></i> Artistas
                                     </label>
-                                    <select name="artistaIds" multiple class="form-control" style="height: 160px;">
-                                        <option th:each="artista : ${artistasDisponibles}"
-                                                th:value="${artista.idArtista}"
-                                                th:text="${artista.nombre}"
-                                                th:selected="${cancion.artistas != null and cancion.artistas.contains(artista)}">
-                                        </option>
-                                    </select>
+                                    <div class="chip-select">
+                                        <label th:each="artista : ${artistasDisponibles}" class="chip-option">
+                                            <input type="checkbox"
+                                                   name="artistaIds"
+                                                   th:value="${artista.idArtista}"
+                                                   th:checked="${cancion.artistas != null and cancion.artistas.contains(artista)}"/>
+                                            <span th:text="${artista.nombre}">Artista</span>
+                                        </label>
+                                    </div>
+                                    <span class="chip-select-hint-error">
+                                        <i class="ti ti-alert-circle"></i> Seleccioná al menos un artista.
+                                    </span>
                                     <small class="form-hint">
                                         <i class="ti ti-info-circle"></i>
-                                        Mantené presionado <strong>Ctrl</strong> para seleccionar varios.
+                                        Hacé clic en los artistas que apliquen. Podés seleccionar varios.
                                     </small>
                                 </div>
 
@@ -106,16 +127,43 @@
                                     <label class="form-label">
                                         <i class="ti ti-category"></i> Géneros Musicales
                                     </label>
-                                    <select name="generoIds" multiple class="form-control" style="height: 160px;">
-                                        <option th:each="genero : ${generosDisponibles}"
-                                                th:value="${genero.id}"
-                                                th:text="${genero.nombre}"
-                                                th:selected="${cancion.generos != null and cancion.generos.contains(genero)}">
-                                        </option>
-                                    </select>
+                                    <div class="chip-select">
+                                        <label th:each="genero : ${generosDisponibles}" class="chip-option">
+                                            <input type="checkbox"
+                                                   name="generoIds"
+                                                   th:value="${genero.id}"
+                                                   th:checked="${cancion.generos != null and cancion.generos.contains(genero)}"/>
+                                            <span th:text="${genero.nombre}">Género</span>
+                                        </label>
+                                    </div>
+                                    <span class="chip-select-hint-error">
+                                        <i class="ti ti-alert-circle"></i> Seleccioná al menos un género.
+                                    </span>
                                     <small class="form-hint">
                                         <i class="ti ti-info-circle"></i>
-                                        Mantené presionado <strong>Ctrl</strong> para seleccionar varios.
+                                        Hacé clic en los géneros que apliquen. Podés seleccionar varios.
+                                    </small>
+                                </div>
+
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-clock"></i> Duración
+                                    </label>
+                                    <div class="form-control duracion-display" id="duracionDisplay">
+                                        <span th:if="${cancion.duracion != null and cancion.duracion > 0}">
+                                            <i class="ti ti-clock"></i>
+                                            Duración detectada:
+                                            <span th:text="${cancion.duracionFormateada}"></span>
+                                            (<span th:text="${cancion.duracion}"></span> seg)
+                                        </span>
+                                        <span th:unless="${cancion.duracion != null and cancion.duracion > 0}">
+                                            Pegá la URL del audio para detectar la duración automáticamente
+                                        </span>
+                                    </div>
+                                    <input type="hidden" th:field="*{duracion}" id="duracion"/>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Se calcula sola a partir del archivo de audio, es automático.
                                     </small>
                                 </div>
 
@@ -137,5 +185,6 @@
 
             </main>
         </div>
+        <script th:src="@{/js/funciones.js}"></script>
     </body>
 </html>

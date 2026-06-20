@@ -5,7 +5,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <link rel="stylesheet" th:href="@{/css/style.css}"/>
-        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
     </head>
     <body class="with-sidebar">
 
@@ -39,7 +39,9 @@
                           ? @{/admin/artistas/crear}
                           : @{/admin/artistas/editar/{id}(id=${artista.idArtista})}"
                           th:object="${artista}"
-                          method="post">
+                          method="post"
+                          data-min-chips='{"generoIds": 1}'>
+
 
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
@@ -88,21 +90,39 @@
 
                                 <div class="form-group form-full">
                                     <label class="form-label">
-                                        <i class="ti ti-category"></i> Géneros Musicales
+                                        <i class="ti ti-photo"></i> Foto de Perfil (URL)
                                     </label>
-                                    <select name="generoIds"
-                                            multiple
-                                            class="form-control"
-                                            style="height: 160px;">
-                                        <option th:each="genero : ${generosDisponibles}"
-                                                th:value="${genero.id}"
-                                                th:text="${genero.nombre}"
-                                                th:selected="${artista.generos != null and artista.generos.contains(genero)}">
-                                        </option>
-                                    </select>
+                                    <input type="url"
+                                           th:field="*{fotoPerfil_url}"
+                                           class="form-control"
+                                           placeholder="Ej: https://ejemplo.com/foto.jpg"
+                                           maxlength="255"
+                                           required/>
                                     <small class="form-hint">
                                         <i class="ti ti-info-circle"></i>
-                                        Mantené presionado <strong>Ctrl</strong> para seleccionar varios géneros.
+                                        Pegá el link directo a una imagen (jpg, png, webp).
+                                    </small>
+                                </div>
+
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-category"></i> Géneros Musicales
+                                    </label>
+                                    <div class="chip-select">
+                                        <label th:each="genero : ${generosDisponibles}" class="chip-option">
+                                            <input type="checkbox"
+                                                   name="generoIds"
+                                                   th:value="${genero.id}"
+                                                   th:checked="${artista.generos != null and artista.generos.contains(genero)}"/>
+                                            <span th:text="${genero.nombre}">Género</span>
+                                        </label>
+                                    </div>
+                                    <span class="chip-select-hint-error">
+                                        <i class="ti ti-alert-circle"></i> Seleccioná al menos un género.
+                                    </span>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Hacé clic en los géneros que apliquen. Podés seleccionar varios.
                                     </small>
                                 </div>
 
@@ -124,5 +144,6 @@
 
             </main>
         </div>
+        <script th:src="@{/js/funciones.js}"></script>
     </body>
 </html>
