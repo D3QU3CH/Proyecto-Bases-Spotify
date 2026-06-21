@@ -1223,7 +1223,7 @@ tr.hidden-row {
 }
 
 .home-hero {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--green-h) 35%, transparent) 0%, #0d0d0d 65%);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--card-h) 60%, transparent) 0%, #0d0d0d 65%);
     border-radius: 12px;
     padding: 40px 36px;
     margin-bottom: 36px;
@@ -1243,7 +1243,7 @@ tr.hidden-row {
     right: -40px;
     width: 220px;
     height: 220px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--green-h) 25%, transparent) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--card-h) 20%, transparent) 0%, transparent 70%);
     pointer-events: none;
 }
 
@@ -1399,7 +1399,7 @@ tr.hidden-row {
 }
 
 .cliente-hero {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--green-h) 35%, transparent) 0%, #0d0d0d 65%);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--card-h) 60%, transparent) 0%, #0d0d0d 65%);
     border-radius: 12px;
     padding: 20px 28px;
     margin-bottom: 24px;
@@ -1415,7 +1415,7 @@ tr.hidden-row {
     right: -60px;
     width: 200px;
     height: 200px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--green-h) 25%, transparent) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--card-h) 20%, transparent) 0%, transparent 70%);
     pointer-events: none;
 }
 
@@ -3237,15 +3237,15 @@ body.with-navbar {
 
 .section-divider-label i {
     font-size: 16px;
-    color: #a238ff;
+    color: var(--dim);
 }
 
 .section-divider-label .icon-spotify {
-    color: var(--green);
+    color: var(--dim);
 }
 
 .section-divider-label .icon-deezer {
-    color: #a238ff;
+    color: var(--dim);
 }
 
 /* ── Sidebar cliente ─────────────────────────────────────── */
@@ -3400,7 +3400,7 @@ body.with-navbar .cliente-main {
 }
 
 .cliente-sidebar .sidebar-nav-icon::after {
-    content: attr(title);
+    content: attr(data-tooltip);
     display: none;
 }
 
@@ -3421,4 +3421,46 @@ body.with-navbar .cliente-main {
     white-space: nowrap;
     z-index: 999;
     pointer-events: none;
+}
+
+#ctrlRepeat {
+    position: relative;
+}
+#ctrlRepeat span {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--sp-green);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.topbar-user .sidebar-nav-icon {
+    position: relative;
+}
+
+.topbar-user .sidebar-nav-icon::after {
+    content: attr(data-tooltip);
+    display: none;
+    position: absolute;
+    right: auto;
+    left: 50%;
+    top: 42px;
+    transform: translateX(-50%);
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    z-index: 999;
+    pointer-events: none;
+}
+
+.topbar-user .sidebar-nav-icon:hover::after {
+    display: block;
 }

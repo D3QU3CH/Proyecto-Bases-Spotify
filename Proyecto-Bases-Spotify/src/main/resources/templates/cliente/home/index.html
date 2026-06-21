@@ -32,7 +32,7 @@
                 <div class="section-divider">
                     <div class="section-divider-line"></div>
                     <span class="section-divider-label">
-                        <i class="ti ti-brand-spotify" style="color:#1db954;"></i>
+                        <i class="ti ti-brand-spotify"></i>
                         Contenido vía Spotify
                     </span>
                     <div class="section-divider-line"></div>
@@ -44,12 +44,11 @@
                     <a href="/cliente/artistas/" class="home-see-all">Mostrar todo</a>
                 </div>
                 <div class="carousel-wrap" th:if="${!artistas.isEmpty()}">
-                    <button class="carousel-btn carousel-btn-left" type="button">
+                    <button class="carousel-btn carousel-btn-left" id="artistasBtnL">
                         <i class="ti ti-chevron-left"></i>
                     </button>
                     <div class="carousel-track" id="trackArtistas">
-                        <a th:each="artista : ${artistas}" th:href="@{/cliente/artistas/}" class="artist-card">
-                            <!-- Si tiene foto la muestra, sino muestra las iniciales con color -->
+                        <a th:each="artista : ${artistas}" th:href="@{/cliente/artistas/{id}(id=${artista.idArtista})}" class="artist-card">
                             <div class="artist-avatar"
                                  th:classappend="${(artista.fotoPerfil_url == null or #strings.isEmpty(artista.fotoPerfil_url))} ? |swatch-${artista.idArtista % 6}| : 'has-photo'"
                                  style="overflow:hidden; position:relative;">
@@ -68,7 +67,7 @@
                             </span>
                         </a>
                     </div>
-                    <button class="carousel-btn carousel-btn-right" type="button">
+                    <button class="carousel-btn carousel-btn-right" id="artistasBtnR">
                         <i class="ti ti-chevron-right"></i>
                     </button>
                 </div>
@@ -83,7 +82,7 @@
                     <div class="carousel-track" id="dbTrack">
                         <div th:each="cancion : ${canciones}" class="song-card"
                              th:attr="data-title=${cancion.titulo},
-                             data-artist=${!#lists.isEmpty(cancion.artistas)} ? ${cancion.artistas[0].nombre} : 'Desconocido',
+                             data-artist=${(cancion.artistas != null and !#lists.isEmpty(cancion.artistas))} ? ${#strings.listJoin(cancion.artistas.![nombre], ', ')} : 'Desconocido',
                              data-cover=${cancion.portadaUrl != null} ? ${cancion.portadaUrl} : '',
                              data-preview=${cancion.audioUrl != null} ? ${cancion.audioUrl} : ''">
 

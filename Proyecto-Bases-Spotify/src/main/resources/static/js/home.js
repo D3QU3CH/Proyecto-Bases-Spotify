@@ -134,27 +134,43 @@ if (ctrlShuffle) {
     });
 }
 
+let repeatMode = 0; // 0 = off, 1 = repeat all, 2 = repeat one
+
 const ctrlRepeat = document.getElementById('ctrlRepeat');
 if (ctrlRepeat) {
     ctrlRepeat.addEventListener('click', function () {
-        isRepeating = !isRepeating;
-        this.classList.toggle('active', isRepeating);
+        repeatMode = (repeatMode + 1) % 3;
+
+        if (repeatMode === 0) {
+            // Off
+            this.classList.remove('active');
+            this.innerHTML = '<i class="ti ti-repeat"></i>';
+            isRepeating = false;
+        } else if (repeatMode === 1) {
+            // Repeat all
+            this.classList.add('active');
+            this.innerHTML = '<i class="ti ti-repeat"></i>';
+            isRepeating = false; // lo manejamos en 'ended'
+        } else {
+            // Repeat one
+            this.classList.add('active');
+            this.innerHTML = '<i class="ti ti-repeat" style="position:relative;"></i><span style="position:absolute;font-size:9px;font-weight:800;line-height:1;">1</span>';
+            isRepeating = true;
+        }
     });
 }
 
 if (audio) {
     audio.addEventListener('ended', () => {
-        if (isRepeating) {
+        if (repeatMode === 2) {          // repeat one
             audio.currentTime = 0;
             audio.play();
             return;
         }
-        if (!queue.length) {
-            // 🔥 Si no hay cola, ocultar el player después de un momento
+        if (!queue.length && repeatMode === 0) {
             setTimeout(() => {
-                if (audio.paused) {
+                if (audio.paused)
                     miniPlayer.classList.remove('show');
-                }
             }, 2000);
             return;
         }
@@ -165,6 +181,9 @@ if (audio) {
         } else {
             next = (currentIdx + 1) % queue.length;
         }
+        // Si repeat mode = 0 y llegó al final, detener
+        if (repeatMode === 0 && next === 0)
+            return;
         playTrack(queue[next], next);
     });
 
@@ -444,6 +463,17 @@ document.addEventListener('DOMContentLoaded', () => {
             dbBtnL.addEventListener('click', () => dbTrack.scrollBy({left: -amt(), behavior: 'smooth'}));
             dbBtnR.addEventListener('click', () => dbTrack.scrollBy({left: amt(), behavior: 'smooth'}));
         }
+
+        // Carrusel artistas
+        const artistasTrack = document.getElementById('trackArtistas');
+        const artistasBtnL = document.getElementById('artistasBtnL');
+        const artistasBtnR = document.getElementById('artistasBtnR');
+
+        if (artistasTrack && artistasBtnL && artistasBtnR) {
+            const amt = () => Math.min(artistasTrack.clientWidth * 0.75, 600);
+            artistasBtnL.addEventListener('click', () => artistasTrack.scrollBy({left: -amt(), behavior: 'smooth'}));
+            artistasBtnR.addEventListener('click', () => artistasTrack.scrollBy({left: amt(), behavior: 'smooth'}));
+        }
     }
 
     console.log('🎵 Cargando secciones del home...');
@@ -459,3 +489,4 @@ window.setQueueAndPlay = function (newQueue, idx) {
     playTrack(queue[idx], idx);
     miniPlayer.classList.add('show');
 };
+

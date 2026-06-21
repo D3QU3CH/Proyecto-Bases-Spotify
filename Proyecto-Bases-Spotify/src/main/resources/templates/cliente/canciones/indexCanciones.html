@@ -5,52 +5,110 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="stylesheet" th:href="@{/css/cliente.css}"/>
         <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
     </head>
     <body class="with-navbar">
 
         <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
 
-        <main class="cliente-main">
+        <main class="cliente-main" id="mainContent">
+            <div class="sp-content-wrap">
 
-            <div class="page-header">
-                <div class="page-header-text">
-                    <h1><i class="ti ti-music"></i> Canciones</h1>
-                    <p>Explorá todo el catálogo de canciones disponibles.</p>
+                <!-- Header -->
+                <div class="page-header" style="margin-bottom:24px;">
+                    <div>
+                        <h1 class="page-title-main">
+                            <i class="ti ti-music" style="color:var(--green);"></i> Canciones
+                        </h1>
+                        <p class="page-title-sub">Explorá todo el catálogo disponible.</p>
+                    </div>
+                    <a th:href="@{/cliente/home}" class="btn btn-secondary">
+                        <i class="ti ti-arrow-left"></i> Volver
+                    </a>
                 </div>
-                <a th:href="@{/cliente/home}" class="btn btn-secondary">
-                    <i class="ti ti-arrow-left"></i> Volver
-                </a>
-            </div>
 
-            <div class="table-card">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Título</th>
-                            <th>Duración</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:if="${#lists.isEmpty(canciones)}">
-                            <td colspan="3" class="table-empty">
-                                <i class="ti ti-mood-empty"></i>
-                                No hay canciones disponibles todavía.
-                            </td>
-                        </tr>
-                        <tr th:each="cancion : ${canciones}">
-                            <td>
-                                <span class="table-name">
-                                    <i class="ti ti-music-note"></i>
-                                    <span th:text="${cancion.titulo}"></span>
+                <!-- Buscador + contador -->
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+                    <div class="table-search" style="max-width:400px; flex:1;">
+                        <i class="ti ti-search"></i>
+                        <input type="text" id="searchCanciones" placeholder="Buscar canción o artista..."/>
+                    </div>
+                    <span class="table-count" id="countCanciones"
+                          th:text="${#lists.size(canciones)} + ' canciones'"></span>
+                </div>
+
+                <!-- Empty -->
+                <div th:if="${#lists.isEmpty(canciones)}" class="empty-state" style="margin-top:60px;">
+                    <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
+                    <h3>No hay canciones disponibles</h3>
+                    <p>Volvé más tarde.</p>
+                </div>
+
+                <!-- Grid -->
+                <div class="canciones-cliente-grid" id="cancionesGrid"
+                     th:if="${!#lists.isEmpty(canciones)}">
+
+                    <div class="song-card-cliente"
+                         th:each="cancion : ${canciones}"
+                         th:attr="data-titulo=${cancion.titulo},
+                         data-artista=${cancion.artistas != null and !#lists.isEmpty(cancion.artistas)} ? ${#strings.listJoin(cancion.artistas.![nombre], ', ')} : '',
+                         data-audio=${cancion.audioUrl != null} ? ${cancion.audioUrl} : '',
+                         data-cover=${cancion.portadaUrl != null} ? ${cancion.portadaUrl} : ''">
+
+                        <!-- Portada grande -->
+                        <div class="song-card-cliente-cover">
+                            <img th:if="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)}"
+                                 th:src="${cancion.portadaUrl}"
+                                 alt=""
+                                 class="song-card-cliente-img"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+                            <div class="song-card-cliente-no-cover"
+                                 th:style="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)} ? 'display:none' : ''">
+                                <i class="ti ti-music"></i>
+                            </div>
+                            <!-- Overlay play -->
+                            <div class="song-card-cliente-overlay"
+                                 th:if="${cancion.audioUrl != null and !#strings.isEmpty(cancion.audioUrl)}">
+                                <button type="button" class="song-card-cliente-play-btn">
+                                    <i class="ti ti-player-play-filled"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Info debajo de la portada -->
+                        <div class="song-card-cliente-body">
+                            <span class="song-card-cliente-titulo" th:text="${cancion.titulo}">Título</span>
+                            <span class="song-card-cliente-artista">
+                                <span th:if="${cancion.artistas == null or #lists.isEmpty(cancion.artistas)}">Sin artista</span>
+                                <th:block th:each="a, iter : ${cancion.artistas}">
+                                    <span th:text="${a.nombre}"></span><span th:if="${!iter.last}">, </span>
+                                </th:block>
+                            </span>
+                            <span class="song-card-cliente-genero">
+                                <span th:if="${cancion.generos == null or #lists.isEmpty(cancion.generos)}">Sin género</span>
+                                <th:block th:each="g, iter : ${cancion.generos}">
+                                    <span th:text="${g.nombre}"></span><span th:if="${!iter.last}">, </span>
+                                </th:block>
+                            </span>
+                            <div class="song-card-cliente-footer">
+                                <span class="song-card-cliente-dur">
+                                    <i class="ti ti-clock"></i>
+                                    <span th:text="${cancion.duracionFormateada}">0:00</span>
                                 </span>
-                            </td>
-                            <td th:text="${cancion.duracionFormateada}"></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                            </div>
+                        </div>
 
+                    </div>
+                </div>
+
+            </div>
         </main>
+
+        <script th:src="@{/js/funciones.js}"></script>
+        <script th:src="@{/js/cliente.js}"></script>
+        <script th:src="@{/js/home.js}"></script>
+        <script th:src="@{/js/playlist.js}"></script>
+
     </body>
 </html>

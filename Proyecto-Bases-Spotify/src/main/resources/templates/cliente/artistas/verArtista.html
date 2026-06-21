@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title th:text="${artista.nombre} + ' - Spotify'">Artista - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="stylesheet" th:href="@{/css/cliente.css}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+    </head>
+    <body class="with-navbar">
+
+        <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
+
+        <main class="cliente-main" id="mainContent">
+            <div class="sp-content-wrap">
+
+                <!-- Volver -->
+                <div class="page-header page-header-end">
+                    <a th:href="@{/cliente/artistas}" class="btn btn-secondary">
+                        <i></i> Más artistas
+                    </a>
+                </div>
+
+                <!-- Hero del artista -->
+                <div class="av-header">
+                    <div class="artista-card-avatar av-avatar"
+                         th:classappend="${artista.fotoPerfil_url == null or #strings.isEmpty(artista.fotoPerfil_url)} ? |swatch-${artista.idArtista % 6}| : ''">
+                        <img th:if="${artista.fotoPerfil_url != null and !#strings.isEmpty(artista.fotoPerfil_url)}"
+                             th:src="${artista.fotoPerfil_url}"
+                             alt=""
+                             class="artista-card-img"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+                        <span class="artista-card-iniciales"
+                              th:style="${artista.fotoPerfil_url != null and !#strings.isEmpty(artista.fotoPerfil_url)} ? 'display:none' : ''"
+                              th:text="${#strings.toUpperCase(#strings.substring(artista.nombre, 0, 2))}">AR</span>
+                    </div>
+
+                    <div class="av-info">
+                        <span class="av-label">Artista</span>
+                        <h1 class="av-name" th:text="${artista.nombre}">Nombre</h1>
+                        <div class="av-meta">
+                            <span th:if="${artista.pais != null and !#strings.isEmpty(artista.pais)}" class="av-meta-item">
+                                <i class="ti ti-map-pin"></i><span th:text="${artista.pais}"></span>
+                            </span>
+                            <span class="av-meta-item">
+                                <i class="ti ti-music"></i><span th:text="${#lists.size(canciones)} + ' canciones'"></span>
+                            </span>
+                            <span class="av-meta-item">
+                                <i class="ti ti-users"></i><span th:text="${#lists.size(colaboradores)} + ' colaboraciones'"></span>
+                            </span>
+                        </div>
+                        <div class="av-generos" th:if="${artista.generos != null and !#lists.isEmpty(artista.generos)}">
+                            <span class="badge badge-gray" th:each="genero : ${artista.generos}" th:text="${genero.nombre}">Género</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canciones -->
+                <div class="section-divider">
+                    <div class="section-divider-line"></div>
+                    <span class="section-divider-label"><i class="ti ti-music"></i> Canciones</span>
+                    <div class="section-divider-line"></div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(canciones)}" class="empty-state" style="margin-top:24px; margin-bottom:32px;">
+                    <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
+                    <h3>Sin canciones registradas</h3>
+                    <p th:text="${artista.nombre} + ' todavía no tiene canciones en la plataforma.'"></p>
+                </div>
+
+                <div class="canciones-cliente-grid" id="cancionesGrid" style="margin-bottom:32px;"
+                     th:if="${!#lists.isEmpty(canciones)}">
+
+                    <div class="song-card-cliente"
+                         th:each="cancion : ${canciones}"
+                         th:attr="data-titulo=${cancion.titulo},
+                         data-artista=${cancion.artistas != null and !#lists.isEmpty(cancion.artistas)} ? ${#strings.listJoin(cancion.artistas.![nombre], ', ')} : '',
+                         data-audio=${cancion.audioUrl != null} ? ${cancion.audioUrl} : '',
+                         data-cover=${cancion.portadaUrl != null} ? ${cancion.portadaUrl} : ''">
+
+                        <div class="song-card-cliente-cover">
+                            <img th:if="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)}"
+                                 th:src="${cancion.portadaUrl}"
+                                 alt=""
+                                 class="song-card-cliente-img"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+                            <div class="song-card-cliente-no-cover"
+                                 th:style="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)} ? 'display:none' : ''">
+                                <i class="ti ti-music"></i>
+                            </div>
+                            <div class="song-card-cliente-overlay"
+                                 th:if="${cancion.audioUrl != null and !#strings.isEmpty(cancion.audioUrl)}">
+                                <button type="button" class="song-card-cliente-play-btn">
+                                    <i class="ti ti-player-play-filled"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="song-card-cliente-body">
+                            <span class="song-card-cliente-titulo" th:text="${cancion.titulo}">Título</span>
+                            <span class="song-card-cliente-artista">
+                                <th:block th:each="a, iter : ${cancion.artistas}">
+                                    <span th:text="${a.nombre}"></span><span th:if="${!iter.last}">, </span>
+                                </th:block>
+                            </span>
+                            <span class="song-card-cliente-genero">
+                                <span th:if="${cancion.generos == null or #lists.isEmpty(cancion.generos)}">Sin género</span>
+                                <th:block th:each="g, iter : ${cancion.generos}">
+                                    <span th:text="${g.nombre}"></span><span th:if="${!iter.last}">, </span>
+                                </th:block>
+                            </span>
+                            <div class="song-card-cliente-footer">
+                                <span class="song-card-cliente-dur">
+                                    <i class="ti ti-clock"></i>
+                                    <span th:text="${cancion.duracionFormateada}">0:00</span>
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Colaboraciones -->
+                <div class="section-divider">
+                    <div class="section-divider-line"></div>
+                    <span class="section-divider-label"><i class="ti ti-users"></i> Colaboraciones</span>
+                    <div class="section-divider-line"></div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(colaboradores)}" class="empty-state" style="margin-top:24px;">
+                    <div class="empty-state-icon"><i class="ti ti-user-off"></i></div>
+                    <h3>Sin colaboraciones registradas</h3>
+                    <p th:text="${artista.nombre} + ' todavía no tiene colaboraciones registradas.'"></p>
+                </div>
+
+                <div class="artistas-cliente-grid" id="colaboradoresGrid"
+                     th:if="${!#lists.isEmpty(colaboradores)}">
+
+                    <a class="artista-card-cliente"
+                       th:each="colaborador : ${colaboradores}"
+                       th:href="@{/cliente/artistas/{id}(id=${colaborador.idArtista})}"
+                       th:attr="data-nombre=${colaborador.nombre},
+                       data-pais=${colaborador.pais != null} ? ${colaborador.pais} : ''">
+
+                        <div class="artista-card-avatar"
+                             th:classappend="${colaborador.fotoPerfil_url == null or #strings.isEmpty(colaborador.fotoPerfil_url)} ? |swatch-${colaborador.idArtista % 6}| : ''">
+                            <img th:if="${colaborador.fotoPerfil_url != null and !#strings.isEmpty(colaborador.fotoPerfil_url)}"
+                                 th:src="${colaborador.fotoPerfil_url}"
+                                 alt=""
+                                 class="artista-card-img"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+                            <span class="artista-card-iniciales"
+                                  th:style="${colaborador.fotoPerfil_url != null and !#strings.isEmpty(colaborador.fotoPerfil_url)} ? 'display:none' : ''"
+                                  th:text="${#strings.toUpperCase(#strings.substring(colaborador.nombre, 0, 2))}">AR</span>
+                        </div>
+
+                        <div class="artista-card-body">
+                            <span class="artista-card-nombre" th:text="${colaborador.nombre}">Nombre</span>
+                            <span class="artista-card-pais"
+                                  th:if="${colaborador.pais != null and !#strings.isEmpty(colaborador.pais)}">
+                                <i class="ti ti-map-pin"></i>
+                                <span th:text="${colaborador.pais}"></span>
+                            </span>
+                            <span class="artista-card-pais"
+                                  th:if="${colaborador.pais == null or #strings.isEmpty(colaborador.pais)}">
+                                <i class="ti ti-microphone-2"></i> Artista
+                            </span>
+                        </div>
+
+                    </a>
+                </div>
+
+            </div>
+        </main>
+
+        <script th:src="@{/js/funciones.js}"></script>
+        <script th:src="@{/js/cliente.js}"></script>
+        <script th:src="@{/js/home.js}"></script>
+        <script th:src="@{/js/playlist.js}"></script>
+
+    </body>
+</html>

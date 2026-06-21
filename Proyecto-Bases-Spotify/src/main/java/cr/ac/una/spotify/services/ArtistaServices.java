@@ -124,4 +124,14 @@ public class ArtistaServices implements CRUD<Artista> {
         // 4. Eliminar el artista
         dao.deleteById(id);
     }
+
+    public List<Cancion> getCancionesByArtista(int idArtista) {
+        Artista artista = getById(idArtista);
+        if (artista == null) {
+            return new java.util.ArrayList<>();
+        }
+        return cancionRepository.findAll().stream()
+                .filter(c -> c.getArtistas() != null && c.getArtistas().contains(artista))
+                .collect(java.util.stream.Collectors.toList());
+    }
 }
