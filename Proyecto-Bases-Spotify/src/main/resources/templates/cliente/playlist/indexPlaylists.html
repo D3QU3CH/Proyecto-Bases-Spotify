@@ -43,9 +43,6 @@
                     <div class="empty-state-icon"><i class="ti ti-playlist-off"></i></div>
                     <h3>Aún no tenés playlists</h3>
                     <p>Creá tu primera playlist para empezar a guardar tus canciones favoritas.</p>
-                    <a th:href="@{/cliente/playlists/crear}" class="btn btn-primary" style="margin-top:16px;">
-                        <i class="ti ti-plus"></i> Crear Playlist
-                    </a>
                 </div>
 
                 <div class="playlist-grid" id="playlistGrid" th:if="${!playlists.isEmpty()}">

@@ -1,8 +1,6 @@
 package cr.ac.una.spotify.controller.admin;
 
 import cr.ac.una.spotify.services.DeezerService;
-import cr.ac.una.spotify.services.PlaylistService;
-import cr.ac.una.spotify.services.UsuarioServices;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;

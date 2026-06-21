@@ -5,10 +5,12 @@ import cr.ac.una.spotify.domain.Cancion;
 import cr.ac.una.spotify.domain.Usuario;
 import cr.ac.una.spotify.services.ArtistaServices;
 import cr.ac.una.spotify.services.CancionServices;
+import cr.ac.una.spotify.services.DeezerService;
 import cr.ac.una.spotify.services.UsuarioServices;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +34,8 @@ public class HomeClienteController {
     private ArtistaServices artistaServices;
     @Autowired
     private CancionServices cancionServices;
+    
+
 
     @GetMapping("/home")
     public String home(Authentication authentication, Model model) {

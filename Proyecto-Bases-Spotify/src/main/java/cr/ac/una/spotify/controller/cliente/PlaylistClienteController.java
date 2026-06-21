@@ -3,6 +3,7 @@ package cr.ac.una.spotify.controller.cliente;
 import cr.ac.una.spotify.domain.Cancion;
 import cr.ac.una.spotify.domain.Playlist;
 import cr.ac.una.spotify.domain.Usuario;
+import cr.ac.una.spotify.services.DeezerService;
 import cr.ac.una.spotify.services.PlaylistCancionService;
 import cr.ac.una.spotify.services.PlaylistService;
 import cr.ac.una.spotify.services.UsuarioServices;
@@ -28,6 +29,15 @@ public class PlaylistClienteController {
 
     @Autowired
     private UsuarioServices usuarioServices;
+
+    @Autowired
+    private DeezerService deezerService;
+
+    @GetMapping("/buscar-canciones")
+    @ResponseBody
+    public List<Map<String, Object>> buscarCanciones(@RequestParam String q) {
+        return deezerService.buscarCanciones(q);
+    }
 
     private Usuario usuarioActual(Authentication authentication) {
         return usuarioServices.getByCorreo(authentication.getName());
