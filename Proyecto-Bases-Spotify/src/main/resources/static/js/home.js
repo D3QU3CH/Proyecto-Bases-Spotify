@@ -2,8 +2,9 @@
 // ── State ─────────────────────────────────────────────────────
 const audio = document.getElementById('audioPlayer');
 const miniPlayer = document.getElementById('miniPlayer');
-let queue = [];
-let currentIdx = 0;
+window.queue = [];
+window.currentIdx = 0;
+Object.defineProperty(window, 'playTrack', {value: playTrack, writable: false});
 let isShuffled = false;
 let isRepeating = false;
 let shuffledOrder = [];
@@ -450,3 +451,11 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('✅ ' + SECCIONES.length + ' secciones cargando...');
 
 });
+
+window.setQueueAndPlay = function (newQueue, idx) {
+    queue = newQueue;
+    currentIdx = idx;
+    shuffledOrder = [...Array(queue.length).keys()].sort(() => Math.random() - 0.5);
+    playTrack(queue[idx], idx);
+    miniPlayer.classList.add('show');
+};

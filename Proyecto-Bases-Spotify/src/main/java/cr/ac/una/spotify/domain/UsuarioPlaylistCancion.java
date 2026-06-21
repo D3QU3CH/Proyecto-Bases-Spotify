@@ -3,49 +3,41 @@ package cr.ac.una.spotify.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Premium_Agrega_Cancion_Playlist")
-public class PlaylistCancion {
+@Table(name = "Usuario_Agrega_Cancion_Playlist")
+public class UsuarioPlaylistCancion {
 
-    @EmbeddedId
-    private PlaylistCancionId id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @MapsId("idPlaylist")
     @JoinColumn(name = "id_playlist")
     private Playlist playlist;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @MapsId("idCancion")
     @JoinColumn(name = "id_cancion")
     private Cancion cancion;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @MapsId("idUsuario")
     @JoinColumn(name = "id_usuario")
     private Usuario usuario;
 
-    private Integer posicion;
+    public UsuarioPlaylistCancion() {}
 
-    public PlaylistCancion() {
-    }
-
-    public PlaylistCancion(Playlist playlist, Cancion cancion, Usuario usuario, Integer posicion) {
+    public UsuarioPlaylistCancion(Playlist playlist, Cancion cancion, Usuario usuario) {
         this.playlist = playlist;
         this.cancion = cancion;
         this.usuario = usuario;
-        this.posicion = posicion;
-        this.id = new PlaylistCancionId(
-                playlist.getIdPlaylist(),
-                cancion.getIdCancion(),
-                usuario.getIdUsuario()
-        );
     }
 
-    public PlaylistCancionId getId() {
+     // GETTERS Y SETTERS
+
+    public Integer getId() {
         return id;
     }
 
-    public void setId(PlaylistCancionId id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -71,13 +63,5 @@ public class PlaylistCancion {
 
     public void setUsuario(Usuario usuario) {
         this.usuario = usuario;
-    }
-
-    public Integer getPosicion() {
-        return posicion;
-    }
-
-    public void setPosicion(Integer posicion) {
-        this.posicion = posicion;
     }
 }

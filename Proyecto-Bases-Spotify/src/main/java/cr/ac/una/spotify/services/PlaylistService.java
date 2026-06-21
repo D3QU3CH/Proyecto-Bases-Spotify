@@ -1,102 +1,85 @@
 package cr.ac.una.spotify.services;
 
-import cr.ac.una.spotify.domain.Cancion;
 import cr.ac.una.spotify.domain.Playlist;
-import cr.ac.una.spotify.domain.PlaylistCancion;
 import cr.ac.una.spotify.domain.Usuario;
-import cr.ac.una.spotify.dto.CancionSeleccionadaDTO;
-import cr.ac.una.spotify.dto.CrearPlaylistRequest;
-import cr.ac.una.spotify.repository.CancionRepository;
-import cr.ac.una.spotify.repository.PlaylistCancionRepository;
+import cr.ac.una.spotify.domain.UsuarioPlaylistCancion;
 import cr.ac.una.spotify.repository.PlaylistRepository;
-import cr.ac.una.spotify.repository.UsuarioRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import cr.ac.una.spotify.repository.UsuarioPlaylistCancionRepository;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
-public class PlaylistService {
+public class PlaylistService implements CRUD<Playlist> {
 
     @Autowired
     private PlaylistRepository playlistRepository;
 
     @Autowired
-    private CancionRepository cancionRepository;
+    private UsuarioPlaylistCancionRepository upcRepository;
 
-    @Autowired
-    private PlaylistCancionRepository playlistCancionRepository;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
-
-    public List<Playlist> obtenerPlaylistsDeUsuario(Usuario usuario) {
-        return playlistRepository.findByUsuario_IdUsuario(usuario.getIdUsuario());
+    @Override
+    public void save(Playlist item) {
+        playlistRepository.save(item);
     }
 
-    public List<PlaylistCancion> obtenerCancionesDePlaylist(Integer idPlaylist) {
-        return playlistCancionRepository.findByPlaylist_IdPlaylist(idPlaylist);
+    @Override
+    public void delete(int id) {
+        // Borra primero las canciones de la playlist (FK), luego la playlist
+        List<UsuarioPlaylistCancion> filas = upcRepository.findByPlaylist_IdPlaylistOrderByIdAsc(id);
+        upcRepository.deleteAll(filas);
+        playlistRepository.deleteById(id);
     }
 
-    @Transactional
-    public void agregarCancionesAPlaylist(Integer idPlaylist, List<CancionSeleccionadaDTO> canciones, Usuario usuario) {
-        Playlist playlist = playlistRepository.findById(idPlaylist)
-                .orElseThrow(() -> new RuntimeException("Playlist no encontrada"));
-
-        List<PlaylistCancion> existentes = playlistCancionRepository.findByPlaylist_IdPlaylist(idPlaylist);
-        int posicion = existentes.size() + 1;
-
-        for (CancionSeleccionadaDTO dto : canciones) {
-            Cancion cancion =  new Cancion();
-
-            PlaylistCancion pc = new PlaylistCancion(playlist, cancion, usuario, posicion);
-            playlistCancionRepository.save(pc);
-            posicion++;
-        }
+    @Override
+    public List<Playlist> getAll() {
+        return playlistRepository.findAll();
     }
 
-    @Transactional
-    public Playlist crearPlaylistConCanciones(CrearPlaylistRequest request, Usuario usuario) {
+    @Override
+    public Playlist getById(int id) {
+        return playlistRepository.findById(id).orElse(null);
+    }
 
-        Playlist playlist = new Playlist();
-        playlist.setNombre(request.getNombre());
+    public List<Playlist> getByUsuario(int idUsuario) {
+        return playlistRepository.findByUsuario_IdUsuarioOrderByFechaCreacionDesc(idUsuario);
+    }
+
+    public void crear(Playlist playlist, Usuario usuario) {
         playlist.setFechaCreacion(LocalDate.now());
         playlist.setUsuario(usuario);
-        playlist = playlistRepository.save(playlist);
-
-        int posicion = 1;
-
-        if (request.getCanciones() != null) {
-            for (CancionSeleccionadaDTO dto : request.getCanciones()) {
-
-                Cancion cancion = new Cancion();
-
-                PlaylistCancion pc = new PlaylistCancion(playlist, cancion, usuario, posicion);
-                playlistCancionRepository.save(pc);
-                posicion++;
-            }
-        }
-
-        return playlist;
+        playlistRepository.save(playlist);
     }
 
-    // 🔥 NUEVO MÉTODO PARA ELIMINAR PLAYLIST 🔥
-    @Transactional
-    public void eliminarPlaylist(Integer idPlaylist, Usuario usuario) {
-        Playlist playlist = playlistRepository.findById(idPlaylist)
-                .orElseThrow(() -> new RuntimeException("Playlist no encontrada"));
-
-        // ✅ CORRECTO - usar == para comparar ints
-        if (playlist.getUsuario().getIdUsuario() != usuario.getIdUsuario()) {
-            throw new RuntimeException("No tienes permiso para eliminar esta playlist");
+    public String validar(Playlist playlist, int idUsuario) {
+        if (playlist.getNombre() == null || playlist.getNombre().trim().length() < 2) {
+            return "El nombre de la playlist debe tener al menos 2 caracteres.";
         }
+        if (playlist.getNombre().trim().length() > 100) {
+            return "El nombre de la playlist no puede superar los 100 caracteres.";
+        }
+        boolean duplicada = getByUsuario(idUsuario).stream()
+                .anyMatch(p -> !p.getIdPlaylist().equals(playlist.getIdPlaylist())
+                && p.getNombre().equalsIgnoreCase(playlist.getNombre().trim()));
+        if (duplicada) {
+            return "Ya tenés una playlist con ese nombre.";
+        }
+        return null;
+    }
 
-        // Primero eliminar todas las canciones asociadas a la playlist
-        List<PlaylistCancion> canciones = playlistCancionRepository.findByPlaylist_IdPlaylist(idPlaylist);
-        playlistCancionRepository.deleteAll(canciones);
+    public String validarEliminar(int id, int idUsuario) {
+        return validarPropietario(id, idUsuario);
+    }
 
-        // Luego eliminar la playlist
-        playlistRepository.delete(playlist);
+    public String validarPropietario(int id, int idUsuario) {
+        Playlist p = getById(id);
+        if (p == null) {
+            return "La playlist no existe.";
+        }
+        if (p.getUsuario() == null || p.getUsuario().getIdUsuario() != idUsuario) {
+            return "No tenés permiso para esta playlist.";
+        }
+        return null;
     }
 }

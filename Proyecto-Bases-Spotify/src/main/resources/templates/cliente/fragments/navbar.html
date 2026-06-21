@@ -21,6 +21,9 @@
                 <a th:href="@{/cliente/playlists/}" class="sidebar-nav-icon" title="Mis Playlists">
                     <i class="ti ti-playlist"></i>
                 </a>
+                <a th:href="@{/cliente/playlists/crear}" class="sidebar-nav-icon" title="Agregar Playlist">
+                    <i class="ti ti-circle-plus"></i>
+                </a>
                 <a th:href="@{/cliente/albumes /}" class="sidebar-nav-icon" title="Álbumes">
                     <i class="ti ti-disc"></i>
                 </a>
@@ -37,7 +40,6 @@
                 <span class="navbar-title">Spotify</span>
             </div>
             <div class="topbar-user">
-
                 <div class="topbar-avatar-wrap sidebar-nav-icon"
                      th:attr="data-tooltip=${usuario.correo}">
                     <div class="navbar-avatar"
@@ -55,6 +57,59 @@
                 </form>
             </div>
         </header>
+
+        <!-- ══ MINI PLAYER (ahora SÍ se inserta, porque está dentro del fragment) ══ -->
+        <div class="mini-player" id="miniPlayer">
+            <div class="mini-player-left">
+                <img class="mini-player-cover" id="miniCover" src="" alt=""/>
+                <div class="mini-player-info">
+                    <span class="mini-player-title" id="miniTitle">—</span>
+                    <span class="mini-player-artist" id="miniArtist">—</span>
+                </div>
+            </div>
+
+            <div class="mini-player-center">
+                <div class="mini-controls">
+                    <button class="ctrl-btn" id="ctrlShuffle" title="Aleatorio">
+                        <i class="ti ti-arrows-shuffle"></i>
+                    </button>
+                    <button class="ctrl-btn" id="ctrlPrev" title="Anterior">
+                        <i class="ti ti-player-skip-back-filled"></i>
+                    </button>
+                    <button class="ctrl-btn ctrl-play" id="ctrlPlay" title="Play/Pausa">
+                        <i class="ti ti-player-play-filled" id="playIcon"></i>
+                    </button>
+                    <button class="ctrl-btn" id="ctrlNext" title="Siguiente">
+                        <i class="ti ti-player-skip-forward-filled"></i>
+                    </button>
+                    <button class="ctrl-btn" id="ctrlRepeat" title="Repetir">
+                        <i class="ti ti-repeat"></i>
+                    </button>
+                </div>
+                <div class="mini-progress">
+                    <span class="mini-time" id="miniCurrent">0:00</span>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                    </div>
+                    <span class="mini-time" id="miniDuration">0:30</span>
+                </div>
+            </div>
+
+            <div class="mini-player-right">
+                <button class="ctrl-btn" id="ctrlVolumeIcon" title="Volumen">
+                    <i class="ti ti-volume"></i>
+                </button>
+                <div class="volume-bar" id="volumeBar">
+                    <div class="volume-fill" id="volumeFill" style="width:70%"></div>
+                </div>
+            </div>
+        </div>
+
+        <audio id="audioPlayer"></audio>
     </th:block>
+
+    <script th:src="@{/js/funciones.js}"></script>
+    <script th:src="@{/js/home.js}"></script>
+    <script th:src="@{/js/playlist.js}"></script>
 </body>
 </html>
