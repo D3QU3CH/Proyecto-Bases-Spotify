@@ -1,66 +1,109 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Confirmar Suscripcion - Spotify</title>
+    <title>Confirmar Suscripción - Spotify</title>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" th:href="@{/css/cliente.css}"/>
     <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
 </head>
 <body class="with-navbar">
+
     <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
-    <main class="cliente-main">
-        <div class="page-header-enhanced">
-            <div>
-                <a th:href="@{/cliente/suscripciones/}" class="page-back">
-                    <i class="ti ti-arrow-left"></i> Volver
-                </a>
-                <h1 class="page-title-main">Confirmar Suscripcion</h1>
-                <p class="page-title-sub">Revisa los detalles antes de contratar</p>
-            </div>
-        </div>
-        <div class="form-card">
-            <div class="form-section">
-                <span class="form-section-label">
-                    <i class="ti ti-credit-card"></i> Detalle del Plan
-                </span>
-                <div style="display:flex; flex-direction:column; gap:10px; font-size:14px;">
-                    <div style="display:flex; justify-content:space-between;">
-                        <span style="color:var(--sub);">Tipo</span>
-                        <strong th:text="${plan.tipo}">-</strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between;">
-                        <span style="color:var(--sub);">Precio</span>
-                        <strong th:text="'&#x20A1;' + ${#numbers.formatDecimal(plan.precio, 1, 2)}">-</strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between;">
-                        <span style="color:var(--sub);">Duracion</span>
-                        <strong th:text="${plan.cantidad} + ' mes(es)'">-</strong>
-                    </div>
-                </div>
-            </div>
-            <form th:action="@{/cliente/suscripciones/contratar}" method="post">
-                <input type="hidden" name="idPlan" th:value="${plan.id}"/>
-                <div class="form-section">
-                    <span class="form-section-label">
-                        <i class="ti ti-calendar-event"></i> Fecha de Inicio
-                    </span>
-                    <div class="form-group">
-                        <label class="form-label">Cuando queres que empiece?</label>
-                        <input type="date" name="fechaInicio" class="form-control"
-                               th:value="${hoy}" required/>
-                    </div>
-                </div>
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="ti ti-check"></i> Confirmar y Contratar
-                    </button>
-                    <a th:href="@{/cliente/suscripciones/}" class="btn btn-secondary">
-                        <i class="ti ti-x"></i> Cancelar
+
+    <main class="cliente-main" id="mainContent">
+        <div class="sp-content-wrap">
+
+            <!-- Header -->
+            <div class="page-header" style="margin-bottom:28px;">
+                <div>
+                    <a th:href="@{/cliente/suscripciones/}" class="btn btn-secondary btn-sm" style="margin-bottom:10px;">
+                        <i class="ti ti-arrow-left"></i> Volver
                     </a>
+                    <h1 class="page-title-main">Confirmar Suscripción</h1>
+                    <p class="page-title-sub">Revisá los detalles antes de contratar.</p>
                 </div>
-            </form>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:800px;">
+
+                <!-- Detalle del plan -->
+                <div class="stat-card" style="flex-direction:column; align-items:flex-start; gap:16px; padding:28px;">
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:4px;">
+                        <div class="stat-icon stat-icon-green" style="width:48px;height:48px;font-size:22px;">
+                            <i class="ti ti-credit-card"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:18px; font-weight:800;" th:text="${plan.nombre}">Plan</div>
+                            <div class="badge badge-green" style="font-size:11px; margin-top:4px;">
+                                <i class="ti ti-circle-check"></i> Disponible
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="width:100%; border-top:1px solid var(--border); padding-top:16px; display:flex; flex-direction:column; gap:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:var(--dim); font-size:14px;">Precio</span>
+                            <strong style="font-size:16px;" th:text="'₡' + ${#numbers.formatDecimal(plan.precio, 1, 2)}">-</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:var(--dim); font-size:14px;">Duración</span>
+                            <strong style="font-size:16px;" th:text="${plan.duracionMeses} + ' mes(es)'">-</strong>
+                        </div>
+                    </div>
+
+                    <div style="width:100%; border-top:1px solid var(--border); padding-top:16px;">
+                        <div style="font-size:13px; color:var(--dim); margin-bottom:8px; font-weight:600; text-transform:uppercase; letter-spacing:.5px;">Incluye</div>
+                        <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--sub);">
+                            <span><i class="ti ti-check" style="color:var(--green); margin-right:6px;"></i>Sin anuncios</span>
+                            <span><i class="ti ti-check" style="color:var(--green); margin-right:6px;"></i>Escucha offline</span>
+                            <span><i class="ti ti-check" style="color:var(--green); margin-right:6px;"></i>Calidad de audio alta</span>
+                            <span><i class="ti ti-check" style="color:var(--green); margin-right:6px;"></i>Saltos ilimitados</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario de contratación -->
+                <div class="stat-card" style="flex-direction:column; align-items:flex-start; gap:16px; padding:28px;">
+                    <div style="font-size:16px; font-weight:700; color:var(--text);">
+                        <i class="ti ti-calendar-event" style="color:var(--green);"></i> Fecha de inicio
+                    </div>
+
+                    <form th:action="@{/cliente/suscripciones/contratar}" method="post"
+                          style="width:100%; display:flex; flex-direction:column; gap:16px;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="idPlan" th:value="${plan.id}"/>
+
+                        <div class="form-group">
+                            <label class="form-label">¿Cuándo querés que empiece?</label>
+                            <input type="date" name="fechaInicio" class="form-control"
+                                   th:value="${hoy}" required/>
+                        </div>
+
+                        <div style="background:rgba(29,185,84,.07); border:1px solid rgba(29,185,84,.2); border-radius:8px; padding:14px; font-size:13px; color:var(--sub);">
+                            <i class="ti ti-info-circle" style="color:var(--green); margin-right:6px;"></i>
+                            Al confirmar, tu cuenta cambiará a <strong>Premium</strong> y la suscripción se activará en la fecha seleccionada.
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+                            <button type="submit" class="btn btn-primary"
+                                    onclick="return confirm('¿Confirmar la contratación de este plan?')">
+                                <i class="ti ti-check"></i> Confirmar y Contratar
+                            </button>
+                            <a th:href="@{/cliente/suscripciones/}" class="btn btn-secondary">
+                                <i class="ti ti-x"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
         </div>
     </main>
+
+    <script th:src="@{/js/funciones.js}"></script>
+    <script th:src="@{/js/home.js}"></script>
+    <script th:src="@{/js/playlist.js}"></script>
 </body>
 </html>

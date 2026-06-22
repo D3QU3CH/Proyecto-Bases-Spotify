@@ -78,7 +78,7 @@ public class AuthController {
 
         // Guardar padre y luego la fila hija FREE
         usuarioService.registrar(u);
-        usuarioFreeServices.agregar(u);
+        usuarioFreeServices.agregar(u.getIdUsuario());
 
         model.addAttribute("exitoso", "Cuenta creada. Ya podés iniciar sesión.");
         return "auth/login";

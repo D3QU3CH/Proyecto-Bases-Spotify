@@ -1,8 +1,8 @@
-
 package cr.ac.una.spotify.services;
 
 import cr.ac.una.spotify.domain.Suscripcion;
 import cr.ac.una.spotify.domain.Usuario;
+import cr.ac.una.spotify.domain.UsuarioFree;
 import cr.ac.una.spotify.domain.UsuarioPremium;
 import cr.ac.una.spotify.repository.UsuarioRepository;
 import java.time.LocalDate;
@@ -121,41 +121,41 @@ public class UsuarioServices implements CRUD<Usuario> {
         return up != null ? up.getSuscripcion() : null;
     }
 
-    @Transactional
+    // SIN @Transactional aquí
     public void cambiarTipo(Usuario datos, String contrasenaNueva,
             Integer idSuscripcion, SuscripcionService suscripcionService) {
 
+        String tipoAnterior = datos.getTipoUsuario(); // viene del form
+        // necesitás el tipo anterior, buscalo antes
         Usuario padre = dao.findById(datos.getIdUsuario()).orElse(null);
-        String tipoAnterior = padre.getTipoUsuario();
+        String tipoViejo = padre.getTipoUsuario();
         String tipoNuevo = datos.getTipoUsuario();
 
-        // 1. Eliminar hijo anterior
-        switch (tipoAnterior) {
+        // 1. Eliminar hijo anterior (cada uno en su propia transacción)
+        switch (tipoViejo) {
             case "FREE" ->
                 usuarioFreeServices.delete(padre.getIdUsuario());
+
             case "PREMIUM" ->
                 usuarioPremiumServices.delete(padre.getIdUsuario());
         }
 
-        // 2. Limpiar referencias en memoria para que JPA no intente mergear el hijo eliminado
-        padre.setUsuarioFree(null);
-        padre.setUsuarioPremium(null);
-
-        // 3. Actualizar y guardar el padre
+        // 2. Actualizar padre (nueva transacción limpia)
+        padre = dao.findById(datos.getIdUsuario()).orElse(null); // recargar
         padre.setNombre(datos.getNombre());
         padre.setCorreo(datos.getCorreo());
         padre.setFecha_nacimiento(datos.getFecha_nacimiento());
         padre.setFecha_registro(datos.getFecha_registro());
         padre.setContrasena(contrasenaNueva);
         padre.setTipoUsuario(tipoNuevo);
-        dao.save(padre);
+        dao.saveAndFlush(padre);
 
-        // 4. Crear nuevo hijo
+        // 3. Crear nuevo hijo
         switch (tipoNuevo) {
             case "FREE" ->
-                usuarioFreeServices.agregar(padre);
+                usuarioFreeServices.agregar(padre.getIdUsuario());
             case "PREMIUM" ->
-                usuarioPremiumServices.agregar(padre,
+                usuarioPremiumServices.agregar(padre.getIdUsuario(),
                         suscripcionService.getById(idSuscripcion));
         }
     }
