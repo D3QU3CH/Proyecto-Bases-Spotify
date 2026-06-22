@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title th:text="${playlist.idPlaylist == null} ? 'Nueva Playlist' : 'Editar Playlist'">Playlist - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+        <style>
+            .playlist-preview-wrap {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 8px !important;
+            }
+            .playlist-preview-cover {
+                width: 140px !important;
+                height: 140px !important;
+                border-radius: 10px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                font-size: 44px !important;
+                font-weight: 800 !important;
+                color: rgba(255,255,255,.9) !important;
+                box-shadow: 0 8px 24px rgba(0,0,0,.35) !important;
+                transition: background .25s !important;
+            }
+            .playlist-preview-cover.swatch-empty {
+                background: var(--surface, #282828) !important;
+                border: 1.5px dashed var(--border, #333) !important;
+                color: var(--dim, #888) !important;
+                font-size: 36px !important;
+            }
+            .playlist-preview-label {
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                text-transform: uppercase !important;
+                letter-spacing: .6px !important;
+                color: var(--dim, #888) !important;
+            }
+        </style>
+    </head>
+    <body>
+
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+        <main class="main-content page-main" id="mainContent">
+            <div class="sp-content-wrap" style="max-width:760px;">
+
+                <a th:href="@{/admin/playlists/}" class="page-back">
+                    <i class="ti ti-arrow-left"></i> Volver a Playlists
+                </a>
+                <h1 class="page-title-main"
+                    th:text="${playlist.idPlaylist == null} ? 'Crear Playlist' : 'Editar Playlist'">Playlist</h1>
+                <p class="page-title-sub"
+                   th:text="${playlist.idPlaylist == null}
+                   ? 'Creá una playlist y asignala a un usuario.'
+                   : 'Modificá el nombre o el propietario de la playlist.'"></p>
+
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <div class="form-card playlist-form-layout">
+
+                    <div class="playlist-preview-wrap">
+                        <div class="playlist-preview-cover swatch-empty" id="playlistPreviewCover">
+                            <i class="ti ti-music" id="playlistPreviewIcon"></i>
+                        </div>
+                        <span class="playlist-preview-label">Vista previa</span>
+                    </div>
+
+                    <form th:action="${playlist.idPlaylist == null}
+                          ? @{/admin/playlists/crear}
+                          : @{/admin/playlists/editar/{id}(id=${playlist.idPlaylist})}"
+                          th:object="${playlist}"
+                          method="post"
+                          id="formPlaylist"
+                          style="flex:1; min-width:240px;">
+
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                        <!-- Selector de usuario -->
+                        <div class="form-group form-full">
+                            <label class="form-label">
+                                <i class="ti ti-user"></i> Asignar a usuario
+                            </label>
+                            <select name="idUsuario" class="form-control" required>
+                                <option value="">Seleccioná un cliente...</option>
+                                <option th:each="u : ${clientes}"
+                                        th:value="${u.idUsuario}"
+                                        th:text="${u.nombre + ' (' + u.correo + ')'}"
+                                        th:selected="${playlist.usuario != null and playlist.usuario.idUsuario == u.idUsuario}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Nombre -->
+                        <div class="form-group form-full">
+                            <label class="form-label">
+                                <i class="ti ti-playlist"></i> Nombre de la playlist
+                            </label>
+                            <input type="text"
+                                   th:field="*{nombre}"
+                                   id="playlistNombre"
+                                   class="form-control"
+                                   placeholder="Ej: Lo mejor del reggaeton"
+                                   minlength="2"
+                                   maxlength="100"
+                                   required
+                                   autofocus
+                                   autocomplete="off"/>
+                            <small class="form-hint">
+                                <i class="ti ti-info-circle"></i>
+                                <span id="charCounter">0</span>/100 caracteres
+                            </small>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="btnGuardarPlaylist" disabled>
+                                <i class="ti ti-device-floppy"></i>
+                                <span th:text="${playlist.idPlaylist == null} ? 'Crear Playlist' : 'Guardar Cambios'"></span>
+                            </button>
+                            <a th:href="@{/admin/playlists/}" class="btn btn-secondary">
+                                <i class="ti ti-x"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </main>
+
+        <script th:src="@{/js/funciones.js}"></script>
+        <script th:src="@{/js/adminPlaylist.js}"></script>
+    </body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title th:text="${playlist.nombre} + ' - Spotify Admin'">Playlist - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+        <style>
+            /* ── Portada principal ── */
+            #pvCover {
+                width: 180px !important;
+                height: 180px !important;
+                min-width: 180px !important;
+                border-radius: 8px !important;
+                overflow: hidden !important;
+                position: relative !important;
+                flex-shrink: 0 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                font-size: 48px !important;
+                font-weight: 700 !important;
+                color: #fff !important;
+                box-shadow: 0 8px 24px rgba(0,0,0,.4) !important;
+            }
+            #pvCover img {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
+                max-width: none !important;
+                max-height: none !important;
+            }
+            /* ── Header ── */
+            .pv-header {
+                display: flex !important;
+                gap: 24px !important;
+                align-items: flex-end !important;
+                flex-wrap: wrap !important;
+                margin-bottom: 32px !important;
+            }
+            /* ── Badge propietario ── */
+            .pv-owner-badge {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                font-size: 13px !important;
+                color: var(--dim, #888) !important;
+                background: rgba(255,255,255,.06) !important;
+                border: 1px solid var(--border, #2a2a2a) !important;
+                border-radius: 20px !important;
+                padding: 4px 14px !important;
+                margin-bottom: 16px !important;
+                width: fit-content !important;
+            }
+            .pv-owner-badge i {
+                color: var(--green, #1DB954) !important;
+            }
+            /* ── Filas de canciones ── */
+            .pv-song-row, .pv-available-card {
+                display: flex !important;
+                align-items: center !important;
+                gap: 14px !important;
+                padding: 8px 12px !important;
+                border-radius: 6px !important;
+            }
+            .pv-song-row:hover, .pv-available-card:hover {
+                background: rgba(255,255,255,.06) !important;
+            }
+            /* ── Portada canción ── */
+            .pv-song-cover {
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                border-radius: 4px !important;
+                overflow: hidden !important;
+                position: relative !important;
+                flex-shrink: 0 !important;
+                background: rgba(255,255,255,.08) !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+            .pv-song-cover img {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
+                max-width: none !important;
+                max-height: none !important;
+            }
+            .pv-song-info {
+                display: flex !important;
+                flex-direction: column !important;
+                flex: 1 !important;
+                min-width: 0 !important;
+            }
+            .pv-song-title {
+                font-size: 14px !important;
+                font-weight: 600 !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+            .pv-song-artist {
+                font-size: 12px !important;
+                opacity: .65 !important;
+            }
+            .pv-song-duration {
+                font-size: 13px !important;
+                opacity: .6 !important;
+                margin-right: 8px !important;
+            }
+            .pv-song-remove, .pv-song-add {
+                background: transparent !important;
+                border: none !important;
+                cursor: pointer !important;
+                width: 32px !important;
+                height: 32px !important;
+                border-radius: 50% !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                color: inherit !important;
+                opacity: .7 !important;
+            }
+            .pv-song-remove:hover {
+                background: rgba(255,0,0,.15) !important;
+                color: var(--red,#e53e3e) !important;
+                opacity: 1 !important;
+            }
+            .pv-song-add:hover {
+                background: rgba(29,185,84,.18) !important;
+                opacity: 1 !important;
+            }
+            .pv-songs-list, .pv-available-grid {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 4px !important;
+                margin-bottom: 16px !important;
+            }
+            .pv-section-title {
+                font-size: 20px !important;
+                font-weight: 700 !important;
+                margin: 24px 0 16px !important;
+            }
+
+
+            /* ── Info section ── */
+            .pv-info {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 12px !important;
+                flex: 1 !important;
+                min-width: 0 !important;
+            }
+
+            .pv-label {
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.5px !important;
+                color: var(--dim, #888) !important;
+            }
+
+            /* ── Formulario de nombre ── */
+            .pv-name-form {
+                display: flex !important;
+                align-items: center !important;
+                gap: 12px !important;
+                flex-wrap: wrap !important;
+                max-width: 100% !important;
+            }
+
+            /* ── Input de nombre moderno ── */
+            .pv-name-input {
+                flex: 1 !important;
+                min-width: 200px !important;
+                max-width: 500px !important;
+                padding: 12px 16px !important;
+                font-size: 24px !important;
+                font-weight: 700 !important;
+                color: #fff !important;
+                background: rgba(255, 255, 255, 0.05) !important;
+                border: 2px solid transparent !important;
+                border-radius: 8px !important;
+                outline: none !important;
+                transition: all 0.3s ease !important;
+                box-sizing: border-box !important;
+            }
+
+            .pv-name-input:hover {
+                background: rgba(255, 255, 255, 0.08) !important;
+                border-color: rgba(255, 255, 255, 0.2) !important;
+            }
+
+            .pv-name-input:focus {
+                background: rgba(255, 255, 255, 0.1) !important;
+                border-color: var(--green, #1DB954) !important;
+                box-shadow: 0 0 0 4px rgba(29, 185, 84, 0.15) !important;
+            }
+
+            .pv-name-input::placeholder {
+                color: rgba(255, 255, 255, 0.4) !important;
+            }
+
+            /* ── Botón de guardar moderno ── */
+            .pv-edit-btn {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 8px !important;
+                padding: 12px 24px !important;
+                font-size: 14px !important;
+                font-weight: 600 !important;
+                color: #fff !important;
+                background: linear-gradient(135deg, var(--green, #1DB954) 0%, #1ed760 100%) !important;
+                border: none !important;
+                border-radius: 50px !important;
+                cursor: pointer !important;
+                white-space: nowrap !important;
+                transition: all 0.3s ease !important;
+                box-shadow: 0 4px 15px rgba(29, 185, 84, 0.3) !important;
+            }
+
+            .pv-edit-btn:hover {
+                background: linear-gradient(135deg, #1ed760 0%, #1DB954 100%) !important;
+                transform: translateY(-2px) !important;
+                box-shadow: 0 6px 20px rgba(29, 185, 84, 0.4) !important;
+            }
+
+            .pv-edit-btn:active {
+                transform: translateY(0) !important;
+                box-shadow: 0 2px 10px rgba(29, 185, 84, 0.3) !important;
+            }
+
+            .pv-edit-btn i {
+                font-size: 16px !important;
+            }
+
+            /* ── Meta info ── */
+            .pv-meta {
+                font-size: 14px !important;
+                color: var(--dim, #888) !important;
+                margin-top: 4px !important;
+            }
+
+            /* ── Responsive ── */
+            @media (max-width: 768px) {
+                .pv-name-form {
+                    flex-direction: column !important;
+                    align-items: stretch !important;
+                }
+
+                .pv-name-input {
+                    max-width: 100% !important;
+                    font-size: 20px !important;
+                }
+
+                .pv-edit-btn {
+                    justify-content: center !important;
+                }
+
+                .pv-header {
+                    flex-direction: column !important;
+                    align-items: flex-start !important;
+                }
+            }
+
+            /* ── Animación de éxito ── */
+            @keyframes pvSuccessPulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(29, 185, 84, 0.4);
+                }
+                70% {
+                    box-shadow: 0 0 0 10px rgba(29, 185, 84, 0);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(29, 185, 84, 0);
+                }
+            }
+
+            .pv-name-form.saved .pv-edit-btn {
+                animation: pvSuccessPulse 0.6s ease;
+            }
+        </style>
+    </head>
+    <body>
+
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+        <main class="main-content page-main" id="mainContent">
+            <div class="sp-content-wrap">
+
+                <a th:href="@{/admin/playlists/}" class="page-back">
+                    <i class="ti ti-arrow-left"></i> Volver a Playlists
+                </a>
+
+                <div th:if="${mensaje}" class="success-msg">
+                    <i class="ti ti-circle-check"></i>
+                    <span th:text="${mensaje}"></span>
+                </div>
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <div class="pv-owner-badge">
+                    <i class="ti ti-user"></i>
+                    <span th:text="'Propietario: ' + ${playlist.usuario.nombre} + ' (' + ${playlist.usuario.correo} + ')'"></span>
+                </div>
+
+                <div class="pv-header">
+                    <div id="pvCover"
+                         th:classappend="${portada == null} ? ('swatch-' + ${playlist.idPlaylist % 6}) : ''">
+                        <img th:if="${portada != null}" th:src="${portada}" alt="Portada"/>
+                        <span th:if="${portada == null}"
+                              th:text="${#strings.toUpperCase(#strings.substring(playlist.nombre, 0, 2))}">PL</span>
+                    </div>
+                    <div class="pv-info">
+                        <span class="pv-label">Playlist</span>
+                        <form th:action="@{/admin/playlists/{id}/nombre(id=${playlist.idPlaylist})}"
+                              method="post" class="pv-name-form">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="text" name="nombre"
+                                   th:value="${playlist.nombre}" class="pv-name-input"
+                                   minlength="2" maxlength="100" required/>
+                            <button type="submit" class="btn btn-secondary pv-edit-btn">
+                                <i class="ti ti-device-floppy"></i> Guardar nombre
+                            </button>
+                        </form>
+                        <span class="pv-meta" th:text="${#lists.size(canciones)} + ' canciones'"></span>
+                    </div>
+                </div>
+
+                <h2 class="pv-section-title">Canciones en esta playlist</h2>
+
+                <div th:if="${canciones.isEmpty()}" class="empty-state">
+                    <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
+                    <h3>Esta playlist está vacía</h3>
+                    <p>Agregá canciones desde el catálogo de abajo.</p>
+                </div>
+
+                <div class="pv-songs-list" th:if="${!canciones.isEmpty()}">
+                    <div class="pv-song-row" th:each="cancion : ${canciones}">
+                        <div class="pv-song-cover">
+                            <img th:if="${cancion.portadaUrl != null}" th:src="${cancion.portadaUrl}" alt=""/>
+                            <i th:if="${cancion.portadaUrl == null}" class="ti ti-music"></i>
+                        </div>
+                        <div class="pv-song-info">
+                            <span class="pv-song-title" th:text="${cancion.titulo}">Título</span>
+                            <span class="pv-song-artist">
+                                <span th:each="art, artStat : ${cancion.artistas}"
+                                      th:text="${art.nombre} + (${artStat.last} ? '' : ', ')"></span>
+                            </span>
+                        </div>
+                        <span class="pv-song-duration" th:text="${cancion.duracionFormateada}">0:00</span>
+                        <form th:action="@{/admin/playlists/{id}/canciones/eliminar/{idCancion}(id=${playlist.idPlaylist}, idCancion=${cancion.idCancion})}"
+                              method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="pv-song-remove" title="Quitar">
+                                <i class="ti ti-x"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <h2 class="pv-section-title">Agregar canciones</h2>
+
+                <div class="sp-search-inline" th:if="${!disponibles.isEmpty()}">
+                    <i class="ti ti-search"></i>
+                    <input type="text" id="filtroCanciones" placeholder="Buscar canciones para agregar..."/>
+                </div>
+
+                <p th:if="${disponibles.isEmpty()}" class="empty-row">
+                    Ya están todas las canciones del catálogo en esta playlist.
+                </p>
+
+                <div class="pv-available-grid" id="cancionGrid" th:if="${!disponibles.isEmpty()}">
+                    <div class="pv-available-card" th:each="cancion : ${disponibles}"
+                         th:attr="data-busqueda=${#strings.toLowerCase(cancion.titulo)}">
+                        <div class="pv-song-cover">
+                            <img th:if="${cancion.portadaUrl != null}" th:src="${cancion.portadaUrl}" alt=""/>
+                            <i th:if="${cancion.portadaUrl == null}" class="ti ti-music"></i>
+                        </div>
+                        <div class="pv-song-info">
+                            <span class="pv-song-title" th:text="${cancion.titulo}">Título</span>
+                            <span class="pv-song-artist">
+                                <span th:each="art, artStat : ${cancion.artistas}"
+                                      th:text="${art.nombre} + (${artStat.last} ? '' : ', ')"></span>
+                            </span>
+                        </div>
+                        <form th:action="@{/admin/playlists/{id}/canciones/agregar(id=${playlist.idPlaylist})}"
+                              method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="idCancion" th:value="${cancion.idCancion}"/>
+                            <button type="submit" class="pv-song-add" title="Agregar">
+                                <i class="ti ti-plus"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <p class="empty-row" id="sinResultadosCanciones" style="display:none;">
+                    No encontramos canciones con ese nombre.
+                </p>
+
+            </div>
+        </main>
+
+        <script th:src="@{/js/funciones.js}"></script>
+        <script th:src="@{/js/adminPlaylist.js}"></script>
+    </body>
+</html>
