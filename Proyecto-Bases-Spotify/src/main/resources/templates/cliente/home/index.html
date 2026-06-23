@@ -73,6 +73,7 @@
                     <div class="carousel-track" id="dbTrack">
                         <div th:each="cancion : ${canciones}" class="song-card"
                              th:attr="data-title=${cancion.titulo},
+                             data-id-cancion=${cancion.idCancion},
                              data-artist=${(cancion.artistas != null and !#lists.isEmpty(cancion.artistas))} ? ${#strings.listJoin(cancion.artistas.![nombre], ', ')} : 'Desconocido',
                              data-cover=${cancion.portadaUrl != null} ? ${cancion.portadaUrl} : '',
                              data-preview=${cancion.audioUrl != null} ? ${cancion.audioUrl} : ''">

@@ -77,7 +77,8 @@ public class AppConfig {
                 )
                 .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/cliente/playlists/buscar-canciones")
-                .ignoringRequestMatchers("/cliente/audio") // ← agregá esto
+                .ignoringRequestMatchers("/cliente/audio")
+                .ignoringRequestMatchers("/cliente/reproduccion/**")
                 );
 
         return http.build();

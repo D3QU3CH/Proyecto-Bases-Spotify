@@ -100,6 +100,12 @@ if (ctrlNext) {
             next = (currentIdx + 1) % queue.length;
         }
         playTrack(queue[next], next);
+
+        // Registrar reproducción
+        const idCancion = queue[next]?.idCancion;
+        if (idCancion) {
+            fetch('/cliente/reproduccion/' + idCancion, {method: 'POST'});
+        }
     });
 }
 
@@ -120,6 +126,12 @@ if (ctrlPrev) {
             prev = (currentIdx - 1 + queue.length) % queue.length;
         }
         playTrack(queue[prev], prev);
+
+        // Registrar reproducción
+        const idCancion = queue[prev]?.idCancion;
+        if (idCancion) {
+            fetch('/cliente/reproduccion/' + idCancion, {method: 'POST'});
+        }
     });
 }
 
@@ -185,6 +197,12 @@ if (audio) {
         if (repeatMode === 0 && next === 0)
             return;
         playTrack(queue[next], next);
+
+// Registrar reproducción
+        const idCancion = queue[next]?.idCancion;
+        if (idCancion) {
+            fetch('/cliente/reproduccion/' + idCancion, {method: 'POST'});
+        }
     });
 
     audio.addEventListener('timeupdate', () => {
@@ -239,6 +257,8 @@ function esc(s) {
 function buildSongCard(track, globalIdx, localQueue) {
     const card = document.createElement('div');
     card.className = 'song-card';
+    if (track.idCancion)
+        card.dataset.idCancion = track.idCancion;
     const hasCover = !!track.cover;
     card.innerHTML =
             '<div class="song-cover"' +
@@ -258,8 +278,20 @@ function buildSongCard(track, globalIdx, localQueue) {
         currentIdx = globalIdx;
         shuffledOrder = [...Array(queue.length).keys()].sort(() => Math.random() - 0.5);
         playTrack(queue[globalIdx], globalIdx);
-        // 🔥 Asegurar que el player se muestre
         miniPlayer.classList.add('show');
+
+        // Registrar reproducción si es canción de BD
+        const idCancion = card.dataset.idCancion;
+        if (idCancion) {
+            const token = document.cookie.split(';')
+                    .find(c => c.trim().startsWith('XSRF-TOKEN='))
+                    ?.split('=')[1];
+            fetch('/cliente/reproduccion/' + idCancion, {
+                method: 'POST',
+                headers: {'X-XSRF-TOKEN': token || ''}
+            });
+        }
+
     }
     if (playBtn)
         playBtn.addEventListener('click', doPlay);
@@ -452,7 +484,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 title: c.dataset.title || '',
                 artist: c.dataset.artist || '',
                 cover: c.dataset.cover || '',
-                preview: c.dataset.preview || ''
+                preview: c.dataset.preview || '',
+                idCancion: c.dataset.idCancion || ''
             }));
 
         dbTrack.innerHTML = '';
