@@ -3719,3 +3719,47 @@ select.form-control option{
     align-items:flex-start;
     flex-wrap:wrap;
 }
+
+
+
+/* ── Portada playlist en el form ── */
+.playlist-portada-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.playlist-portada-img {
+    width: 160px;
+    height: 160px;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    display: block;
+}
+
+.playlist-portada-empty {
+    width: 160px;
+    height: 160px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    color: var(--dim);
+}
+
+.playlist-portada-empty.hidden {
+    display: none;
+}
+
+/* ── Loader spin ── */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.ti-loader-2 {
+    display: inline-block;
+    animation: spin .7s linear infinite;
+}

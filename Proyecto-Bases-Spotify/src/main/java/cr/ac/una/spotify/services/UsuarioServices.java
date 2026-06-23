@@ -33,9 +33,13 @@ public class UsuarioServices implements CRUD<Usuario> {
     }
 
     @Override
+    @Transactional
     public void delete(int id) {
         Usuario u = dao.findById(id).orElse(null);
         if (u != null) {
+            // Borrar hijos primero
+            usuarioFreeServices.delete(id);
+            usuarioPremiumServices.delete(id);
             dao.delete(u);
         }
     }
@@ -121,27 +125,19 @@ public class UsuarioServices implements CRUD<Usuario> {
         return up != null ? up.getSuscripcion() : null;
     }
 
-    // SIN @Transactional aquí
+    @Transactional
     public void cambiarTipo(Usuario datos, String contrasenaNueva,
             Integer idSuscripcion, SuscripcionService suscripcionService) {
 
-        String tipoAnterior = datos.getTipoUsuario(); // viene del form
-        // necesitás el tipo anterior, buscalo antes
         Usuario padre = dao.findById(datos.getIdUsuario()).orElse(null);
         String tipoViejo = padre.getTipoUsuario();
         String tipoNuevo = datos.getTipoUsuario();
 
-        // 1. Eliminar hijo anterior (cada uno en su propia transacción)
-        switch (tipoViejo) {
-            case "FREE" ->
-                usuarioFreeServices.delete(padre.getIdUsuario());
+        // 1. Siempre limpiar ambas tablas hijas antes de crear la nueva
+        usuarioFreeServices.delete(padre.getIdUsuario());
+        usuarioPremiumServices.delete(padre.getIdUsuario());
 
-            case "PREMIUM" ->
-                usuarioPremiumServices.delete(padre.getIdUsuario());
-        }
-
-        // 2. Actualizar padre (nueva transacción limpia)
-        padre = dao.findById(datos.getIdUsuario()).orElse(null); // recargar
+        // 2. Actualizar padre
         padre.setNombre(datos.getNombre());
         padre.setCorreo(datos.getCorreo());
         padre.setFecha_nacimiento(datos.getFecha_nacimiento());

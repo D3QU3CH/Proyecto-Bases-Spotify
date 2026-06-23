@@ -34,22 +34,20 @@ public class UsuarioFreeServices implements CRUD<UsuarioFree> {
         return dao.findById(idUsuario).orElse(null);
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
+    public void delete(int idUsuario) {
+        if (dao.existsById(idUsuario)) {
+            dao.deleteById(idUsuario);
+        }
+    }
+
+    @Transactional
     public void agregar(int idUsuario) {
         Usuario usuario = em.find(Usuario.class, idUsuario);
         UsuarioFree f = new UsuarioFree();
         f.setUsuario(usuario);
         f.setCantidadDeSaltos(6);
         dao.saveAndFlush(f);
-        em.clear();
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void delete(int idUsuario) {
-        if (dao.existsById(idUsuario)) {
-            dao.deleteById(idUsuario);
-            dao.flush();
-            em.clear();
-        }
-    }
 }

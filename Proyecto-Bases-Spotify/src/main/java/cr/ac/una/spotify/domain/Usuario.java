@@ -1,12 +1,10 @@
 package cr.ac.una.spotify.domain;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -32,12 +30,6 @@ public class Usuario {
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fecha_registro;
-
-    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL)
-    private UsuarioFree usuarioFree;
-
-    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL)
-    private UsuarioPremium usuarioPremium;
 
     public Usuario() {
     }
@@ -92,14 +84,6 @@ public class Usuario {
         this.tipoUsuario = tipoUsuario;
     }
 
-    public void setUsuarioFree(UsuarioFree usuarioFree) {
-        this.usuarioFree = usuarioFree;
-    }
-
-    public void setUsuarioPremium(UsuarioPremium usuarioPremium) {
-        this.usuarioPremium = usuarioPremium;
-    }
-
     public LocalDate getFecha_registro() {
         return fecha_registro;
     }
@@ -122,4 +106,3 @@ public class Usuario {
                 + ", correo=" + correo + ", tipo=" + tipoUsuario + "}";
     }
 }
-

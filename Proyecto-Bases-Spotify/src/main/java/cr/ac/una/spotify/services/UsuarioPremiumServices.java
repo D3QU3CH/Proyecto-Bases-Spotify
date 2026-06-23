@@ -36,27 +36,22 @@ public class UsuarioPremiumServices implements CRUD<UsuarioPremium> {
         return dao.findById(idUsuario).orElse(null);
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
+    public void delete(int idUsuario) {
+        if (dao.existsById(idUsuario)) {
+            dao.deleteById(idUsuario);
+        }
+    }
+
+    @Transactional
     public void agregar(int idUsuario, Suscripcion suscripcion) {
         Usuario usuario = em.find(Usuario.class, idUsuario);
-
         UsuarioPremium up = new UsuarioPremium();
         up.setUsuario(usuario);
         up.setSuscripcion(suscripcion);
         LocalDate inicio = LocalDate.now();
         up.setFechaInicio(inicio);
         up.setFechaFin(inicio.plusMonths(suscripcion.getDuracionMeses()));
-
         dao.saveAndFlush(up);
-        em.clear();
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void delete(int idUsuario) {
-        if (dao.existsById(idUsuario)) {
-            dao.deleteById(idUsuario);
-            dao.flush();
-            em.clear();
-        }
     }
 }

@@ -1,118 +1,297 @@
-// ── Preview del formulario de crear playlist (admin) ─────────────────
-(function () {
-    const nombreInput = document.getElementById('playlistNombre');
-    const usuarioSelect = document.querySelector('select[name="idUsuario"]');
-    const counter = document.getElementById('charCounter');
-    const btnGuardar = document.getElementById('btnGuardarPlaylist');
-    const previewCover = document.getElementById('playlistPreviewCover');
-    const previewIcon = document.getElementById('playlistPreviewIcon');
-    const form = document.getElementById('formPlaylist');
+document.addEventListener('DOMContentLoaded', () => {
 
-    if (!nombreInput || !previewCover) return;
+    // ── Filtro de disponibles ─────────────────────────────────────────────────
+    const filtro       = document.getElementById('filtroDisponibles');
+    const bodyDisp     = document.getElementById('bodyDisponibles');
+    const sinResult    = document.getElementById('sinResultadosDisponibles');
 
-    const SWATCHES = ['swatch-0', 'swatch-1', 'swatch-2', 'swatch-3', 'swatch-4', 'swatch-5'];
-    const MIN_LEN = 2;
-    const MAX_LEN = 100;
-
-    function hashTexto(str) {
-        let h = 0;
-        for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 997;
-        return Math.abs(h);
-    }
-
-    function obtenerSpanIniciales() {
-        let span = document.getElementById('playlistPreviewInitials');
-        if (!span) {
-            span = document.createElement('span');
-            span.id = 'playlistPreviewInitials';
-            previewCover.appendChild(span);
-        }
-        return span;
-    }
-
-    function actualizarPreview() {
-        const valorCrudo = nombreInput.value;
-        const valor = valorCrudo.trim();
-        const usuarioOk = usuarioSelect ? usuarioSelect.value !== '' : true;
-
-        if (counter) {
-            counter.textContent = String(valorCrudo.length);
-            counter.style.color = valorCrudo.length > MAX_LEN ? 'var(--red)' : '';
-        }
-
-        SWATCHES.forEach(s => previewCover.classList.remove(s));
-
-        if (valor.length === 0) {
-            previewCover.classList.add('swatch-empty');
-            if (previewIcon) previewIcon.style.display = 'flex';
-            const span = document.getElementById('playlistPreviewInitials');
-            if (span) span.remove();
-        } else {
-            previewCover.classList.remove('swatch-empty');
-            previewCover.classList.add(SWATCHES[hashTexto(valor) % SWATCHES.length]);
-            if (previewIcon) previewIcon.style.display = 'none';
-            obtenerSpanIniciales().textContent = valor.substring(0, 2).toUpperCase();
-        }
-
-        const esValido = valor.length >= MIN_LEN && valorCrudo.length <= MAX_LEN && usuarioOk;
-        if (btnGuardar) btnGuardar.disabled = !esValido;
-        nombreInput.classList.toggle('input-invalid', valorCrudo.length > 0 && valor.length < MIN_LEN);
-    }
-
-    nombreInput.addEventListener('input', actualizarPreview);
-    if (usuarioSelect) usuarioSelect.addEventListener('change', actualizarPreview);
-    actualizarPreview();
-
-    if (form) {
-        form.addEventListener('submit', (e) => {
-            const valor = nombreInput.value.trim();
-            const usuarioOk = usuarioSelect ? usuarioSelect.value !== '' : true;
-            if (valor.length < MIN_LEN || nombreInput.value.length > MAX_LEN || !usuarioOk) {
-                e.preventDefault();
-                if (!usuarioOk && usuarioSelect) usuarioSelect.focus();
-                else { nombreInput.classList.add('input-invalid'); nombreInput.focus(); }
+    if (filtro && bodyDisp) {
+        filtro.addEventListener('input', () => {
+            const q = filtro.value.trim().toLowerCase();
+            let visibles = 0;
+            bodyDisp.querySelectorAll('.admin-avail-row').forEach(row => {
+                const texto = row.getAttribute('data-busqueda') || '';
+                const coincide = texto.includes(q);
+                row.style.display = coincide ? '' : 'none';
+                if (coincide) visibles++;
+            });
+            if (sinResult) {
+                sinResult.style.display = (visibles === 0 && q !== '') ? 'block' : 'none';
             }
         });
     }
-})();
 
-// ── Filtro del listado de playlists ──────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-    const input = document.getElementById('filtroPlaylists');
-    const grid = document.getElementById('playlistGrid');
-    const sinResultados = document.getElementById('sinResultadosPlaylist');
-    if (!input || !grid) return;
+    // ── Flash helpers ─────────────────────────────────────────────────────────
+    function showMensaje(texto) {
+        const el = document.getElementById('ajaxMensaje');
+        if (!el) return;
+        el.innerHTML = '<i class="ti ti-circle-check"></i> ' + texto;
+        el.style.display = 'flex';
+        setTimeout(() => el.style.display = 'none', 3500);
+    }
 
-    input.addEventListener('input', () => {
-        const q = input.value.trim().toLowerCase();
-        let visibles = 0;
-        grid.querySelectorAll('.playlist-card').forEach(card => {
-            // data-nombre contiene "nombre usuario" concatenados
-            const texto = card.getAttribute('data-nombre') || '';
-            const coincide = texto.includes(q);
-            card.style.display = coincide ? '' : 'none';
-            if (coincide) visibles++;
+    function showError(texto) {
+        const el = document.getElementById('ajaxError');
+        if (!el) return;
+        el.innerHTML = '<i class="ti ti-alert-circle"></i> ' + texto;
+        el.style.display = 'flex';
+        setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    // ── Actualizar portada (primera canción de la lista) ──────────────────────
+    function actualizarPortada() {
+        const primerRow  = document.querySelector('#cancionesWrap .admin-song-row');
+        const imgPortada = document.getElementById('portadaPlaylist');
+        const iconVacio  = document.getElementById('portadaVacia');
+
+        if (!primerRow) {
+            if (imgPortada) { imgPortada.src = ''; imgPortada.style.display = 'none'; }
+            if (iconVacio)  iconVacio.style.display = '';
+            return;
+        }
+
+        const portadaUrl = primerRow.getAttribute('data-portada') || '';
+        if (imgPortada) {
+            if (portadaUrl) {
+                imgPortada.src          = portadaUrl;
+                imgPortada.style.display = 'block';
+                if (iconVacio) iconVacio.style.display = 'none';
+            } else {
+                imgPortada.style.display = 'none';
+                if (iconVacio) iconVacio.style.display = '';
+            }
+        }
+    }
+
+    // ── Renumerar filas ───────────────────────────────────────────────────────
+    function renumerar() {
+        document.querySelectorAll('#cancionesWrap .admin-song-row').forEach((row, i) => {
+            const num = row.querySelector('.td-num');
+            if (num) num.textContent = i + 1;
         });
-        if (sinResultados) sinResultados.style.display = visibles === 0 ? 'block' : 'none';
-    });
-});
+    }
 
-// ── Filtro de canciones disponibles (verPlaylist) ─────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-    const input = document.getElementById('filtroCanciones');
-    const grid = document.getElementById('cancionGrid');
-    const sinResultados = document.getElementById('sinResultadosCanciones');
-    if (!input || !grid) return;
+    // ── Actualizar contador de canciones ──────────────────────────────────────
+    function actualizarContador() {
+        const countEl = document.getElementById('countCanciones');
+        if (!countEl) return;
+        const cant = document.querySelectorAll('#cancionesWrap .admin-song-row').length;
+        countEl.textContent = cant;
+    }
 
-    input.addEventListener('input', () => {
-        const q = input.value.trim().toLowerCase();
-        let visibles = 0;
-        grid.querySelectorAll('.pv-available-card').forEach(card => {
-            const texto = card.getAttribute('data-busqueda') || '';
-            const coincide = texto.includes(q);
-            card.style.display = coincide ? '' : 'none';
-            if (coincide) visibles++;
+    // ── Construir HTML de una canción en la playlist ──────────────────────────
+    function buildSongRow(idCancion, idPlaylist, csrf, titulo, portada, artistas, duracion, num) {
+        const coverHTML = portada
+            ? `<img src="${portada}" alt=""
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+               <i class="ti ti-music" style="display:none"></i>`
+            : `<i class="ti ti-music"></i>`;
+
+        const row = document.createElement('div');
+        row.className = 'admin-song-row';
+        row.setAttribute('data-id',      idCancion);
+        row.setAttribute('data-portada', portada  || '');
+        row.setAttribute('data-titulo',  titulo);
+        row.setAttribute('data-artistas', artistas);
+        row.setAttribute('data-duracion', duracion);
+        row.innerHTML = `
+            <span class="admin-song-num td-num">${num}</span>
+            <div class="admin-song-cover">${coverHTML}</div>
+            <div class="admin-song-info">
+                <span class="admin-song-title">${titulo}</span>
+                <span class="admin-song-artist">${artistas}</span>
+            </div>
+            <span class="admin-song-dur">${duracion}</span>
+            <button type="button" class="admin-song-remove btn-quitar-cancion"
+                    title="Quitar de la playlist"
+                    data-id="${idCancion}"
+                    data-playlist="${idPlaylist}"
+                    data-csrf="${csrf}">
+                <i class="ti ti-x"></i>
+            </button>`;
+        return row;
+    }
+
+    // ── Construir HTML de una canción disponible ──────────────────────────────
+    function buildAvailRow(idCancion, idPlaylist, csrf, titulo, portada, artistas, duracion) {
+        const coverHTML = portada
+            ? `<img src="${portada}" alt=""
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+               <i class="ti ti-music" style="display:none"></i>`
+            : `<i class="ti ti-music"></i>`;
+
+        const row = document.createElement('div');
+        row.className = 'admin-avail-row';
+        row.setAttribute('data-busqueda', titulo.toLowerCase());
+        row.setAttribute('data-id',       idCancion);
+        row.setAttribute('data-titulo',   titulo);
+        row.setAttribute('data-portada',  portada  || '');
+        row.setAttribute('data-duracion', duracion);
+        row.setAttribute('data-artistas', artistas);
+        row.innerHTML = `
+            <div class="admin-avail-cover">${coverHTML}</div>
+            <div class="admin-avail-info">
+                <span class="admin-avail-title">${titulo}</span>
+                <span class="admin-avail-artist">${artistas}</span>
+            </div>
+            <span class="admin-avail-dur">${duracion}</span>
+            <button type="button" class="btn-agregar-avail btn-agregar-cancion"
+                    title="Agregar a la playlist"
+                    data-id="${idCancion}"
+                    data-playlist="${idPlaylist}"
+                    data-csrf="${csrf}">
+                <i class="ti ti-plus"></i>
+            </button>`;
+        return row;
+    }
+
+    // ── Asegurar que exista el wrapper de canciones ───────────────────────────
+    function ensureCancionesWrap() {
+        let wrap = document.getElementById('cancionesWrap');
+        if (!wrap) {
+            // Quitar estado vacío si existe
+            const sinCanciones = document.getElementById('sinCanciones');
+            if (sinCanciones) sinCanciones.remove();
+
+            wrap = document.createElement('div');
+            wrap.id = 'cancionesWrap';
+            document.getElementById('listaCanciones').appendChild(wrap);
+        }
+        return wrap;
+    }
+
+    // ── Asegurar que exista el wrapper de disponibles ─────────────────────────
+    function ensureBodyDisponibles() {
+        let body = document.getElementById('bodyDisponibles');
+        if (!body) {
+            // Quitar estado "todas agregadas" si existe
+            const wrap = document.getElementById('disponiblesWrap');
+            if (wrap) wrap.innerHTML = '';
+            body = document.createElement('div');
+            body.id = 'bodyDisponibles';
+            body.className = 'admin-avail-grid';
+            if (wrap) wrap.appendChild(body);
+        }
+        return body;
+    }
+
+    // ── AGREGAR canción (AJAX) ────────────────────────────────────────────────
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-agregar-cancion');
+        if (!btn) return;
+
+        const idCancion  = btn.getAttribute('data-id');
+        const idPlaylist = btn.getAttribute('data-playlist');
+        const csrf       = btn.getAttribute('data-csrf');
+
+        const rowDisp = btn.closest('.admin-avail-row');
+        const titulo  = rowDisp.getAttribute('data-titulo')  || '';
+        const portada = rowDisp.getAttribute('data-portada') || '';
+        const duracion = rowDisp.getAttribute('data-duracion') || '0:00';
+        const artistas = rowDisp.getAttribute('data-artistas') || '';
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ti ti-loader-2"></i>';
+
+        fetch(`/admin/playlists/${idPlaylist}/canciones/agregar-ajax`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': csrf
+            },
+            body: `idCancion=${idCancion}`
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                // Quitar de disponibles
+                rowDisp.remove();
+
+                // Agregar a canciones de la playlist
+                const wrap = ensureCancionesWrap();
+                const num  = wrap.querySelectorAll('.admin-song-row').length + 1;
+                wrap.appendChild(buildSongRow(idCancion, idPlaylist, csrf, titulo, portada, artistas, duracion, num));
+
+                actualizarPortada();
+                actualizarContador();
+                showMensaje('Canción agregada correctamente.');
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ti ti-plus"></i>';
+                showError(data.error || 'Error al agregar la canción.');
+            }
+        })
+        .catch(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="ti ti-plus"></i>';
+            showError('Error de conexión.');
         });
-        if (sinResultados) sinResultados.style.display = visibles === 0 ? 'block' : 'none';
     });
+
+    // ── QUITAR canción (AJAX) ─────────────────────────────────────────────────
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-quitar-cancion');
+        if (!btn) return;
+
+        const idCancion  = btn.getAttribute('data-id');
+        const idPlaylist = btn.getAttribute('data-playlist');
+        const csrf       = btn.getAttribute('data-csrf');
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ti ti-loader-2"></i>';
+
+        fetch(`/admin/playlists/${idPlaylist}/canciones/eliminar-ajax/${idCancion}`, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                const row     = btn.closest('.admin-song-row');
+                const titulo  = row.querySelector('.admin-song-title')?.textContent || '';
+                const portada = row.getAttribute('data-portada') || '';
+                const artistas = row.getAttribute('data-artistas') || '';
+                const duracion = row.querySelector('.admin-song-dur')?.textContent.trim() || '0:00';
+
+                row.remove();
+                renumerar();
+                actualizarPortada();
+                actualizarContador();
+
+                // Devolver a disponibles
+                const bodyD = ensureBodyDisponibles();
+                bodyD.appendChild(buildAvailRow(idCancion, idPlaylist, csrf, titulo, portada, artistas, duracion));
+
+                // Si no quedan canciones, mostrar estado vacío
+                const wrap = document.getElementById('cancionesWrap');
+                if (wrap && wrap.querySelectorAll('.admin-song-row').length === 0) {
+                    wrap.remove();
+                    const lista = document.getElementById('listaCanciones');
+                    const sinCanciones = document.createElement('div');
+                    sinCanciones.id = 'sinCanciones';
+                    sinCanciones.className = 'empty-state';
+                    sinCanciones.style.padding = '20px 0 16px';
+                    sinCanciones.innerHTML = `
+                        <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
+                        <p>Esta playlist no tiene canciones aún.</p>`;
+                    lista.appendChild(sinCanciones);
+                }
+
+                showMensaje('Canción quitada de la playlist.');
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ti ti-x"></i>';
+                showError(data.error || 'Error al quitar la canción.');
+            }
+        })
+        .catch(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="ti ti-x"></i>';
+            showError('Error de conexión.');
+        });
+    });
+
+    // Ejecutar al cargar
+    actualizarPortada();
+    actualizarContador();
 });

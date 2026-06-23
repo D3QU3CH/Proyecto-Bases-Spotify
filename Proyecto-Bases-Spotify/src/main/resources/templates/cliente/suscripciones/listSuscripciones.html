@@ -15,19 +15,6 @@
     <main class="cliente-main" id="mainContent">
         <div class="sp-content-wrap">
 
-            <!-- Hero -->
-            <div class="cliente-hero">
-                <div class="cliente-hero-top">
-                    <h1><i class="ti ti-credit-card" style="color:var(--green);"></i> Mi Suscripción</h1>
-                    <span th:if="${usuario.tipoUsuario == 'FREE'}" class="badge badge-gray">
-                        <i class="ti ti-user"></i> Free
-                    </span>
-                    <span th:if="${usuario.tipoUsuario == 'PREMIUM'}" class="badge badge-green">
-                        <i class="ti ti-star"></i> Premium
-                    </span>
-                </div>
-            </div>
-
             <!-- Mensajes -->
             <div th:if="${exito}" class="success-msg" style="margin-bottom:20px;">
                 <i class="ti ti-circle-check"></i>
@@ -99,8 +86,8 @@
                     <div class="stat-icon stat-icon-blue" style="width:56px;height:56px;font-size:28px;">
                         <i class="ti ti-user"></i>
                     </div>
-                    <div style="font-size:18px; font-weight:700; color:var(--text);">Estás en el plan Free</div>
-                    <div style="font-size:14px; color:var(--dim);">Suscribite a un plan Premium para disfrutar de todas las funcionalidades sin límites.</div>
+                    <div style="font-size:18px; font-weight:700; color:var(--text);">Aún no tienes una suscripción (FREE).</div>
+                    <div style="font-size:14px; color:var(--dim);">Suscríbete a un plan Premium para disfrutar de todas las funcionalidades sin límites.</div>
                 </div>
             </div>
 

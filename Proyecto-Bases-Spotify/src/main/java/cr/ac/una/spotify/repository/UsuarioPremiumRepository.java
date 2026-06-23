@@ -8,9 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface UsuarioPremiumRepository extends JpaRepository<UsuarioPremium, Integer> {
 
     Optional<UsuarioPremium> findByUsuario_IdUsuario(int idUsuario);
-    
-    //LINEAS AGREGADAS POR THEKING
+
     long countBySuscripcion_Id(int idSuscripcion);
-    
+
     List<UsuarioPremium> findBySuscripcion_Id(int idSuscripcion);
 }

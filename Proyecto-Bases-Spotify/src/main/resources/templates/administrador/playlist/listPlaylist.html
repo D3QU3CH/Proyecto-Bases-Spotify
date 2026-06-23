@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Playlists - Spotify Admin</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+    </head>
+    <body class="with-sidebar">
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+        <div class="main-content">
+            <main class="page-main">
+
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title-main">Playlists</h1>
+                        <p class="page-title-sub">Administrá las playlists de los usuarios</p>
+                    </div>
+                    <a th:href="@{/admin/playlists/crear}" class="btn btn-primary">
+                        <i class="ti ti-plus"></i> Nueva Playlist
+                    </a>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green">
+                            <i class="ti ti-playlist"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value" th:text="${#lists.size(playlists)}">0</div>
+                            <div class="stat-label">Total Playlists</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${mensaje}" class="success-msg">
+                    <i class="ti ti-circle-check"></i>
+                    <span th:text="${mensaje}"></span>
+                </div>
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <div class="table-card">
+
+                    <div class="table-toolbar" th:if="${!#lists.isEmpty(playlists)}">
+                        <div class="table-toolbar-left">
+                            <div class="table-search">
+                                <i class="ti ti-search"></i>
+                                <input type="text" placeholder="Buscar playlist..."
+                                       class="js-table-search"
+                                       data-target="playlistsTable"
+                                       data-label="playlists"/>
+                            </div>
+                        </div>
+                        <span class="table-count" th:text="${#lists.size(playlists)} + ' playlists'"></span>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(playlists)}" class="empty-state">
+                        <div class="empty-state-icon"><i class="ti ti-playlist-off"></i></div>
+                        <h3>No hay playlists creadas</h3>
+                        <p>Creá la primera playlist.</p>
+                    </div>
+
+                    <table class="data-table" id="playlistsTable" th:if="${!#lists.isEmpty(playlists)}">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Usuario</th>
+                                <th>Fecha Creación</th>
+                                <th>Canciones</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="playlist : ${playlists}">
+                                <td>
+                                    <div class="user-cell">
+                                        <!-- REEMPLAZAR el div user-avatar por esto: -->
+                                        <div class="user-avatar avatar-square">
+                                            <img th:if="${portadasPorPlaylist.containsKey(playlist.idPlaylist)}"
+                                                 th:src="${portadasPorPlaylist.get(playlist.idPlaylist)}"
+                                                 alt=""
+                                                 class="cover-img"
+                                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+                                            <i class="ti ti-playlist"
+                                               th:style="${portadasPorPlaylist.containsKey(playlist.idPlaylist)} ? 'display:none' : ''"></i>
+                                        </div>
+                                        <span class="user-name" th:text="${playlist.nombre}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${playlist.usuario.nombre + ' (' + playlist.usuario.correo + ')'}"></td>
+                                <td th:text="${#temporals.format(playlist.fechaCreacion, 'dd/MM/yyyy')}"></td>
+                                <td th:text="${cancionesPorPlaylist.get(playlist.idPlaylist) != null ? #lists.size(cancionesPorPlaylist.get(playlist.idPlaylist)) : 0} + ' canciones'"></td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <a th:href="@{/admin/playlists/editar/{id}(id=${playlist.idPlaylist})}"
+                                           class="btn-action btn-edit">
+                                            <i class="ti ti-pencil"></i> Editar
+                                        </a>
+                                        <form th:action="@{/admin/playlists/eliminar/{id}(id=${playlist.idPlaylist})}"
+                                              method="post"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('¿Seguro que querés eliminar esta playlist?')">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button type="submit" class="btn-action btn-delete">
+                                                <i class="ti ti-trash"></i> Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </main>
+        </div>
+        <script th:src="@{/js/funciones.js}"></script>
+    </body>
+</html>

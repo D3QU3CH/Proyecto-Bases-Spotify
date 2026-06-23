@@ -26,7 +26,7 @@ public class UsuarioPremium {
     private Usuario usuario;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_suscripcion")
+    @JoinColumn(name = "id_suscripcion", unique = false)
     private Suscripcion suscripcion;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -38,29 +38,38 @@ public class UsuarioPremium {
     public UsuarioPremium() {
     }
 
-    public int getId() { return id; }
+    public int getId() {
+        return id;
+    }
 
     public Usuario getUsuario() {
         return usuario;
     }
+
     public void setUsuario(Usuario usuario) {
         this.usuario = usuario;
     }
+
     public Suscripcion getSuscripcion() {
         return suscripcion;
     }
+
     public void setSuscripcion(Suscripcion suscripcion) {
         this.suscripcion = suscripcion;
     }
+
     public LocalDate getFechaInicio() {
         return fechaInicio;
     }
+
     public void setFechaInicio(LocalDate fechaInicio) {
         this.fechaInicio = fechaInicio;
     }
+
     public LocalDate getFechaFin() {
         return fechaFin;
     }
+
     public void setFechaFin(LocalDate fechaFin) {
         this.fechaFin = fechaFin;
     }

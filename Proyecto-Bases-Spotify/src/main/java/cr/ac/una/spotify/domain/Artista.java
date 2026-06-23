@@ -65,7 +65,7 @@ public class Artista {
         this.colaboradores = colaboradores;
     }
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "artista_genero",
             joinColumns = @JoinColumn(name = "id_artista"),
