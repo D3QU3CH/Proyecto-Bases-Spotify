@@ -79,6 +79,7 @@ public class AppConfig {
                 .ignoringRequestMatchers("/cliente/playlists/buscar-canciones")
                 .ignoringRequestMatchers("/cliente/audio")
                 .ignoringRequestMatchers("/cliente/reproduccion/**")
+                .ignoringRequestMatchers("/cliente/saltar")
                 );
 
         return http.build();

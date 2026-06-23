@@ -89,9 +89,28 @@ if (ctrlPlay) {
 
 const ctrlNext = document.getElementById('ctrlNext');
 if (ctrlNext) {
-    ctrlNext.addEventListener('click', () => {
+    ctrlNext.addEventListener('click', async () => {
         if (!queue.length)
             return;
+
+        // Consultar al servidor si puede saltar
+        try {
+            const token = document.cookie.split(';')
+                    .find(c => c.trim().startsWith('XSRF-TOKEN='))?.split('=')[1];
+            const resp = await fetch('/cliente/saltar', {
+                method: 'POST',
+                headers: {'X-XSRF-TOKEN': token || ''}
+            });
+            const data = await resp.json();
+
+            if (data.limitado) {
+                mostrarModalSaltos();
+                return;
+            }
+        } catch (e) {
+            // Si falla la consulta, permitir igual (no bloquear por error de red)
+        }
+
         let next;
         if (isShuffled) {
             const idx = shuffledOrder.indexOf(currentIdx);
@@ -544,3 +563,37 @@ window.setQueueAndPlay = function (newQueue, idx) {
     miniPlayer.classList.add('show');
 };
 
+
+function mostrarModalSaltos() {
+    let modal = document.getElementById('modalSaltosAgotados');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modalSaltosAgotados';
+        modal.className = 'sp-modal-overlay';
+        modal.innerHTML = `
+            <div class="sp-modal">
+                <div class="sp-modal-icon"><i class="ti ti-player-skip-forward-filled"></i></div>
+                <h2 class="sp-modal-title">¡Sin saltos disponibles!</h2>
+                <p class="sp-modal-body">
+                    Como usuario <strong>Free</strong>, tenés un límite de saltos por sesión.<br>
+                    Upgrade a <strong>Premium</strong> para saltar canciones ilimitadamente
+                    y disfrutar sin restricciones.
+                </p>
+                <div class="sp-modal-actions">
+                    <a href="/cliente/suscripciones/" class="btn btn-primary">
+                        <i class="ti ti-star"></i> Ver planes Premium
+                    </a>
+                    <button class="btn btn-secondary" onclick="document.getElementById('modalSaltosAgotados').classList.remove('show')">
+                        Entendido
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    modal.classList.add('show');
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal)
+            modal.classList.remove('show');
+    });
+}

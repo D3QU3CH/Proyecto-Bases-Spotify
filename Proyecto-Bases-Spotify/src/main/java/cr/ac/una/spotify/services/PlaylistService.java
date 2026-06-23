@@ -2,6 +2,7 @@ package cr.ac.una.spotify.services;
 
 import cr.ac.una.spotify.domain.Playlist;
 import cr.ac.una.spotify.domain.Usuario;
+import cr.ac.una.spotify.domain.UsuarioFree;
 import cr.ac.una.spotify.domain.UsuarioPlaylistCancion;
 import cr.ac.una.spotify.repository.PlaylistRepository;
 import cr.ac.una.spotify.repository.UsuarioPlaylistCancionRepository;
@@ -18,6 +19,9 @@ public class PlaylistService implements CRUD<Playlist> {
 
     @Autowired
     private UsuarioPlaylistCancionRepository upcRepository;
+
+    @Autowired
+    private UsuarioFreeServices usuarioFreeServices;
 
     @Override
     public void save(Playlist item) {
@@ -64,6 +68,17 @@ public class PlaylistService implements CRUD<Playlist> {
                 && p.getNombre().equalsIgnoreCase(playlist.getNombre().trim()));
         if (duplicada) {
             return "Ya tenés una playlist con ese nombre.";
+        }
+
+        boolean esNueva = (playlist.getIdPlaylist() == null);
+        if (esNueva) {
+            UsuarioFree free = usuarioFreeServices.getById(idUsuario);
+            if (free != null) {
+                long total = getByUsuario(idUsuario).size();
+                if (total >= 1) {
+                    return "FREE_PLAYLIST_LIMIT"; // código especial para el controller
+                }
+            }
         }
         return null;
     }

@@ -84,7 +84,11 @@ public class PlaylistClienteController {
 
         String error = playlistService.validar(playlist, usuario.getIdUsuario());
         if (error != null) {
-            model.addAttribute("error", error);
+            if ("FREE_PLAYLIST_LIMIT".equals(error)) {
+                model.addAttribute("errorFreeLimit", true); // bandera especial para mostrar modal
+            } else {
+                model.addAttribute("error", error);
+            }
             model.addAttribute("usuario", usuario);
             model.addAttribute("nombreUsuario", usuario.getNombre());
             model.addAttribute("activePage", "playlists");
@@ -96,7 +100,6 @@ public class PlaylistClienteController {
         return "redirect:/cliente/playlists/ver/" + playlist.getIdPlaylist();
     }
 
-// Nuevo endpoint para cambiar el nombre desde la misma vista de "ver"
     @PostMapping("/{id}/nombre")
     public String cambiarNombre(@PathVariable int id, @RequestParam String nombre,
             Authentication authentication, RedirectAttributes redirectAttributes) {
@@ -136,7 +139,6 @@ public class PlaylistClienteController {
         return "redirect:/cliente/playlists/";
     }
 
-    // ===== Ver playlist y administrar sus canciones =====
     @GetMapping("/ver/{id}")
     public String verPlaylist(@PathVariable int id, Authentication authentication,
             Model model, RedirectAttributes redirectAttributes) {

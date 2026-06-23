@@ -84,9 +84,30 @@
             </div>
         </main>
 
+        <!-- Modal: límite FREE de playlists -->
+        <div th:if="${errorFreeLimit}" id="modalFreeLimitOverlay" class="sp-modal-overlay show">
+            <div class="sp-modal">
+                <div class="sp-modal-icon"><i class="ti ti-playlist-x"></i></div>
+                <h2 class="sp-modal-title">Límite de playlists alcanzado</h2>
+                <p class="sp-modal-body">
+                    Los usuarios <strong>Free</strong> solo pueden tener <strong>1 playlist</strong>.<br>
+                    Pasate a <strong>Premium</strong> para crear playlists ilimitadas.
+                </p>
+                <div class="sp-modal-actions">
+                    <a href="/cliente/suscripciones/" class="btn btn-primary">
+                        <i class="ti ti-star"></i> Ver planes Premium
+                    </a>
+                    <a href="/cliente/playlists/" class="btn btn-secondary">
+                        <i class="ti ti-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+
         <script th:src="@{/js/funciones.js}"></script>
         <script th:src="@{/js/home.js}"></script>
         <script th:src="@{/js/playlist.js}"></script>
+
     </body>
 </html>
 

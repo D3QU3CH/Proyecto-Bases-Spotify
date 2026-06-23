@@ -50,4 +50,24 @@ public class UsuarioFreeServices implements CRUD<UsuarioFree> {
         dao.saveAndFlush(f);
     }
 
+    // Agregar en UsuarioFreeServices.java
+    @Transactional
+    public boolean decrementarSalto(int idUsuario) {
+        UsuarioFree free = dao.findById(idUsuario).orElse(null);
+        if (free == null) {
+            return false;
+        }
+        if (free.getCantidadDeSaltos() <= 0) {
+            return false;
+        }
+        free.setCantidadDeSaltos(free.getCantidadDeSaltos() - 1);
+        dao.save(free);
+        return true;
+    }
+
+    public int getSaltos(int idUsuario) {
+        UsuarioFree free = dao.findById(idUsuario).orElse(null);
+        return free != null ? free.getCantidadDeSaltos() : 0;
+    }
+
 }
