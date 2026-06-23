@@ -101,10 +101,14 @@ if (ctrlNext) {
         }
         playTrack(queue[next], next);
 
-        // Registrar reproducción
         const idCancion = queue[next]?.idCancion;
         if (idCancion) {
-            fetch('/cliente/reproduccion/' + idCancion, {method: 'POST'});
+            const token = document.cookie.split(';')
+                    .find(c => c.trim().startsWith('XSRF-TOKEN='))?.split('=')[1];
+            fetch('/cliente/reproduccion/' + idCancion, {
+                method: 'POST',
+                headers: {'X-XSRF-TOKEN': token || ''}
+            });
         }
     });
 }
@@ -127,10 +131,14 @@ if (ctrlPrev) {
         }
         playTrack(queue[prev], prev);
 
-        // Registrar reproducción
         const idCancion = queue[prev]?.idCancion;
         if (idCancion) {
-            fetch('/cliente/reproduccion/' + idCancion, {method: 'POST'});
+            const token = document.cookie.split(';')
+                    .find(c => c.trim().startsWith('XSRF-TOKEN='))?.split('=')[1];
+            fetch('/cliente/reproduccion/' + idCancion, {
+                method: 'POST',
+                headers: {'X-XSRF-TOKEN': token || ''}
+            });
         }
     });
 }
@@ -174,18 +182,29 @@ if (ctrlRepeat) {
 
 if (audio) {
     audio.addEventListener('ended', () => {
-        if (repeatMode === 2) {          // repeat one
+        if (repeatMode === 2) {          // repeat one → repite misma
             audio.currentTime = 0;
             audio.play();
+            // Registrar reproducción de la misma canción
+            const idCancion = queue[currentIdx]?.idCancion;
+            if (idCancion) {
+                const token = document.cookie.split(';')
+                        .find(c => c.trim().startsWith('XSRF-TOKEN='))?.split('=')[1];
+                fetch('/cliente/reproduccion/' + idCancion, {
+                    method: 'POST',
+                    headers: {'X-XSRF-TOKEN': token || ''}
+                });
+            }
             return;
         }
-        if (!queue.length && repeatMode === 0) {
-            setTimeout(() => {
-                if (audio.paused)
-                    miniPlayer.classList.remove('show');
-            }, 2000);
+
+        if (repeatMode === 0) {          // sin bucle → se detiene
+            if (playIcon)
+                playIcon.className = 'ti ti-player-play-filled';
             return;
         }
+
+        // repeatMode === 1 → repeat all, pasar a siguiente
         let next;
         if (isShuffled) {
             const idx = shuffledOrder.indexOf(currentIdx);
@@ -193,15 +212,17 @@ if (audio) {
         } else {
             next = (currentIdx + 1) % queue.length;
         }
-        // Si repeat mode = 0 y llegó al final, detener
-        if (repeatMode === 0 && next === 0)
-            return;
         playTrack(queue[next], next);
 
-// Registrar reproducción
+        // Registrar reproducción
         const idCancion = queue[next]?.idCancion;
         if (idCancion) {
-            fetch('/cliente/reproduccion/' + idCancion, {method: 'POST'});
+            const token = document.cookie.split(';')
+                    .find(c => c.trim().startsWith('XSRF-TOKEN='))?.split('=')[1];
+            fetch('/cliente/reproduccion/' + idCancion, {
+                method: 'POST',
+                headers: {'X-XSRF-TOKEN': token || ''}
+            });
         }
     });
 
