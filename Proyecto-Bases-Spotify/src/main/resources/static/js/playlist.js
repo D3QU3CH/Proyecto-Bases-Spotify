@@ -1,4 +1,4 @@
-// ── Preview del formulario de crear playlist ─────────────────
+// Preview del formulario de crear playlist
 (function () {
     const nombreInput = document.getElementById('playlistNombre');
     const counter = document.getElementById('charCounter');
@@ -77,7 +77,7 @@
     }
 })();
 
-// ── Filtro de "Mis Playlists" ─────────────────────────────────
+// Filtro de "Mis Playlists"
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('filtroPlaylists');
     const grid = document.getElementById('playlistGrid');
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// ── Filtro de canciones disponibles (verPlaylist) ─────────────
+// Filtro de canciones disponibles (verPlaylist)
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('filtroCanciones');
     const grid = document.getElementById('cancionGrid');
@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// ── Play desde card en indexPlaylists ────────────────────────
+// Play desde card en indexPlaylists
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.playlist-card').forEach(card => {
         const playBtn = card.querySelector('.playlist-card-play');
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// ── Play desde verPlaylist ────────────────────────────────────
+// Play desde verPlaylist
 document.addEventListener('DOMContentLoaded', () => {
     const filas = document.querySelectorAll('.pv-song-row');
     if (!filas.length)

@@ -31,8 +31,6 @@ public class UsuarioPlaylistCancion {
         this.usuario = usuario;
     }
 
-     // GETTERS Y SETTERS
-
     public Integer getId() {
         return id;
     }

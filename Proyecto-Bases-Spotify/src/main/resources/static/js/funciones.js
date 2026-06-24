@@ -91,7 +91,7 @@ function initTableSearch() {
                 if (matches) visibleCount++;
             });
 
-            // 🔥 Actualizar contador en tiempo real
+            // Actualizar contador en tiempo real
             if (countEl) {
                 countEl.textContent = term === ''
                     ? `${totalRows} ${label}`

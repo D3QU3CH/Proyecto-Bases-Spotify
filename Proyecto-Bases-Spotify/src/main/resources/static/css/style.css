@@ -2946,7 +2946,6 @@ body.with-navbar {
     border-radius: 4px;
 }
 
-/* ── Selector de chips genérico (multi-selección) ────────────── */
 .chip-select {
     display: flex;
     flex-wrap: wrap;
@@ -3000,7 +2999,6 @@ body.with-navbar {
     font-weight: 800;
 }
 
-/* Variantes de color, igual que tenés con btn-primary/danger/etc */
 .chip-option.chip-blue:has(input:checked) {
     background: rgba(83, 130, 255, .15);
     border-color: #5382ff;
@@ -3248,7 +3246,6 @@ body.with-navbar {
     color: var(--dim);
 }
 
-/* ── Sidebar cliente ─────────────────────────────────────── */
 .cliente-sidebar {
     position: fixed;
     top: 0;
@@ -3384,13 +3381,11 @@ body.with-navbar .cliente-main {
     gap: 12px;
 }
 
-/* Oculto por defecto */
 .cliente-topbar .topbar-avatar-wrap.sidebar-nav-icon::after {
     content: attr(data-tooltip);
     display: none;
 }
 
-/* Solo visible al pasar el cursor, aparece a la izquierda */
 .cliente-topbar .topbar-avatar-wrap.sidebar-nav-icon:hover::after {
     display: block;
     left: auto;
@@ -3466,14 +3461,12 @@ body.with-navbar .cliente-main {
 }
 
 
-/* ── playlist-grid ya existe, estas líneas refuerzan el tamaño de card ── */
 .playlist-grid .playlist-card {
     display: flex;
     flex-direction: column;
-    max-width: 100%;          /* evita que se estire */
+    max-width: 100%;          
 }
 
-/* ── Portada cuadrada fija, igual que el cliente ── */
 .playlist-card-cover {
     width: 100%;
     aspect-ratio: 1 / 1;
@@ -3492,11 +3485,10 @@ body.with-navbar .cliente-main {
 .playlist-card-cover-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;        /* recorta la imagen al cuadrado */
+    object-fit: cover;       
     display: block;
 }
 
-/* ── Badge usuario en la card del listado ── */
 .playlist-card-owner {
     display: flex;
     align-items: center;
@@ -3515,7 +3507,6 @@ body.with-navbar .cliente-main {
     color: var(--green);
 }
 
-/* ── Badge propietario en verPlaylist ── */
 .pv-owner-badge {
     display: inline-flex;
     align-items: center;
@@ -3536,10 +3527,6 @@ body.with-navbar .cliente-main {
 }
 
 
-
-/* ========================================
-   PLAYLIST FORM MODERNO
-======================================== */
 
 .form-card{
     background: linear-gradient(
@@ -3595,7 +3582,6 @@ body.with-navbar .cliente-main {
     color:#7a7a7a;
 }
 
-/* Select */
 
 select.form-control{
     cursor:pointer;
@@ -3622,7 +3608,6 @@ select.form-control option{
     color:white;
 }
 
-/* Preview */
 
 .playlist-preview-wrap{
     display:flex !important;
@@ -3670,7 +3655,6 @@ select.form-control option{
     color:#888;
 }
 
-/* Botones */
 
 .btn-primary{
     border:none;
@@ -3704,7 +3688,6 @@ select.form-control option{
     background:rgba(255,255,255,.05);
 }
 
-/* Counter */
 
 .form-hint{
     display:block;
@@ -3722,7 +3705,6 @@ select.form-control option{
 
 
 
-/* ── Portada playlist en el form ── */
 .playlist-portada-wrap {
     display: flex;
     justify-content: center;
@@ -3763,11 +3745,9 @@ select.form-control option{
     display: inline-block;
     animation: spin .7s linear infinite;
 }
-/* ═══════════════════════════════════════════════════════
-   ÁLBUMS — agregar al final de style.css
-═══════════════════════════════════════════════════════ */
 
-/* ── Grid de álbums (cliente/albums/) ── */
+
+
 .albums-cliente-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -3869,7 +3849,6 @@ select.form-control option{
     color: #6a6a6a;
 }
 
-/* ── Detalle de álbum (cliente/albums/{id}) ── */
 .album-detail-header {
     display: flex;
     align-items: flex-end;
@@ -3941,7 +3920,6 @@ select.form-control option{
     justify-content: center;
 }
 
-/* ── Tracklist ── */
 .album-tracklist {
     margin-top: 8px;
 }
@@ -4046,18 +4024,11 @@ select.form-control option{
     font-variant-numeric: tabular-nums;
 }
 
-/* ── Admin: ícono stat morado para álbums ── */
 .stat-icon-purple {
     background: linear-gradient(135deg, #a053ff, #4a0f9a);
 }
 
 
-
-
-
-/* ══════════════════════════════════════════
-   REPORTES ADMIN
-══════════════════════════════════════════ */
 
 .reportes-grid {
     display: grid;
@@ -4066,7 +4037,7 @@ select.form-control option{
     margin-top: 8px;
 }
 
-/* Tarjetas TOP */
+
 .reporte-top-card {
     display: flex;
     align-items: center;
@@ -4125,7 +4096,6 @@ select.form-control option{
 
 .reporte-top-value i { font-size: 13px; }
 
-/* Cards de reporte */
 .reporte-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -4183,7 +4153,6 @@ select.form-control option{
     flex-shrink: 0;
 }
 
-/* Empty state */
 .reporte-empty {
     display: flex;
     flex-direction: column;
@@ -4198,7 +4167,6 @@ select.form-control option{
 .reporte-empty i  { font-size: 36px; }
 .reporte-empty p  { font-size: 13px; }
 
-/* Ranking rows */
 .reporte-ranking {
     display: flex;
     flex-direction: column;
@@ -4276,7 +4244,6 @@ select.form-control option{
     font-variant-numeric: tabular-nums;
 }
 
-/* Álbum grid (reporte 5) */
 .reporte-album-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

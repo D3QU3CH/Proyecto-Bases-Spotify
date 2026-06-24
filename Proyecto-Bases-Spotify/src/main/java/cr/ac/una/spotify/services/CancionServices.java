@@ -44,7 +44,6 @@ public class CancionServices implements CRUD<Cancion> {
         return dao.findById(id).orElse(null);
     }
 
-// Top N canciones más escuchadas
     public List<Cancion> getTopCanciones(int limite) {
         return dao.findTopCanciones(limite);
     }

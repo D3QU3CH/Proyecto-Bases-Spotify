@@ -1,4 +1,4 @@
-// ── Buscador canciones ────────────────────────────────────────
+// Buscador canciones 
 const searchCanciones = document.getElementById('searchCanciones');
 const countCanciones = document.getElementById('countCanciones');
 
@@ -18,7 +18,7 @@ if (searchCanciones) {
     });
 }
 
-// ── Play canciones (página /cliente/canciones/) ───────────────
+// Play canciones (página /cliente/canciones/) 
 document.querySelectorAll('.song-card-cliente').forEach(card => {
     const btn = card.querySelector('.song-card-cliente-play-btn');
 
@@ -45,7 +45,7 @@ document.querySelectorAll('.song-card-cliente').forEach(card => {
     if (btn) btn.addEventListener('click', e => { e.stopPropagation(); doPlay(); });
 });
 
-// ── Buscador artistas ─────────────────────────────────────────
+// Buscador artistas 
 const searchArtistas = document.getElementById('searchArtistas');
 const countArtistas = document.getElementById('countArtistas');
 
@@ -65,10 +65,10 @@ if (searchArtistas) {
     });
 }
 
-// ── DOMContentLoaded ──────────────────────────────────────────
+// DOMContentLoaded 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // ── Buscador álbums ───────────────────────────────────────
+    // Buscador álbums 
     const inputAlbums   = document.getElementById('searchAlbums');
     const counterAlbums = document.getElementById('countAlbums');
     if (inputAlbums) {
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ── Play álbum listado ────────────────────────────────────
+    // Play álbum listado
     document.querySelectorAll('.album-card-play').forEach(btn => {
         btn.addEventListener('click', e => {
             e.stopPropagation();
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ── Play álbum detalle ────────────────────────────────────
+    // Play álbum detalle
     const trackEls = document.querySelectorAll('.album-track');
     if (trackEls.length) {
         const albumQueue = Array.from(trackEls).map(t => ({
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ── Play Top Canciones ────────────────────────────────────
+    // Play Top Canciones
     const rows = document.querySelectorAll('.top-cancion-row');
     if (rows.length) {
         const allTracks = Array.from(rows)

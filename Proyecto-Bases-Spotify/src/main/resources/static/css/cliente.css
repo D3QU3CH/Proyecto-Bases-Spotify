@@ -736,7 +736,6 @@ a.artista-card-cliente {
     color: inherit;
 }
 
-/* ── Admin: badge de propietario en playlist-card ── */
 .playlist-card-owner {
     display: flex;
     align-items: center;
@@ -753,7 +752,6 @@ a.artista-card-cliente {
     flex-shrink: 0;
 }
 
-/* ── Admin: badge de propietario en verPlaylist ── */
 .pv-owner-badge {
     display: inline-flex;
     align-items: center;
@@ -772,7 +770,6 @@ a.artista-card-cliente {
     color: var(--green);
 }
 
-/* ── Modal genérico (saltos, límite playlist, etc.) ──────── */
 .sp-modal-overlay {
     display: none;
     position: fixed;
@@ -844,7 +841,6 @@ a.artista-card-cliente {
 }
 
 
-/* ── Grid de álbums ── */
 .albums-cliente-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -953,7 +949,6 @@ a.artista-card-cliente {
     color: #6a6a6a;
 }
 
-/* ── Detalle de álbum ── */
 .album-detail-header {
     display: flex;
     align-items: flex-end;
@@ -1024,7 +1019,6 @@ a.artista-card-cliente {
     justify-content: center;
 }
 
-/* ── Tracklist ── */
 .album-tracklist {
     margin-top: 8px;
 }
@@ -1137,7 +1131,6 @@ a.artista-card-cliente {
     font-variant-numeric: tabular-nums;
 }
 
-/* ── Responsive ── */
 @media (max-width: 860px) {
     .albums-cliente-grid {
         grid-template-columns: repeat(3, 1fr);
@@ -1195,9 +1188,6 @@ a.artista-card-cliente {
     opacity: 1;
 }
 
-/* ══════════════════════════════════════════
-   TOP CANCIONES — lista vertical
-══════════════════════════════════════════ */
 
 .top-canciones-lista {
     display: flex;

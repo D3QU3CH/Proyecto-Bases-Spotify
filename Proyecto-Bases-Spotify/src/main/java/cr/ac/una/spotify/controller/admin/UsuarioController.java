@@ -33,7 +33,6 @@ public class UsuarioController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    // ── Index ─────────────────────────────────────────────────────────────────
     @GetMapping("/")
     public String index(Model model) {
         model.addAttribute("title", "Gestión de Usuarios");
@@ -42,7 +41,6 @@ public class UsuarioController {
         return "administrador/usuario/usuarios";
     }
 
-    // ── Add ───────────────────────────────────────────────────────────────────
     @GetMapping("/add")
     public String add(Model model) {
         Usuario u = new Usuario();
@@ -53,7 +51,6 @@ public class UsuarioController {
         return "administrador/usuario/formUsuario";
     }
 
-    // ── Edit ──────────────────────────────────────────────────────────────────
     @GetMapping("/edit")
     public String edit(@RequestParam int id, Model model, RedirectAttributes redirectAttrs) {
         Usuario usuario = usuarioServices.getById(id);
@@ -77,7 +74,6 @@ public class UsuarioController {
         return "administrador/usuario/formUsuario";
     }
 
-    // ── Save ──────────────────────────────────────────────────────────────────
     @PostMapping("/save")
     public String save(@ModelAttribute Usuario usuarioNew,
             @RequestParam(required = false) Integer idPlantilla,
@@ -109,7 +105,6 @@ public class UsuarioController {
         return "redirect:/admin/usuarios/";
     }
 
-    // ── Delete ────────────────────────────────────────────────────────────────
     @GetMapping("/delete")
     public String delete(@RequestParam int id, RedirectAttributes redirectAttrs) {
         String error = usuarioServices.validarEliminar(id);
@@ -123,13 +118,10 @@ public class UsuarioController {
     }
 
     private void crearUsuarioSegunTipo(Usuario datos, Integer idPlantilla) {
-        // 1. Guardar padre primero para generar el id
         usuarioServices.registrar(datos);
 
-        // 2. Recargar desde BD para tener el objeto limpio con el id generado
         Usuario usuarioLimpio = usuarioServices.getById(datos.getIdUsuario());
 
-        // 3. Crear fila hija según tipo
         switch (datos.getTipoUsuario()) {
             case "FREE" ->
                 usuarioFreeServices.agregar(usuarioLimpio.getIdUsuario());
@@ -138,7 +130,6 @@ public class UsuarioController {
                 Suscripcion s = suscripcionService.getById(idPlantilla);
                 usuarioPremiumServices.agregar(usuarioLimpio.getIdUsuario(), s);
             }
-            // ADMIN: no tiene tabla hija
         }
     }
 

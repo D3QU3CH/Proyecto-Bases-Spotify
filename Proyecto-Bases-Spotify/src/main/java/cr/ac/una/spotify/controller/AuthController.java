@@ -52,7 +52,6 @@ public class AuthController {
             @RequestParam String fecha_nacimiento,
             Model model) {
 
-        // Construir Usuario padre con los datos del formulario
         Usuario u = new Usuario();
         u.setNombre(nombre);
         u.setCorreo(correo);
@@ -76,7 +75,6 @@ public class AuthController {
             return "auth/registro";
         }
 
-        // Guardar padre y luego la fila hija FREE
         usuarioService.registrar(u);
         usuarioFreeServices.agregar(u.getIdUsuario());
 

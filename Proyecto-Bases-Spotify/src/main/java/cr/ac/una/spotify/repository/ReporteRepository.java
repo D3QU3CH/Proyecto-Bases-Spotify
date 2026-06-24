@@ -11,7 +11,7 @@ public class ReporteRepository {
     @PersistenceContext
     private EntityManager em;
 
-    // Reporte 1 — Canciones reproducidas por cada usuario
+    // Reporte 1: Canciones reproducidas por cada usuario
     public List<Object[]> cancionesPorUsuario() {
         return em.createNativeQuery("""
                 SELECT u.nombre, COUNT(uc.id_cancion) AS total
@@ -22,7 +22,7 @@ public class ReporteRepository {
                 """).getResultList();
     }
 
-    // Reporte 2 — Canciones por playlist
+    // Reporte 2: Canciones por playlist
     public List<Object[]> cancionesPorPlaylist() {
         return em.createNativeQuery("""
                 SELECT p.nombre, COUNT(uacp.id_cancion) AS total
@@ -33,7 +33,7 @@ public class ReporteRepository {
                 """).getResultList();
     }
 
-    // Reporte 3 — Usuario con más reproducciones (TOP 1)
+    // Reporte 3: Usuario con más reproducciones (TOP 1)
     public Object[] topUsuario() {
         List<Object[]> rows = em.createNativeQuery("""
                 SELECT TOP 1 u.nombre, COUNT(uc.id_cancion) AS total
@@ -45,7 +45,7 @@ public class ReporteRepository {
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    // Reporte 4 — Playlist con más canciones (TOP 1)
+    // Reporte 4: Playlist con más canciones (TOP 1)
     public Object[] topPlaylist() {
         List<Object[]> rows = em.createNativeQuery("""
                 SELECT TOP 1 p.nombre, COUNT(uacp.id_cancion) AS total
@@ -57,7 +57,7 @@ public class ReporteRepository {
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    // Reporte 5 — Promedio de duración de canciones por álbum
+    // Reporte 5: Promedio de duración de canciones por álbum
     public List<Object[]> promedioDuracionPorAlbum() {
         return em.createNativeQuery("""
             SELECT a.nombre, CAST(AVG(c.duracion) AS DECIMAL(10,2)) AS promedio, a.portada_url

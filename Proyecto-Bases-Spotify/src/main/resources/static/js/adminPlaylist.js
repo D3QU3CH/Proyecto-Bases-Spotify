@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // ── Filtro de disponibles ─────────────────────────────────────────────────
+    // Filtro de disponibles 
     const filtro       = document.getElementById('filtroDisponibles');
     const bodyDisp     = document.getElementById('bodyDisponibles');
     const sinResult    = document.getElementById('sinResultadosDisponibles');
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ── Flash helpers ─────────────────────────────────────────────────────────
+    // Flash helpers 
     function showMensaje(texto) {
         const el = document.getElementById('ajaxMensaje');
         if (!el) return;
@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => el.style.display = 'none', 4000);
     }
 
-    // ── Actualizar portada (primera canción de la lista) ──────────────────────
+    // Actualizar portada (primera canción de la lista) 
     function actualizarPortada() {
         const primerRow  = document.querySelector('#cancionesWrap .admin-song-row');
         const imgPortada = document.getElementById('portadaPlaylist');
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ── Renumerar filas ───────────────────────────────────────────────────────
+    // Renumerar filas 
     function renumerar() {
         document.querySelectorAll('#cancionesWrap .admin-song-row').forEach((row, i) => {
             const num = row.querySelector('.td-num');
@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ── Actualizar contador de canciones ──────────────────────────────────────
+    // Actualizar contador de canciones
     function actualizarContador() {
         const countEl = document.getElementById('countCanciones');
         if (!countEl) return;
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         countEl.textContent = cant;
     }
 
-    // ── Construir HTML de una canción en la playlist ──────────────────────────
+    //  Construir HTML de una canción en la playlist 
     function buildSongRow(idCancion, idPlaylist, csrf, titulo, portada, artistas, duracion, num) {
         const coverHTML = portada
             ? `<img src="${portada}" alt=""
@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return row;
     }
 
-    // ── Construir HTML de una canción disponible ──────────────────────────────
+    //Construir HTML de una canción disponible
     function buildAvailRow(idCancion, idPlaylist, csrf, titulo, portada, artistas, duracion) {
         const coverHTML = portada
             ? `<img src="${portada}" alt=""
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return row;
     }
 
-    // ── Asegurar que exista el wrapper de canciones ───────────────────────────
+    // Asegurar que exista el wrapper de canciones
     function ensureCancionesWrap() {
         let wrap = document.getElementById('cancionesWrap');
         if (!wrap) {
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return wrap;
     }
 
-    // ── Asegurar que exista el wrapper de disponibles ─────────────────────────
+    // Asegurar que exista el wrapper de disponibles
     function ensureBodyDisponibles() {
         let body = document.getElementById('bodyDisponibles');
         if (!body) {
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return body;
     }
 
-    // ── AGREGAR canción (AJAX) ────────────────────────────────────────────────
+    // AGREGAR canción (AJAX)
     document.addEventListener('click', function (e) {
         const btn = e.target.closest('.btn-agregar-cancion');
         if (!btn) return;
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ── QUITAR canción (AJAX) ─────────────────────────────────────────────────
+    // QUITAR canción (AJAX)
     document.addEventListener('click', function (e) {
         const btn = e.target.closest('.btn-quitar-cancion');
         if (!btn) return;

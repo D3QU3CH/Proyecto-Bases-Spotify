@@ -12,7 +12,7 @@ public interface CancionRepository extends JpaRepository<Cancion, Integer> {
 
     boolean existsByTituloIgnoreCase(String titulo);
 
-    // Top N canciones más escuchadas por suma de reproducciones
+    // Top canciones más escuchadas por suma de reproducciones
     @Query(value = """
         SELECT TOP (:limite) c.*
         FROM Cancion c

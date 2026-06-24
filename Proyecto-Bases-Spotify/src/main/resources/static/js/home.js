@@ -1,5 +1,5 @@
 'use strict';
-// ── State ─────────────────────────────────────────────────────
+// State 
 const audio = document.getElementById('audioPlayer');
 const miniPlayer = document.getElementById('miniPlayer');
 window.queue = [];
@@ -9,7 +9,7 @@ let isShuffled = false;
 let isRepeating = false;
 let shuffledOrder = [];
 
-// ── Topbar gradient on scroll ────────────────────────────────
+// Topbar gradient on scroll
 const mainEl = document.getElementById('mainContent');
 const topbarEl = document.getElementById('spTopbar');
 
@@ -20,13 +20,13 @@ if (mainEl && topbarEl) {
     });
 }
 
-// ── Time format ──────────────────────────────────────────────
+// Time format 
 function fmt(s) {
     s = Math.floor(s || 0);
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 
-// ── Play track ───────────────────────────────────────────────
+// Play track
 function playTrack(track, idx) {
     console.log('▶️ Reproduciendo:', track.title);
     if (idx !== undefined)
@@ -59,7 +59,7 @@ function playTrack(track, idx) {
         playIcon.className = 'ti ti-player-pause-filled';
 }
 
-// ── Controls ─────────────────────────────────────────────────
+// Controls 
 const ctrlPlay = document.getElementById('ctrlPlay');
 const playIcon = document.getElementById('playIcon');
 
@@ -265,7 +265,8 @@ if (progressBar) {
     });
 }
 
-// ── Volume ────────────────────────────────────────────────────
+// Volume
+
 const vBar = document.getElementById('volumeBar');
 const vFill = document.getElementById('volumeFill');
 if (vBar && vFill) {
@@ -277,7 +278,7 @@ if (vBar && vFill) {
     });
 }
 
-// ── Build card HTML ──────────────────────────────────────────
+// Build card HTML
 function esc(s) {
     return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -325,7 +326,7 @@ function buildSongCard(track, globalIdx, localQueue, position) {
     card.addEventListener('click', doPlay);
     return card;
 }
-// ── Load Deezer section ──────────────────────────────────────
+// Load Deezer section
 const urlBuscarDeezer = document.querySelector('meta[name="deezer-url"]')?.getAttribute('content') || '/cliente/playlists/buscar-canciones';
 
 async function loadSection(query, trackEl, btnL, btnR) {
@@ -400,7 +401,7 @@ async function loadSection(query, trackEl, btnL, btnR) {
     }
 }
 
-// ── Carousel arrows for DB carousels ────────────────────────
+// Carousel arrows for DB carousels
 document.querySelectorAll('.carousel-wrap').forEach(wrap => {
     const track = wrap.querySelector('.carousel-track');
     const btnL = wrap.querySelector('.carousel-btn-left');
@@ -412,7 +413,7 @@ document.querySelectorAll('.carousel-wrap').forEach(wrap => {
     btnR.addEventListener('click', () => track.scrollBy({left: amt(), behavior: 'smooth'}));
 });
 
-// ── Search ────────────────────────────────────────────────────
+// Search 
 window.searchDeezer = async function (q) {
     let section = document.getElementById('searchSection');
     if (!section) {
@@ -467,7 +468,7 @@ window.searchDeezer = async function (q) {
     }
 };
 
-// ── Cargar todas las secciones ──────────────────────────────
+// Cargar todas las secciones
 const SECCIONES = [
     {id: 'dz1Track', query: 'pop hits', btnL: 'dz1BtnL', btnR: 'dz1BtnR', delay: 100},
     {id: 'dz2Track', query: ['reggaeton', 'trap latino', 'urbano', 'dembow'], btnL: 'dz2BtnL', btnR: 'dz2BtnR', delay: 300},
@@ -493,10 +494,10 @@ function cargarSeccion(config) {
     }
 }
 
-// ── Init ──────────────────────────────────────────────────────
+// Init 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // ── Carrusel canciones BD ────────────────────────────────
+    // Carrusel canciones BD
     const dbTrack = document.getElementById('dbTrack');
     const dbBtnL = document.getElementById('dbBtnL');
     const dbBtnR = document.getElementById('dbBtnR');
@@ -521,7 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ── Carrusel artistas ────────────────────────────────────
+    // Carrusel artistas
     const artistasTrack = document.getElementById('trackArtistas');
     const artistasBtnL = document.getElementById('artistasBtnL');
     const artistasBtnR = document.getElementById('artistasBtnR');
@@ -532,7 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
         artistasBtnR.addEventListener('click', () => artistasTrack.scrollBy({left: amt(), behavior: 'smooth'}));
     }
 
-    // ── Carrusel Top Canciones ───────────────────────────────
+    // Carrusel Top Canciones
     const topTrack = document.getElementById('topTrack');
     const topBtnL = document.getElementById('topBtnL');
     const topBtnR = document.getElementById('topBtnR');
@@ -557,8 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ── Carrusel álbumes ────────────────────────────────────────
-    // ── Carrusel álbumes ────────────────────────────────────────
+    // Carrusel álbumes 
     const trackAlbumes = document.getElementById('trackAlbumes');
     const albumesBtnL = document.getElementById('albumesBtnL');
     const albumesBtnR = document.getElementById('albumesBtnR');
