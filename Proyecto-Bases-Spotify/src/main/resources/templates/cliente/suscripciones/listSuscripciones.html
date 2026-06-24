@@ -15,7 +15,7 @@
     <main class="cliente-main" id="mainContent">
         <div class="sp-content-wrap">
 
-            <!-- Mensajes -->
+         
             <div th:if="${exito}" class="success-msg" style="margin-bottom:20px;">
                 <i class="ti ti-circle-check"></i>
                 <span th:text="${exito}"></span>
@@ -25,7 +25,7 @@
                 <span th:text="${error}"></span>
             </div>
 
-            <!-- ══ SUSCRIPCIÓN ACTUAL (si es PREMIUM) ══ -->
+            <!--  SUSCRIPCIÓN ACTUAL (si es PREMIUM)  -->
             <div th:if="${suscripcionActual != null}" style="margin-bottom:40px;">
                 <div class="home-row-header">
                     <span class="home-section-title">Tu plan actual</span>
@@ -80,7 +80,7 @@
                 </div>
             </div>
 
-            <!-- ══ SIN SUSCRIPCIÓN (FREE) ══ -->
+            <!--  SIN SUSCRIPCIÓN (FREE) -->
             <div th:if="${suscripcionActual == null}" style="margin-bottom:40px;">
                 <div class="stat-card" style="flex-direction:column; align-items:center; gap:12px; padding:32px; max-width:500px; text-align:center;">
                     <div class="stat-icon stat-icon-blue" style="width:56px;height:56px;font-size:28px;">
@@ -91,7 +91,7 @@
                 </div>
             </div>
 
-            <!-- ══ PLANES DISPONIBLES ══ -->
+            <!--  PLANES DISPONIBLES  -->
             <div class="home-row-header">
                 <span class="home-section-title">Planes disponibles</span>
             </div>

@@ -79,19 +79,16 @@ public class SuscripcionClienteController {
 
         int idUsuario = u.getIdUsuario();
 
-        // 1. Eliminar hijo anterior
         if ("FREE".equals(u.getTipoUsuario())) {
             usuarioFreeServices.delete(idUsuario);
         } else if ("PREMIUM".equals(u.getTipoUsuario())) {
             usuarioPremiumServices.delete(idUsuario);
         }
 
-        // 2. Actualizar tipoUsuario
         u = usuarioServices.getById(idUsuario);
         u.setTipoUsuario("PREMIUM");
         usuarioServices.save(u);
 
-        // 3. Crear Premium (REQUIRES_NEW lo aísla)
         usuarioPremiumServices.agregar(idUsuario, plan);
 
         flash.addFlashAttribute("exito", "¡Suscripción contratada exitosamente!");
@@ -103,15 +100,12 @@ public class SuscripcionClienteController {
         Usuario u = usuarioServices.getByCorreo(authentication.getName());
         int idUsuario = u.getIdUsuario();
 
-        // Eliminar premium
         usuarioPremiumServices.delete(idUsuario);
 
-        // Recargar usuario limpio y cambiar a FREE
         u = usuarioServices.getById(idUsuario);
         u.setTipoUsuario("FREE");
         usuarioServices.save(u);
 
-        // Crear fila FREE
         usuarioFreeServices.agregar(idUsuario);
 
         flash.addFlashAttribute("exito", "Suscripción cancelada. Ahora sos usuario Free.");
