@@ -44,6 +44,15 @@ public class CancionServices implements CRUD<Cancion> {
         return dao.findById(id).orElse(null);
     }
 
+// Top N canciones más escuchadas
+    public List<Cancion> getTopCanciones(int limite) {
+        return dao.findTopCanciones(limite);
+    }
+
+    public List<Object[]> getTopCancionesConReproducciones(int limite) {
+        return dao.findTopCancionesConReproducciones(limite);
+    }
+
     @Transactional
     public void saveConRelaciones(Cancion cancion,
             List<Integer> artistaIds,
@@ -143,4 +152,5 @@ public class CancionServices implements CRUD<Cancion> {
         }
         return null;
     }
+
 }

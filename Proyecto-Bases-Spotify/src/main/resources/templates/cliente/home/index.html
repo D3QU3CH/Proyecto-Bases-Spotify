@@ -116,6 +116,62 @@
                     </button>
                 </div>
 
+
+                <!-- ══ TOP CANCIONES ════════════════════════════════════════════ -->
+
+                <div class="home-row-header" th:if="${!topCanciones.isEmpty()}">
+                    <span class="home-section-title">
+                        <i class="ti ti-trending-up" style="color:var(--green);margin-right:6px;"></i>
+                        Top canciones más escuchadas
+                    </span>
+                    <a href="/cliente/top-canciones" class="home-see-all">Mostrar todo</a>
+                </div>
+
+                <div class="carousel-wrap" th:if="${!topCanciones.isEmpty()}">
+                    <button class="carousel-btn carousel-btn-left">
+                        <i class="ti ti-chevron-left"></i>
+                    </button>
+                    <div class="carousel-track" id="topTrack">
+                        <div th:each="cancion, iter : ${topCanciones}" class="song-card"
+                             th:attr="data-title=${cancion.titulo},
+                             data-artist=${(cancion.artistas != null and !#lists.isEmpty(cancion.artistas))} ? ${#strings.listJoin(cancion.artistas.![nombre], ', ')} : 'Desconocido',
+                             data-cover=${cancion.portadaUrl != null} ? ${cancion.portadaUrl} : '',
+                             data-preview=${cancion.audioUrl != null} ? ${cancion.audioUrl} : '',
+                             data-id-cancion=${cancion.idCancion}">
+
+                            <div class="song-cover" th:classappend="|swatch-${cancion.idCancion % 6}|"
+                                 style="position:relative;">
+                                <span style="position:absolute; top:6px; left:6px; z-index:2;
+                                      background:rgba(0,0,0,.75); color:var(--green);
+                                      font-size:11px; font-weight:800;
+                                      padding:2px 8px; border-radius:20px;"
+                                      th:text="'#' + ${iter.index + 1}"></span>
+                                <img th:if="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)}"
+                                     th:src="${cancion.portadaUrl}"
+                                     alt=""
+                                     style="width:100%;height:100%;object-fit:cover;border-radius:8px;"/>
+                                <i class="ti ti-disc"
+                                   th:unless="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)}"></i>
+                                <span class="song-play-btn"><i class="ti ti-player-play-filled"></i></span>
+                            </div>
+
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                                <span class="song-title" th:text="${cancion.titulo}">Título</span>
+                                <span class="song-duration" th:text="${cancion.duracionFormateada}"></span>
+                            </div>
+
+                            <span class="song-meta">
+                                <th:block th:each="a, artStat : ${cancion.artistas}">
+                                    <span th:text="${a.nombre}"></span><span th:if="${!artStat.last}">, </span>
+                                </th:block>
+                            </span>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right">
+                        <i class="ti ti-chevron-right"></i>
+                    </button>
+                </div>
+
                 <!-- ══ DIVISOR ══════════════════════════════════════ -->
                 <div class="section-divider" id="dividerDeezer">
                     <div class="section-divider-line"></div>

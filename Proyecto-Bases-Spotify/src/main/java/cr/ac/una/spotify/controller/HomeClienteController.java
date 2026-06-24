@@ -53,11 +53,14 @@ public class HomeClienteController {
                 .limit(LIMITE_DESTACADOS)
                 .collect(Collectors.toList());
 
+        List<Cancion> topCanciones = cancionServices.getTopCanciones(8);
+
         model.addAttribute("activePage", "home");
         model.addAttribute("nombreUsuario", usuario.getNombre());
         model.addAttribute("usuario", usuario);
         model.addAttribute("artistas", artistas);
         model.addAttribute("canciones", canciones);
+        model.addAttribute("topCanciones", topCanciones);
 
         return "cliente/home/index";
     }
@@ -77,4 +80,5 @@ public class HomeClienteController {
             return ResponseEntity.status(502).build();
         }
     }
+
 }

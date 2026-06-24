@@ -43,7 +43,6 @@ function playTrack(track, idx) {
         console.error('❌ Error al reproducir:', err.message, 'URL:', track.preview);
     });
 
-    // 🔥 Mostrar player con clase 'show'
     miniPlayer.classList.add('show');
 
     const cover = document.getElementById('miniCover');
@@ -67,7 +66,6 @@ const playIcon = document.getElementById('playIcon');
 if (ctrlPlay) {
     ctrlPlay.addEventListener('click', () => {
         if (!audio.src) {
-            // Si no hay canción cargada, intentar reproducir la primera de la cola
             if (queue.length > 0) {
                 playTrack(queue[0], 0);
             }
@@ -77,7 +75,6 @@ if (ctrlPlay) {
             audio.play();
             if (playIcon)
                 playIcon.className = 'ti ti-player-pause-filled';
-            // Asegurar que el player esté visible
             miniPlayer.classList.add('show');
         } else {
             audio.pause();
@@ -93,7 +90,6 @@ if (ctrlNext) {
         if (!queue.length)
             return;
 
-        // Consultar al servidor si puede saltar
         try {
             const token = document.cookie.split(';')
                     .find(c => c.trim().startsWith('XSRF-TOKEN='))?.split('=')[1];
@@ -108,7 +104,6 @@ if (ctrlNext) {
                 return;
             }
         } catch (e) {
-            // Si falla la consulta, permitir igual (no bloquear por error de red)
         }
 
         let next;
@@ -173,7 +168,7 @@ if (ctrlShuffle) {
     });
 }
 
-let repeatMode = 0; // 0 = off, 1 = repeat all, 2 = repeat one
+let repeatMode = 0;
 
 const ctrlRepeat = document.getElementById('ctrlRepeat');
 if (ctrlRepeat) {
@@ -181,17 +176,14 @@ if (ctrlRepeat) {
         repeatMode = (repeatMode + 1) % 3;
 
         if (repeatMode === 0) {
-            // Off
             this.classList.remove('active');
             this.innerHTML = '<i class="ti ti-repeat"></i>';
             isRepeating = false;
         } else if (repeatMode === 1) {
-            // Repeat all
             this.classList.add('active');
             this.innerHTML = '<i class="ti ti-repeat"></i>';
-            isRepeating = false; // lo manejamos en 'ended'
+            isRepeating = false;
         } else {
-            // Repeat one
             this.classList.add('active');
             this.innerHTML = '<i class="ti ti-repeat" style="position:relative;"></i><span style="position:absolute;font-size:9px;font-weight:800;line-height:1;">1</span>';
             isRepeating = true;
@@ -201,10 +193,9 @@ if (ctrlRepeat) {
 
 if (audio) {
     audio.addEventListener('ended', () => {
-        if (repeatMode === 2) {          // repeat one → repite misma
+        if (repeatMode === 2) {
             audio.currentTime = 0;
             audio.play();
-            // Registrar reproducción de la misma canción
             const idCancion = queue[currentIdx]?.idCancion;
             if (idCancion) {
                 const token = document.cookie.split(';')
@@ -217,13 +208,12 @@ if (audio) {
             return;
         }
 
-        if (repeatMode === 0) {          // sin bucle → se detiene
+        if (repeatMode === 0) {
             if (playIcon)
                 playIcon.className = 'ti ti-player-play-filled';
             return;
         }
 
-        // repeatMode === 1 → repeat all, pasar a siguiente
         let next;
         if (isShuffled) {
             const idx = shuffledOrder.indexOf(currentIdx);
@@ -233,7 +223,6 @@ if (audio) {
         }
         playTrack(queue[next], next);
 
-        // Registrar reproducción
         const idCancion = queue[next]?.idCancion;
         if (idCancion) {
             const token = document.cookie.split(';')
@@ -260,7 +249,6 @@ if (audio) {
             miniDuration.textContent = fmt(audio.duration);
     });
 
-    // 🔥 Si el audio se pausa y no hay cola, ocultar el player
     audio.addEventListener('pause', () => {
         if (queue.length === 0 && audio.currentTime === 0) {
             miniPlayer.classList.remove('show');
@@ -294,15 +282,16 @@ function esc(s) {
     return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function buildSongCard(track, globalIdx, localQueue) {
+function buildSongCard(track, globalIdx, localQueue, position) {
     const card = document.createElement('div');
     card.className = 'song-card';
     if (track.idCancion)
         card.dataset.idCancion = track.idCancion;
     const hasCover = !!track.cover;
     card.innerHTML =
-            '<div class="song-cover"' +
-            (hasCover ? ' style="background-image:url(\'' + esc(track.cover) + '\');background-size:cover;background-position:center;"' : '') + '>' +
+            '<div class="song-cover" style="position:relative;' +
+            (hasCover ? 'background-image:url(\'' + esc(track.cover) + '\');background-size:cover;background-position:center;' : '') + '">' +
+            (position !== undefined ? '<span style="position:absolute;top:6px;left:6px;z-index:2;background:rgba(0,0,0,.75);color:var(--green);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;">#' + position + '</span>' : '') +
             (!hasCover ? '<i class="ti ti-disc"></i>' : '') +
             '<span class="song-play-btn"><i class="ti ti-player-play-filled"></i></span>' +
             '</div>' +
@@ -310,7 +299,6 @@ function buildSongCard(track, globalIdx, localQueue) {
             '<span class="song-meta">' + esc(track.artist) + '</span>';
 
     const playBtn = card.querySelector('.song-play-btn');
-
     function doPlay(e) {
         if (e)
             e.stopPropagation();
@@ -319,8 +307,6 @@ function buildSongCard(track, globalIdx, localQueue) {
         shuffledOrder = [...Array(queue.length).keys()].sort(() => Math.random() - 0.5);
         playTrack(queue[globalIdx], globalIdx);
         miniPlayer.classList.add('show');
-
-        // Registrar reproducción si es canción de BD
         const idCancion = card.dataset.idCancion;
         if (idCancion) {
             const token = document.cookie.split(';')
@@ -331,14 +317,12 @@ function buildSongCard(track, globalIdx, localQueue) {
                 headers: {'X-XSRF-TOKEN': token || ''}
             });
         }
-
     }
     if (playBtn)
         playBtn.addEventListener('click', doPlay);
     card.addEventListener('click', doPlay);
     return card;
 }
-
 // ── Load Deezer section ──────────────────────────────────────
 const urlBuscarDeezer = document.querySelector('meta[name="deezer-url"]')?.getAttribute('content') || '/cliente/playlists/buscar-canciones';
 
@@ -357,7 +341,6 @@ async function loadSection(query, trackEl, btnL, btnR) {
             trackEl.appendChild(skeleton);
         }
 
-        // 🔥 Si "query" es un array, hace varias búsquedas y mezcla resultados
         const queries = Array.isArray(query) ? query : [query];
         const allResults = [];
 
@@ -369,7 +352,6 @@ async function loadSection(query, trackEl, btnL, btnR) {
             allResults.push(...items);
         }
 
-        // Quitar duplicados por id de canción (si Deezer lo trae)
         const unique = [];
         const seen = new Set();
         for (const item of allResults) {
@@ -380,7 +362,6 @@ async function loadSection(query, trackEl, btnL, btnR) {
             }
         }
 
-        // Mezclar aleatoriamente para que no salga siempre en el mismo orden
         unique.sort(() => Math.random() - 0.5);
 
         let tracks = unique.slice(0, 14).map(s => ({
@@ -457,7 +438,6 @@ window.searchDeezer = async function (q) {
     const btnL = document.getElementById('searchBtnL');
     const btnR = document.getElementById('searchBtnR');
 
-    // ✅ Conectar botones del carrusel
     if (btnL && btnR && track) {
         const amt = () => Math.min(track.clientWidth * 0.75, 600);
         btnL.addEventListener('click', () => track.scrollBy({left: -amt(), behavior: 'smooth'}));
@@ -513,7 +493,8 @@ function cargarSeccion(config) {
 
 // ── Init ──────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-    // Canciones de la BD
+
+    // ── Carrusel canciones BD ────────────────────────────────
     const dbTrack = document.getElementById('dbTrack');
     const dbBtnL = document.getElementById('dbBtnL');
     const dbBtnR = document.getElementById('dbBtnR');
@@ -536,23 +517,47 @@ document.addEventListener('DOMContentLoaded', () => {
             dbBtnL.addEventListener('click', () => dbTrack.scrollBy({left: -amt(), behavior: 'smooth'}));
             dbBtnR.addEventListener('click', () => dbTrack.scrollBy({left: amt(), behavior: 'smooth'}));
         }
+    }
 
-        // Carrusel artistas
-        const artistasTrack = document.getElementById('trackArtistas');
-        const artistasBtnL = document.getElementById('artistasBtnL');
-        const artistasBtnR = document.getElementById('artistasBtnR');
+    // ── Carrusel artistas ────────────────────────────────────
+    const artistasTrack = document.getElementById('trackArtistas');
+    const artistasBtnL = document.getElementById('artistasBtnL');
+    const artistasBtnR = document.getElementById('artistasBtnR');
 
-        if (artistasTrack && artistasBtnL && artistasBtnR) {
-            const amt = () => Math.min(artistasTrack.clientWidth * 0.75, 600);
-            artistasBtnL.addEventListener('click', () => artistasTrack.scrollBy({left: -amt(), behavior: 'smooth'}));
-            artistasBtnR.addEventListener('click', () => artistasTrack.scrollBy({left: amt(), behavior: 'smooth'}));
+    if (artistasTrack && artistasBtnL && artistasBtnR) {
+        const amt = () => Math.min(artistasTrack.clientWidth * 0.75, 600);
+        artistasBtnL.addEventListener('click', () => artistasTrack.scrollBy({left: -amt(), behavior: 'smooth'}));
+        artistasBtnR.addEventListener('click', () => artistasTrack.scrollBy({left: amt(), behavior: 'smooth'}));
+    }
+
+    // ── Carrusel Top Canciones ───────────────────────────────
+    const topTrack = document.getElementById('topTrack');
+    const topBtnL = document.getElementById('topBtnL');
+    const topBtnR = document.getElementById('topBtnR');
+
+    if (topTrack) {
+        const cards = Array.from(topTrack.querySelectorAll('.song-card'));
+        const topQueue = cards.map(c => ({
+                title: c.dataset.title || '',
+                artist: c.dataset.artist || '',
+                cover: c.dataset.cover || '',
+                preview: c.dataset.preview || '',
+                idCancion: c.dataset.idCancion || ''
+            }));
+
+        topTrack.innerHTML = '';
+       topQueue.forEach((t, i) => topTrack.appendChild(buildSongCard(t, i, topQueue, i + 1)));
+
+        if (topBtnL && topBtnR) {
+            const amt = () => Math.min(topTrack.clientWidth * 0.75, 600);
+            topBtnL.addEventListener('click', () => topTrack.scrollBy({left: -amt(), behavior: 'smooth'}));
+            topBtnR.addEventListener('click', () => topTrack.scrollBy({left: amt(), behavior: 'smooth'}));
         }
     }
 
     console.log('🎵 Cargando secciones del home...');
     SECCIONES.forEach(cargarSeccion);
     console.log('✅ ' + SECCIONES.length + ' secciones cargando...');
-
 });
 
 window.setQueueAndPlay = function (newQueue, idx) {
@@ -562,7 +567,6 @@ window.setQueueAndPlay = function (newQueue, idx) {
     playTrack(queue[idx], idx);
     miniPlayer.classList.add('show');
 };
-
 
 function mostrarModalSaltos() {
     let modal = document.getElementById('modalSaltosAgotados');

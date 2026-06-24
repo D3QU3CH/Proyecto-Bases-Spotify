@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Top Canciones - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="stylesheet" th:href="@{/css/cliente.css}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+    </head>
+    <body class="with-navbar">
+
+        <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
+
+        <main class="cliente-main" id="mainContent">
+            <div class="sp-content-wrap">
+
+                <div class="page-header" style="margin-bottom:24px;">
+                    <div>
+                        <h1 class="page-title-main">
+                            <i class="ti ti-trending-up" style="color:var(--green);"></i> Top Canciones
+                        </h1>
+                        <p class="page-title-sub">Las canciones más escuchadas de la plataforma.</p>
+                    </div>
+                    <a th:href="@{/cliente/home}" class="btn btn-secondary">
+                        <i class="ti ti-arrow-left"></i> Volver
+                    </a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(resultados)}" class="empty-state" style="margin-top:60px;">
+                    <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
+                    <h3>Sin datos de reproducciones aún</h3>
+                    <p>Cuando los usuarios reproduzcan canciones, aparecerán aquí.</p>
+                </div>
+
+                <div class="canciones-cliente-grid" id="topCancionesGrid"
+                     th:if="${!#lists.isEmpty(resultados)}">
+
+                    <div class="song-card-cliente"
+                         th:each="fila, iter : ${resultados}"
+                         th:attr="data-audio=${fila[1]} ?: '',
+                         data-cover=${fila[3]} ?: '',
+                         data-titulo=${fila[4]} ?: ''">
+
+                        <div style="position:relative;">
+                            <!-- Badge posición -->
+                            <span style="position:absolute;top:6px;left:6px;z-index:2;
+                                  background:rgba(0,0,0,.75);color:var(--green);
+                                  font-size:11px;font-weight:800;
+                                  padding:2px 8px;border-radius:20px;"
+                                  th:text="'#' + ${iter.index + 1}"></span>
+
+                            <div class="song-card-cliente-cover">
+                                <img th:if="${fila[3] != null}"
+                                     th:src="${fila[3]}"
+                                     alt=""
+                                     class="song-card-cliente-img"/>
+                                <div class="song-card-cliente-no-cover"
+                                     th:if="${fila[3] == null}">
+                                    <i class="ti ti-music"></i>
+                                </div>
+                                <!-- Overlay de play -->
+                                <div class="song-card-cliente-overlay">
+                                    <button type="button" class="song-card-cliente-play-btn">
+                                        <i class="ti ti-player-play-filled"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="song-card-cliente-body">
+                            <span class="song-card-cliente-titulo" th:text="${fila[4]}">Título</span>
+
+                            <!-- Reproducciones -->
+                            <span style="font-size:11px; color:var(--green); font-weight:700;
+                                  display:flex; align-items:center; gap:4px; margin-top:2px;">
+                                <i class="ti ti-headphones"></i>
+                                <span th:text="${fila[5]} + ' reproducciones'"></span>
+                            </span>
+
+                            <div class="song-card-cliente-footer">
+                                <span class="song-card-cliente-dur">
+                                    <i class="ti ti-clock"></i>
+                                    <span th:text="${fila[2]}">0</span>s
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <script th:src="@{/js/funciones.js}"></script>
+        <script th:src="@{/js/cliente.js}"></script>
+        <script th:src="@{/js/home.js}"></script>
+        <script th:src="@{/js/playlist.js}"></script>
+    </body>
+</html>

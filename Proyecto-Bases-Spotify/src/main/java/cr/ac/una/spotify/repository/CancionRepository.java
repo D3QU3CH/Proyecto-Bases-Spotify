@@ -2,15 +2,32 @@ package cr.ac.una.spotify.repository;
 
 import cr.ac.una.spotify.domain.Cancion;
 import org.springframework.data.jpa.repository.JpaRepository;
-
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import java.util.List;
-import java.util.Optional;
 
 public interface CancionRepository extends JpaRepository<Cancion, Integer> {
 
-    // Busca canciones cuyo título contenga el texto (sin importar mayúsculas)
     List<Cancion> findByTituloContainingIgnoreCase(String titulo);
 
     boolean existsByTituloIgnoreCase(String titulo);
 
+    // Top N canciones más escuchadas por suma de reproducciones
+    @Query(value = """
+        SELECT TOP (:limite) c.*
+        FROM Cancion c
+        JOIN Usuario_Cancion uc ON c.id_cancion = uc.id_cancion
+        GROUP BY c.id_cancion, c.titulo, c.portada_url, c.audio_url, c.duracion
+        ORDER BY SUM(uc.reproducciones) DESC
+        """, nativeQuery = true)
+    List<Cancion> findTopCanciones(@Param("limite") int limite);
+
+    @Query(value = """
+    SELECT TOP (:limite) c.*, SUM(uc.reproducciones) AS total_reproducciones
+    FROM Cancion c
+    JOIN Usuario_Cancion uc ON c.id_cancion = uc.id_cancion
+    GROUP BY c.id_cancion, c.titulo, c.portada_url, c.audio_url, c.duracion
+    ORDER BY SUM(uc.reproducciones) DESC
+    """, nativeQuery = true)
+    List<Object[]> findTopCancionesConReproducciones(@Param("limite") int limite);
 }
