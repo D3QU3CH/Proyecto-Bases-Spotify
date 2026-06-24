@@ -80,6 +80,14 @@
                         <span class="nav-label">Álbums</span>
                     </a>
                 </li>
+
+                <li>
+                    <a th:href="@{/admin/reportes/}"
+                       th:classappend="${activePage == 'reportes'} ? 'active'">
+                        <i class="ti ti-chart-bar"></i>
+                        <span class="nav-label">Reportes</span>
+                    </a>
+                </li>
             </ul>
 
             <div class="sidebar-logout">
