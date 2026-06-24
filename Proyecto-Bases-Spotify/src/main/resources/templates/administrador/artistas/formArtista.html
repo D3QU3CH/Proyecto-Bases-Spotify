@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
     <head>
-        <title th:text="${playlist.idPlaylist == null} ? 'Nueva Playlist' : 'Editar Playlist'">Playlist - Spotify Admin</title>
+        <title th:text="${artista.idArtista == null} ? 'Nuevo Artista' : 'Editar Artista'">Artista - Spotify Admin</title>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <link rel="stylesheet" th:href="@{/css/style.css}"/>
         <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
     </head>
     <body class="with-sidebar">
+
         <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
 
         <div class="main-content">
@@ -15,241 +16,134 @@
 
                 <div class="page-header-enhanced">
                     <div>
-                        <a th:href="@{/admin/playlists/}" class="page-back">
-                            <i class="ti ti-arrow-left"></i> Volver a Playlists
+                        <a th:href="@{/admin/artistas/}" class="page-back">
+                            <i class="ti ti-arrow-left"></i> Volver a Artistas
                         </a>
                         <h1 class="page-title-main"
-                            th:text="${playlist.idPlaylist == null} ? 'Nueva Playlist' : 'Editar Playlist'">Playlist</h1>
+                            th:text="${artista.idArtista == null} ? 'Nuevo Artista' : 'Editar Artista'">Artista</h1>
                         <p class="page-title-sub"
-                           th:text="${playlist.idPlaylist == null}
-                           ? 'Completá los datos para crear una nueva playlist.'
-                           : 'Modificá los datos de la playlist.'"></p>
+                           th:text="${artista.idArtista == null}
+                           ? 'Completá los datos para registrar un nuevo artista.'
+                           : 'Modificá los datos del artista.'">
+                        </p>
                     </div>
                 </div>
 
-                <div id="flashMensaje" th:if="${mensaje}" class="success-msg">
-                    <i class="ti ti-circle-check"></i>
-                    <span th:text="${mensaje}"></span>
-                </div>
-                <div id="flashError" th:if="${error}" class="error-msg">
+                <div th:if="${error}" class="error-msg">
                     <i class="ti ti-alert-circle"></i>
                     <span th:text="${error}"></span>
                 </div>
-                <div id="ajaxMensaje" class="success-msg" style="display:none;"></div>
-                <div id="ajaxError" class="error-msg" style="display:none;"></div>
 
-                <div class="form-card" style="max-width: 900px;">
-                    <form th:action="${playlist.idPlaylist == null}
-                          ? @{/admin/playlists/crear}
-                          : @{/admin/playlists/editar/{id}(id=${playlist.idPlaylist})}"
-                          th:object="${playlist}"
-                          method="post">
+                <div class="form-card">
+                    <form th:action="${artista.idArtista == null}
+                          ? @{/admin/artistas/crear}
+                          : @{/admin/artistas/editar/{id}(id=${artista.idArtista})}"
+                          th:object="${artista}"
+                          method="post"
+                          data-min-chips='{"generoIds": 1}'>
 
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
                         <div class="form-section">
                             <span class="form-section-label">
-                                <i class="ti ti-playlist"></i> Información de la Playlist
+                                <i class="ti ti-microphone"></i> Información del Artista
                             </span>
+
                             <div class="form-grid">
+
                                 <div class="form-group form-full">
                                     <label class="form-label">
-                                        <i class="ti ti-playlist"></i> Nombre
+                                        <i class="ti ti-user"></i> Nombre del Artista
                                     </label>
                                     <input type="text"
                                            th:field="*{nombre}"
                                            class="form-control"
-                                           placeholder="Ej: Lo mejor del reggaeton"
+                                           placeholder="Ej: Bad Bunny"
                                            minlength="2"
                                            maxlength="100"
                                            required
                                            autofocus/>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Mínimo 2 caracteres.
+                                    </small>
                                 </div>
 
                                 <div class="form-group form-full">
                                     <label class="form-label">
-                                        <i class="ti ti-user"></i> Usuario
+                                        <i class="ti ti-world"></i> País
                                     </label>
-                                    <select name="idUsuario" class="form-control" required>
-                                        <option value="">Seleccioná un usuario...</option>
-                                        <option th:each="u : ${clientes}"
-                                                th:value="${u.idUsuario}"
-                                                th:text="${u.nombre + ' (' + u.correo + ')'}"
-                                                th:selected="${playlist.usuario != null and playlist.usuario.idUsuario == u.idUsuario}">
-                                        </option>
-                                    </select>
+                                    <input type="text"
+                                           th:field="*{pais}"
+                                           class="form-control"
+                                           placeholder="Ej: Puerto Rico"
+                                           pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+"
+                                           title="Solo se permiten letras"
+                                           maxlength="100"
+                                           required/>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Solo letras, sin números ni símbolos.
+                                    </small>
                                 </div>
+
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-photo"></i> Foto de Perfil (URL)
+                                    </label>
+                                    <input type="url"
+                                           th:field="*{fotoPerfil_url}"
+                                           class="form-control"
+                                           placeholder="Ej: https://ejemplo.com/foto.jpg"
+                                           maxlength="255"
+                                           required/>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Pegá el link directo a una imagen (jpg, png, webp).
+                                    </small>
+                                </div>
+
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-category"></i> Géneros Musicales
+                                    </label>
+                                    <div class="chip-select">
+                                        <label th:each="genero : ${generosDisponibles}" class="chip-option">
+                                            <input type="checkbox"
+                                                   name="generoIds"
+                                                   th:value="${genero.id}"
+                                                   th:checked="${artista.generos != null and artista.generos.contains(genero)}"/>
+                                            <span th:text="${genero.nombre}">Género</span>
+                                        </label>
+                                    </div>
+                                    <span class="chip-select-hint-error">
+                                        <i class="ti ti-alert-circle"></i> Seleccioná al menos un género.
+                                    </span>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Hacé clic en los géneros que apliquen. Podés seleccionar varios.
+                                    </small>
+                                </div>
+
                             </div>
                         </div>
 
-                        <div class="form-actions" style="margin-bottom: 0; padding-bottom: 0;" th:if="${playlist.idPlaylist == null}">
+                        <div class="form-actions">
                             <button type="submit" class="btn btn-primary">
-                                <i class="ti ti-device-floppy"></i> Crear Playlist
+                                <i class="ti ti-device-floppy"></i>
+                                <span th:text="${artista.idArtista == null} ? 'Guardar Artista' : 'Actualizar Artista'"></span>
                             </button>
-                            <a th:href="@{/admin/playlists/}" class="btn btn-secondary">
-                                <i class="ti ti-x"></i> Cancelar
-                            </a>
-                        </div>
-
-                        <div th:if="${playlist.idPlaylist != null}" class="form-actions" style="padding-bottom:0; margin-bottom:0;">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="ti ti-device-floppy"></i> Guardar Cambios
-                            </button>
-                            <a th:href="@{/admin/playlists/}" class="btn btn-secondary">
+                            <a th:href="@{/admin/artistas/}" class="btn btn-secondary">
                                 <i class="ti ti-x"></i> Cancelar
                             </a>
                         </div>
 
                     </form>
-
-                    <!-- Sección canciones solo al editar -->
-                    <div th:if="${playlist.idPlaylist != null}" style="margin-top: 32px;">
-
-                        <div class="form-section">
-                            <span class="form-section-label">
-                                <i class="ti ti-music"></i> Canciones en la Playlist
-                            </span>
-
-                            <!-- Portada de la playlist -->
-                            <div class="playlist-portada-wrap" id="portadaWrap">
-                                <img id="portadaPlaylist"
-                                     th:if="${portada != null}"
-                                     th:src="${portada}"
-                                     alt="Portada playlist"
-                                     class="playlist-portada-img"/>
-                                <div id="portadaVacia" class="playlist-portada-empty"
-                                     th:classappend="${portada != null} ? 'hidden' : ''">
-                                    <i class="ti ti-music"></i>
-                                </div>
-                            </div>
-
-                            <div id="listaCanciones">
-                                <div th:if="${canciones.isEmpty()}" id="sinCanciones" class="empty-state" style="padding: 20px 0;">
-                                    <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
-                                    <p>Esta playlist no tiene canciones aún.</p>
-                                </div>
-
-                                <div class="table-card" th:if="${!canciones.isEmpty()}" id="tablaCacionesWrap" style="margin-bottom: 24px;">
-                                    <table class="data-table" id="tablaCanciones">
-                                        <thead>
-                                            <tr>
-                                                <th>#</th>
-                                                <th>Canción</th>
-                                                <th>Artistas</th>
-                                                <th>Duración</th>
-                                                <th>Acción</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="bodyCancionesPlaylist">
-                                            <tr th:each="cancion, iter : ${canciones}"
-                                                th:attr="data-id=${cancion.idCancion}">
-                                                <td th:text="${iter.index + 1}" class="td-num"></td>
-                                                <td>
-                                                    <div class="user-cell">
-                                                        <div class="user-avatar avatar-square">
-                                                            <img th:if="${cancion.portadaUrl != null}"
-                                                                 th:src="${cancion.portadaUrl}" alt=""
-                                                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
-                                                            <i class="ti ti-music"
-                                                               th:style="${cancion.portadaUrl != null} ? 'display:none' : ''"></i>
-                                                        </div>
-                                                        <span class="user-name" th:text="${cancion.titulo}"></span>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <th:block th:each="a, iter2 : ${cancion.artistas}">
-                                                        <span th:text="${a.nombre}"></span><span th:if="${!iter2.last}">, </span>
-                                                    </th:block>
-                                                </td>
-                                                <td th:text="${cancion.duracionFormateada}"></td>
-                                                <td>
-                                                    <button type="button" class="btn-action btn-delete btn-quitar-cancion"
-                                                            th:attr="data-id=${cancion.idCancion},
-                                                                     data-playlist=${playlist.idPlaylist},
-                                                                     data-csrf=${_csrf.token}">
-                                                        <i class="ti ti-trash"></i> Quitar
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Agregar canciones disponibles -->
-                        <div class="form-section" id="seccionDisponibles" th:if="${!disponibles.isEmpty() or !canciones.isEmpty()}">
-                            <span class="form-section-label">
-                                <i class="ti ti-plus"></i> Agregar Canciones
-                            </span>
-
-                            <div class="table-toolbar">
-                                <div class="table-search">
-                                    <i class="ti ti-search"></i>
-                                    <input type="text" id="filtroDisponibles" placeholder="Buscar canciones para agregar..."/>
-                                </div>
-                            </div>
-
-                            <div class="table-card" id="tablaDisponiblesWrap">
-                                <table class="data-table" id="tablaDisponibles">
-                                    <thead>
-                                        <tr>
-                                            <th>Canción</th>
-                                            <th>Artistas</th>
-                                            <th>Duración</th>
-                                            <th>Acción</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="bodyDisponibles">
-                                        <tr th:each="cancion : ${disponibles}"
-                                            th:attr="data-busqueda=${#strings.toLowerCase(cancion.titulo)},
-                                                     data-id=${cancion.idCancion},
-                                                     data-titulo=${cancion.titulo},
-                                                     data-portada=${cancion.portadaUrl},
-                                                     data-duracion=${cancion.duracionFormateada},
-                                                     data-artistas=${#strings.listJoin(cancion.artistas.![nombre], ', ')}">
-                                            <td>
-                                                <div class="user-cell">
-                                                    <div class="user-avatar avatar-square">
-                                                        <img th:if="${cancion.portadaUrl != null}"
-                                                             th:src="${cancion.portadaUrl}" alt=""
-                                                             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
-                                                        <i class="ti ti-music"
-                                                           th:style="${cancion.portadaUrl != null} ? 'display:none' : ''"></i>
-                                                    </div>
-                                                    <span class="user-name" th:text="${cancion.titulo}"></span>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <th:block th:each="a, iter : ${cancion.artistas}">
-                                                    <span th:text="${a.nombre}"></span><span th:if="${!iter.last}">, </span>
-                                                </th:block>
-                                            </td>
-                                            <td th:text="${cancion.duracionFormateada}"></td>
-                                            <td>
-                                                <button type="button" class="btn-action btn-edit btn-agregar-cancion"
-                                                        th:attr="data-id=${cancion.idCancion},
-                                                                 data-playlist=${playlist.idPlaylist},
-                                                                 data-csrf=${_csrf.token}">
-                                                    <i class="ti ti-plus"></i> Agregar
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <p id="sinResultadosDisponibles" style="display:none;" class="empty-row">
-                                    No encontramos canciones con ese nombre.
-                                </p>
-                            </div>
-                        </div>
-
-                    </div>
                 </div>
 
             </main>
         </div>
 
         <script th:src="@{/js/funciones.js}"></script>
-        <script th:src="@{/js/adminPlaylist.js}"></script>
     </body>
 </html>
