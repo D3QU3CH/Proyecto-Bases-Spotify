@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Reportes - Spotify Admin</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" type="image/png"
+          href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+    <style>
+        .reportes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        @media (max-width: 900px) {
+            .reportes-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="with-sidebar">
+
+<div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+<div class="main-content">
+    <main class="page-main">
+
+        <div class="page-header">
+            <div>
+                <h1 class="page-title-main">Reportes</h1>
+                <p class="page-title-sub">Estadísticas de uso de la plataforma</p>
+            </div>
+        </div>
+
+        <!-- Tarjetas top -->
+        <div class="stats-row">
+
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-blue">
+                    <i class="ti ti-user-star"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value"
+                         th:text="${topUsuario != null ? topUsuario.totalCanciones : 0}">0</div>
+                    <div class="stat-label">
+                        Usuario más activo &mdash;
+                        <span class="badge badge-active"
+                              th:if="${topUsuario != null}"
+                              th:text="${topUsuario.nombre}"></span>
+                        <span th:if="${topUsuario == null}">Sin datos</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-green">
+                    <i class="ti ti-playlist"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value"
+                         th:text="${topPlaylist != null ? topPlaylist.totalCanciones : 0}">0</div>
+                    <div class="stat-label">
+                        Playlist con más canciones &mdash;
+                        <span class="badge badge-active"
+                              th:if="${topPlaylist != null}"
+                              th:text="${topPlaylist.nombre}"></span>
+                        <span th:if="${topPlaylist == null}">Sin datos</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Grid de reportes -->
+        <div class="reportes-grid">
+
+            <!-- Reporte 1: Canciones por usuario -->
+            <div class="table-card">
+                <div class="table-toolbar">
+                    <div class="table-toolbar-left">
+                        <i class="ti ti-users"
+                           style="font-size:1.2rem;color:var(--accent)"></i>
+                        <strong style="margin-left:.5rem">Reproducciones por usuario</strong>
+                    </div>
+                    <span class="table-count"
+                          th:text="${#lists.size(cancionesPorUsuario)} + ' usuarios'"></span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(cancionesPorUsuario)}" class="empty-state">
+                    <div class="empty-state-icon"><i class="ti ti-users"></i></div>
+                    <h3>Sin datos</h3>
+                    <p>Ningún usuario ha reproducido canciones aún.</p>
+                </div>
+
+                <table class="data-table"
+                       th:if="${!#lists.isEmpty(cancionesPorUsuario)}">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Usuario</th>
+                            <th>Canciones reproducidas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r, stat : ${cancionesPorUsuario}">
+                            <td th:text="${stat.index + 1}">1</td>
+                            <td>
+                                <div class="user-cell">
+                                    <span class="user-name" th:text="${r.nombre}">Nombre</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-active"
+                                      th:text="${r.totalCanciones}">0</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Reporte 2: Canciones por playlist -->
+            <div class="table-card">
+                <div class="table-toolbar">
+                    <div class="table-toolbar-left">
+                        <i class="ti ti-playlist"
+                           style="font-size:1.2rem;color:var(--accent)"></i>
+                        <strong style="margin-left:.5rem">Canciones por playlist</strong>
+                    </div>
+                    <span class="table-count"
+                          th:text="${#lists.size(cancionesPorPlaylist)} + ' playlists'"></span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(cancionesPorPlaylist)}" class="empty-state">
+                    <div class="empty-state-icon"><i class="ti ti-playlist"></i></div>
+                    <h3>Sin datos</h3>
+                    <p>No hay canciones en ninguna playlist todavía.</p>
+                </div>
+
+                <table class="data-table"
+                       th:if="${!#lists.isEmpty(cancionesPorPlaylist)}">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Playlist</th>
+                            <th>Total canciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r, stat : ${cancionesPorPlaylist}">
+                            <td th:text="${stat.index + 1}">1</td>
+                            <td>
+                                <div class="user-cell">
+                                    <span class="user-name" th:text="${r.nombre}">Nombre</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-active"
+                                      th:text="${r.totalCanciones}">0</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+<script th:src="@{/js/funciones.js}"></script>
+</body>
+</html>
