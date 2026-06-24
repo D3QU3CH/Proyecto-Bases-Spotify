@@ -125,9 +125,6 @@
                                      onerror="this.style.display='none'"/>
                                 <i class="ti ti-disc"
                                    th:if="${album.portadaUrl == null or #strings.isEmpty(album.portadaUrl)}"></i>
-                                <span class="song-play-btn album-card-play">
-                                    <i class="ti ti-player-play-filled"></i>
-                                </span>
                             </div>
 
                             <span class="song-title" th:text="${album.nombre}">Nombre</span>
