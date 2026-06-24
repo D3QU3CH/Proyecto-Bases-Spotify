@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title th:text="${album.nombre} + ' - Spotify'">Álbum - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="stylesheet" th:href="@{/css/cliente.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-navbar">
+
+        <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
+
+        <main class="cliente-main" id="mainContent">
+            <div class="sp-content-wrap">
+
+                <!-- Header estilo Spotify -->
+                <div class="album-detail-header">
+                    <div class="album-detail-cover" th:classappend="|swatch-${album.idAlbum % 6}|">
+                        <img th:if="${album.canciones != null and !#lists.isEmpty(album.canciones)
+                                      and album.canciones[0].portadaUrl != null
+                                      and !#strings.isEmpty(album.canciones[0].portadaUrl)}"
+                             th:src="${album.canciones[0].portadaUrl}"
+                             alt=""
+                             style="width:100%;height:100%;object-fit:cover;"
+                             onerror="this.style.display='none'"/>
+                        <i class="ti ti-disc" style="font-size:72px;color:rgba(255,255,255,.6);"
+                           th:if="${album.canciones == null or #lists.isEmpty(album.canciones)}"></i>
+                    </div>
+
+                    <div class="album-detail-info">
+                        <span class="album-detail-tipo">Álbum</span>
+                        <h1 class="album-detail-nombre" th:text="${album.nombre}">Nombre</h1>
+                        <div class="album-detail-meta">
+                            <span th:if="${album.artista != null}"
+                                  style="font-weight:700;"
+                                  th:text="${album.artista.nombre}"></span>
+                            <span th:if="${album.fechaLanzamiento != null}"
+                                  th:text="' · ' + ${#temporals.format(album.fechaLanzamiento, 'yyyy')}"></span>
+                            <span th:if="${album.canciones != null and !#lists.isEmpty(album.canciones)}"
+                                  th:text="' · ' + ${#lists.size(album.canciones)} + ' canciones'"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles -->
+                <div class="album-detail-controls">
+                    <button class="btn btn-primary album-play-all" id="btnPlayAll"
+                            th:if="${album.canciones != null and !#lists.isEmpty(album.canciones)}">
+                        <i class="ti ti-player-play-filled"></i>
+                    </button>
+                    <a th:href="@{/cliente/albums/}" class="btn btn-secondary">
+                        <i class="ti ti-arrow-left"></i> Volver
+                    </a>
+                </div>
+
+                <!-- Tracklist -->
+                <div class="album-tracklist" th:if="${album.canciones != null and !#lists.isEmpty(album.canciones)}">
+                    <div class="album-tracklist-header">
+                        <span class="track-num">#</span>
+                        <span>Título</span>
+                        <span style="text-align:right;">Duración</span>
+                    </div>
+                    <hr style="border-color:#282828; margin:0 0 8px;"/>
+
+                    <div class="album-track"
+                         th:each="cancion, i : ${album.canciones}"
+                         th:attr="data-audio=${cancion.audioUrl},
+                                  data-title=${cancion.titulo},
+                                  data-cover=${cancion.portadaUrl},
+                                  data-artista=${album.artista != null ? album.artista.nombre : ''},
+                                  data-idx=${i.index}">
+
+                        <span class="track-num" th:text="${i.count}">1</span>
+
+                        <div class="track-info">
+                            <div class="track-cover" th:classappend="|swatch-${cancion.idCancion % 6}|">
+                                <img th:if="${cancion.portadaUrl != null and !#strings.isEmpty(cancion.portadaUrl)}"
+                                     th:src="${cancion.portadaUrl}" alt=""
+                                     style="width:100%;height:100%;object-fit:cover;"
+                                     onerror="this.style.display='none'"/>
+                                <i class="ti ti-disc"
+                                   th:if="${cancion.portadaUrl == null or #strings.isEmpty(cancion.portadaUrl)}"
+                                   style="font-size:14px;color:rgba(255,255,255,.5);"></i>
+                                <span class="track-play-icon"><i class="ti ti-player-play-filled"></i></span>
+                            </div>
+                            <div class="track-text">
+                                <span class="track-titulo" th:text="${cancion.titulo}">Título</span>
+                                <span class="track-artista"
+                                      th:text="${!#lists.isEmpty(cancion.artistas)}
+                                               ? ${cancion.artistas[0].nombre}
+                                               : (${album.artista != null ? album.artista.nombre : 'Artista desconocido'})">
+                                </span>
+                            </div>
+                        </div>
+
+                        <span class="track-duracion" th:text="${cancion.duracionFormateada}">0:00</span>
+                    </div>
+                </div>
+
+                <!-- Empty -->
+                <div th:if="${album.canciones == null or #lists.isEmpty(album.canciones)}"
+                     class="empty-state" style="margin-top:40px;">
+                    <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
+                    <h3>Este álbum no tiene canciones</h3>
+                    <p>El administrador aún no ha agregado canciones.</p>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Mini player -->
+        <div class="mini-player" id="miniPlayer" style="display:none;">
+            <div class="mini-player-left">
+                <img class="mini-player-cover" id="miniCover" src="" alt=""/>
+                <div class="mini-player-info">
+                    <span class="mini-player-title"  id="miniTitle">—</span>
+                    <span class="mini-player-artist" id="miniArtist">—</span>
+                </div>
+                <button class="mini-heart"><i class="ti ti-heart"></i></button>
+            </div>
+            <div class="mini-player-center">
+                <div class="mini-controls">
+                    <button class="ctrl-btn" id="ctrlPrev"><i class="ti ti-player-skip-back-filled"></i></button>
+                    <button class="ctrl-btn ctrl-play" id="ctrlPlay">
+                        <i class="ti ti-player-play-filled" id="playIcon"></i>
+                    </button>
+                    <button class="ctrl-btn" id="ctrlNext"><i class="ti ti-player-skip-forward-filled"></i></button>
+                </div>
+                <div class="mini-progress">
+                    <span class="mini-time" id="miniCurrent">0:00</span>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                    </div>
+                    <span class="mini-time" id="miniDuration">0:00</span>
+                </div>
+            </div>
+            <div class="mini-player-right">
+                <button class="ctrl-btn"><i class="ti ti-volume"></i></button>
+                <div class="volume-bar" id="volumeBar">
+                    <div class="volume-fill" id="volumeFill" style="width:70%"></div>
+                </div>
+            </div>
+        </div>
+
+        <audio id="audioPlayer"></audio>
+        <script th:src="@{/js/funciones.js}"></script>
+        <script th:src="@{/js/cliente.js}"></script>
+        <script th:src="@{/js/home.js}"></script>
+        <script>
+        'use strict';
+        const audio      = document.getElementById('audioPlayer');
+        const miniPlayer = document.getElementById('miniPlayer');
+        let queue = [], currentIdx = 0;
+
+        document.querySelectorAll('.album-track').forEach(t => {
+            queue.push({ audio: t.dataset.audio||'', title: t.dataset.title||'',
+                         cover: t.dataset.cover||'', artista: t.dataset.artista||'' });
+        });
+
+        function fmt(s) { s=Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+        function playTrack(idx) {
+            if (!queue[idx]?.audio) return;
+            currentIdx = idx;
+            audio.src  = queue[idx].audio;
+            audio.volume = parseFloat(document.getElementById('volumeFill').style.width)/100 || 0.7;
+            audio.play().catch(()=>{});
+            miniPlayer.style.display = 'flex';
+            document.getElementById('miniCover').src          = queue[idx].cover;
+            document.getElementById('miniTitle').textContent  = queue[idx].title;
+            document.getElementById('miniArtist').textContent = queue[idx].artista;
+            document.getElementById('playIcon').className     = 'ti ti-player-pause-filled';
+            document.querySelectorAll('.album-track').forEach((t,i) => t.classList.toggle('track-active', i===idx));
+        }
+
+        document.querySelectorAll('.album-track').forEach((t,i) => t.addEventListener('click', () => playTrack(i)));
+        document.getElementById('btnPlayAll')?.addEventListener('click', () => playTrack(0));
+
+        document.getElementById('ctrlPlay').addEventListener('click', () => {
+            if (audio.paused) { audio.play(); document.getElementById('playIcon').className='ti ti-player-pause-filled'; }
+            else              { audio.pause(); document.getElementById('playIcon').className='ti ti-player-play-filled'; }
+        });
+        document.getElementById('ctrlNext').addEventListener('click', () => playTrack((currentIdx+1)%queue.length));
+        document.getElementById('ctrlPrev').addEventListener('click', () => {
+            if (audio.currentTime > 3) { audio.currentTime=0; return; }
+            playTrack((currentIdx-1+queue.length)%queue.length);
+        });
+        audio.addEventListener('ended', () => playTrack((currentIdx+1)%queue.length));
+        audio.addEventListener('timeupdate', () => {
+            if (!audio.duration) return;
+            document.getElementById('progressFill').style.width = (audio.currentTime/audio.duration*100)+'%';
+            document.getElementById('miniCurrent').textContent  = fmt(audio.currentTime);
+            document.getElementById('miniDuration').textContent = fmt(audio.duration);
+        });
+        document.getElementById('progressBar').addEventListener('click', e => {
+            const r = e.currentTarget.getBoundingClientRect();
+            audio.currentTime = ((e.clientX-r.left)/r.width)*(audio.duration||0);
+        });
+        document.getElementById('volumeBar').addEventListener('click', e => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const p = Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+            document.getElementById('volumeFill').style.width = (p*100)+'%';
+            audio.volume = p;
+        });
+        </script>
+    </body>
+</html>
