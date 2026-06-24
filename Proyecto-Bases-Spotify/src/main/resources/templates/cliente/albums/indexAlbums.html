@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Álbums - Spotify</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="stylesheet" th:href="@{/css/cliente.css}"/>
+        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+    </head>
+    <body class="with-navbar">
+
+        <div th:replace="~{cliente/fragments/navbar :: navbar}"></div>
+
+        <main class="cliente-main" id="mainContent">
+            <div class="sp-content-wrap">
+
+                <div class="page-header" style="margin-bottom:24px;">
+                    <div>
+                        <h1 class="page-title-main">
+                            <i class="ti ti-disc" style="color:var(--green);"></i> Álbums
+                        </h1>
+                        <p class="page-title-sub">Explorá todos los álbums disponibles en la plataforma.</p>
+                    </div>
+                    <a th:href="@{/cliente/home}" class="btn btn-secondary">
+                        <i class="ti ti-arrow-left"></i> Volver
+                    </a>
+                </div>
+
+                <!-- Buscador + contador -->
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+                    <div class="table-search" style="max-width:400px; flex:1;">
+                        <i class="ti ti-search"></i>
+                        <input type="text" id="searchAlbums" placeholder="Buscar álbum o artista..."/>
+                    </div>
+                    <span class="table-count" id="countAlbums"
+                          th:text="${#lists.size(albums)} + ' álbum(s)'"></span>
+                </div>
+
+                <!-- Empty -->
+                <div th:if="${#lists.isEmpty(albums)}" class="empty-state" style="margin-top:60px;">
+                    <div class="empty-state-icon"><i class="ti ti-disc-off"></i></div>
+                    <h3>No hay álbums disponibles</h3>
+                    <p>Volvé más tarde.</p>
+                </div>
+
+                <!-- Grid -->
+                <div class="albums-cliente-grid" id="albumsGrid" th:if="${!#lists.isEmpty(albums)}">
+                    <a class="album-card-cliente"
+                       th:each="album : ${albums}"
+                       th:href="@{/cliente/albums/{id}(id=${album.idAlbum})}"
+                       th:attr="data-nombre=${album.nombre},
+                                data-artista=${album.artista != null ? album.artista.nombre : ''}"
+                       style="text-decoration:none; color:inherit;">
+
+                        <div class="album-card-cover" th:classappend="|swatch-${album.idAlbum % 6}|">
+                            <img th:if="${album.canciones != null and !#lists.isEmpty(album.canciones)
+                                         and album.canciones[0].portadaUrl != null
+                                         and !#strings.isEmpty(album.canciones[0].portadaUrl)}"
+                                 th:src="${album.canciones[0].portadaUrl}"
+                                 alt="" class="album-card-img"
+                                 onerror="this.style.display='none'"/>
+                            <i class="ti ti-disc album-card-icon"
+                               th:if="${album.canciones == null or #lists.isEmpty(album.canciones)
+                                        or album.canciones[0].portadaUrl == null
+                                        or #strings.isEmpty(album.canciones[0].portadaUrl)}"></i>
+                            <div class="album-card-play">
+                                <i class="ti ti-player-play-filled"></i>
+                            </div>
+                        </div>
+
+                        <div class="album-card-body">
+                            <span class="album-card-nombre" th:text="${album.nombre}">Nombre</span>
+                            <span class="album-card-artista">
+                                <i class="ti ti-microphone-2"></i>
+                                <span th:text="${album.artista != null ? album.artista.nombre : 'Artista desconocido'}"></span>
+                            </span>
+                            <span class="album-card-meta">
+                                <span th:if="${album.fechaLanzamiento != null}"
+                                      th:text="${#temporals.format(album.fechaLanzamiento, 'yyyy')}"></span>
+                                <span th:if="${album.canciones != null and !#lists.isEmpty(album.canciones)}"
+                                      th:text="' · ' + ${#lists.size(album.canciones)} + ' canción(es)'"></span>
+                            </span>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+        </main>
+
+        <script th:src="@{/js/funciones.js}"></script>
+        <script th:src="@{/js/cliente.js}"></script>
+        <script th:src="@{/js/home.js}"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const input   = document.getElementById('searchAlbums');
+            const cards   = document.querySelectorAll('.album-card-cliente');
+            const counter = document.getElementById('countAlbums');
+            if (!input) return;
+            input.addEventListener('input', function () {
+                const q = this.value.toLowerCase().trim();
+                let visible = 0;
+                cards.forEach(card => {
+                    const match = (card.dataset.nombre  || '').toLowerCase().includes(q)
+                               || (card.dataset.artista || '').toLowerCase().includes(q);
+                    card.style.display = match ? '' : 'none';
+                    if (match) visible++;
+                });
+                counter.textContent = visible + ' álbum(s)';
+            });
+        });
+        </script>
+    </body>
+</html>

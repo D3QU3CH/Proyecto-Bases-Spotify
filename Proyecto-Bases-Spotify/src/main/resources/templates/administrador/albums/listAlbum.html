@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Álbums - Spotify Admin</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+    </head>
+    <body class="with-sidebar">
+
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+
+        <div class="main-content">
+            <main class="page-main">
+
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title-main">Álbums</h1>
+                        <p class="page-title-sub">Administrá los álbums registrados en la plataforma</p>
+                    </div>
+                    <a th:href="@{/admin/albums/crear}" class="btn btn-primary">
+                        <i class="ti ti-plus"></i> Nuevo Álbum
+                    </a>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-purple">
+                            <i class="ti ti-disc"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value" th:text="${#lists.size(albums)}">0</div>
+                            <div class="stat-label">Total Álbums</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${mensaje}" class="success-msg">
+                    <i class="ti ti-circle-check"></i>
+                    <span th:text="${mensaje}"></span>
+                </div>
+                <div th:if="${error}" class="error-msg">
+                    <i class="ti ti-alert-circle"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <div class="table-card">
+
+                    <div class="table-toolbar" th:if="${!#lists.isEmpty(albums)}">
+                        <div class="table-toolbar-left">
+                            <div class="table-search">
+                                <i class="ti ti-search"></i>
+                                <input type="text" placeholder="Buscar álbum..."
+                                       class="js-table-search"
+                                       data-target="albumsTable"
+                                       data-label="álbums"/>
+                            </div>
+                        </div>
+                        <span class="table-count" th:text="${#lists.size(albums)} + ' álbums'"></span>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(albums)}" class="empty-state">
+                        <div class="empty-state-icon"><i class="ti ti-disc-off"></i></div>
+                        <h3>No hay álbums registrados</h3>
+                        <p>Creá el primer álbum.</p>
+                    </div>
+
+                    <table class="data-table" id="albumsTable" th:if="${!#lists.isEmpty(albums)}">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Artista</th>
+                                <th>Canciones</th>
+                                <th>Fecha lanzamiento</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="album : ${albums}">
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar">
+                                            <i class="ti ti-disc"></i>
+                                        </div>
+                                        <span class="user-name" th:text="${album.nombre}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${album.artista != null}" th:text="${album.artista.nombre}"></span>
+                                    <span th:unless="${album.artista != null}" class="text-muted">—</span>
+                                </td>
+                                <td>
+                                    <span th:if="${album.canciones == null or #lists.isEmpty(album.canciones)}"
+                                          class="text-muted">Sin canciones</span>
+                                    <span th:unless="${album.canciones == null or #lists.isEmpty(album.canciones)}"
+                                          th:text="${#lists.size(album.canciones)} + ' canción(es)'"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${album.fechaLanzamiento != null}"
+                                          th:text="${#temporals.format(album.fechaLanzamiento, 'dd/MM/yyyy')}"></span>
+                                    <span th:unless="${album.fechaLanzamiento != null}" class="text-muted">—</span>
+                                </td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <a th:href="@{/admin/albums/editar/{id}(id=${album.idAlbum})}"
+                                           class="btn-action btn-edit">
+                                            <i class="ti ti-pencil"></i> Editar
+                                        </a>
+                                        <form th:action="@{/admin/albums/eliminar/{id}(id=${album.idAlbum})}"
+                                              method="post"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('¿Seguro que querés eliminar este álbum?')">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button type="submit" class="btn-action btn-delete">
+                                                <i class="ti ti-trash"></i> Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </main>
+        </div>
+
+        <script th:src="@{/js/funciones.js}"></script>
+    </body>
+</html>
