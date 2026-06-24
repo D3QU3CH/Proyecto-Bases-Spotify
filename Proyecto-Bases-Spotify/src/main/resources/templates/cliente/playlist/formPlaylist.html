@@ -20,10 +20,7 @@
                 </a>
                 <h1 class="page-title-main"
                     th:text="${playlist.idPlaylist == null} ? 'Crear Playlist' : 'Editar Playlist'">Playlist</h1>
-                <p class="page-title-sub"
-                   th:text="${playlist.idPlaylist == null}
-                   ? 'Dale un nombre a tu nueva playlist.'
-                   : 'Cambiá el nombre de tu playlist.'"></p>
+                <br></br>
 
                 <div th:if="${error}" class="error-msg">
                     <i class="ti ti-alert-circle"></i>

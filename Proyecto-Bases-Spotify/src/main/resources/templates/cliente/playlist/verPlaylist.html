@@ -50,6 +50,12 @@
                         </form>
 
                         <span class="pv-meta" th:text="${#lists.size(canciones)} + ' canciones'"></span>
+
+                        <!-- Botón play all -->
+                        <button class="btn btn-primary album-play-all" id="btnPlayAll"
+                                th:if="${!canciones.isEmpty()}">
+                            <i class="ti ti-player-play-filled"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -61,17 +67,21 @@
                     <p>Agregá canciones desde el catálogo de abajo.</p>
                 </div>
 
-                <div class="pv-songs-list" th:if="${!canciones.isEmpty()}">
-                    <div class="pv-song-row"  th:each="cancion : ${canciones}"
+                <div class="pv-songs-list" id="pvSongsList" th:if="${!canciones.isEmpty()}">
+                    <div class="pv-song-row"
+                         th:each="cancion, i : ${canciones}"
                          th:attr="data-title=${cancion.titulo},
                          data-artist=${!#lists.isEmpty(cancion.artistas)} ? ${cancion.artistas[0].nombre} : 'Desconocido',
                          data-cover=${cancion.portadaUrl} ?: '',
-                         data-preview=${cancion.audioUrl} ?: ''">
-                        <div class="pv-song-cover">
+                         data-preview=${cancion.audioUrl} ?: '',
+                         data-id-cancion=${cancion.idCancion},
+                         data-idx=${i.index}">
+                        <div class="pv-song-cover" style="position:relative; cursor:pointer;">
                             <img th:if="${cancion.portadaUrl != null}" th:src="${cancion.portadaUrl}" alt=""/>
                             <i th:if="${cancion.portadaUrl == null}" class="ti ti-music"></i>
+                            <span class="track-play-icon"><i class="ti ti-player-play-filled"></i></span>
                         </div>
-                        <div class="pv-song-info">
+                        <div class="pv-song-info" style="cursor:pointer;">
                             <span class="pv-song-title" th:text="${cancion.titulo}">Título</span>
                             <span class="pv-song-artist">
                                 <span th:each="art, artStat : ${cancion.artistas}"

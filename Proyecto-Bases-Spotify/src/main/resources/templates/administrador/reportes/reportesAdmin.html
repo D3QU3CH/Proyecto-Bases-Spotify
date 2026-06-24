@@ -1,173 +1,183 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Reportes - Spotify Admin</title>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <link rel="stylesheet" th:href="@{/css/style.css}"/>
-    <link rel="icon" type="image/png"
-          href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
-    <style>
-        .reportes-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
-        @media (max-width: 900px) {
-            .reportes-grid { grid-template-columns: 1fr; }
-        }
-    </style>
-</head>
-<body class="with-sidebar">
+    <head>
+        <title>Reportes - Spotify Admin</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <link rel="stylesheet" th:href="@{/css/style.css}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
+    </head>
+    <body class="with-sidebar">
 
-<div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
+        <div th:replace="~{administrador/fragments/sidebar :: sidebar}"></div>
 
-<div class="main-content">
-    <main class="page-main">
+        <div class="main-content">
+            <main class="page-main">
 
-        <div class="page-header">
-            <div>
-                <h1 class="page-title-main">Reportes</h1>
-                <p class="page-title-sub">Estadísticas de uso de la plataforma</p>
-            </div>
-        </div>
-
-        <!-- Tarjetas top -->
-        <div class="stats-row">
-
-            <div class="stat-card">
-                <div class="stat-icon stat-icon-blue">
-                    <i class="ti ti-user-star"></i>
-                </div>
-                <div class="stat-info">
-                    <div class="stat-value"
-                         th:text="${topUsuario != null ? topUsuario.totalCanciones : 0}">0</div>
-                    <div class="stat-label">
-                        Usuario más activo &mdash;
-                        <span class="badge badge-active"
-                              th:if="${topUsuario != null}"
-                              th:text="${topUsuario.nombre}"></span>
-                        <span th:if="${topUsuario == null}">Sin datos</span>
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title-main">Reportes</h1>
+                        <p class="page-title-sub">Estadísticas de uso de la plataforma</p>
                     </div>
                 </div>
-            </div>
 
-            <div class="stat-card">
-                <div class="stat-icon stat-icon-green">
-                    <i class="ti ti-playlist"></i>
-                </div>
-                <div class="stat-info">
-                    <div class="stat-value"
-                         th:text="${topPlaylist != null ? topPlaylist.totalCanciones : 0}">0</div>
-                    <div class="stat-label">
-                        Playlist con más canciones &mdash;
-                        <span class="badge badge-active"
-                              th:if="${topPlaylist != null}"
-                              th:text="${topPlaylist.nombre}"></span>
-                        <span th:if="${topPlaylist == null}">Sin datos</span>
+                <!-- Tarjetas TOP -->
+                <div class="stats-row">
+                    <div class="stat-card reporte-top-card">
+                        <div class="reporte-top-icon reporte-top-blue">
+                            <i class="ti ti-user-star"></i>
+                        </div>
+                        <div class="reporte-top-body">
+                            <div class="reporte-top-label">Usuario más activo</div>
+                            <div class="reporte-top-name" th:text="${topUsuario != null ? topUsuario[0] : '—'}">—</div>
+                            <div class="reporte-top-value">
+                                <i class="ti ti-headphones"></i>
+                                <span th:text="${topUsuario != null ? topUsuario[1] + ' reproducciones' : 'Sin datos'}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card reporte-top-card">
+                        <div class="reporte-top-icon reporte-top-green">
+                            <i class="ti ti-playlist"></i>
+                        </div>
+                        <div class="reporte-top-body">
+                            <div class="reporte-top-label">Playlist más grande</div>
+                            <div class="reporte-top-name" th:text="${topPlaylist != null ? topPlaylist[0] : '—'}">—</div>
+                            <div class="reporte-top-value">
+                                <i class="ti ti-music"></i>
+                                <span th:text="${topPlaylist != null ? topPlaylist[1] + ' canciones' : 'Sin datos'}">0</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-        </div>
+                <!-- Grid de reportes -->
+                <div class="reportes-grid">
 
-        <!-- Grid de reportes -->
-        <div class="reportes-grid">
+                    <!-- Reporte 1 -->
+                    <div class="reporte-card">
+                        <div class="reporte-card-header">
+                            <div class="reporte-card-icon reporte-top-blue">
+                                <i class="ti ti-users"></i>
+                            </div>
+                            <div>
+                                <div class="reporte-card-title">Reproducciones por usuario</div>
+                                <div class="reporte-card-sub">Usuarios ordenados por actividad</div>
+                            </div>
+                            <span class="reporte-badge" th:text="${#lists.size(cancionesPorUsuario)} + ' usuarios'"></span>
+                        </div>
 
-            <!-- Reporte 1: Canciones por usuario -->
-            <div class="table-card">
-                <div class="table-toolbar">
-                    <div class="table-toolbar-left">
-                        <i class="ti ti-users"
-                           style="font-size:1.2rem;color:var(--accent)"></i>
-                        <strong style="margin-left:.5rem">Reproducciones por usuario</strong>
-                    </div>
-                    <span class="table-count"
-                          th:text="${#lists.size(cancionesPorUsuario)} + ' usuarios'"></span>
-                </div>
+                        <div th:if="${#lists.isEmpty(cancionesPorUsuario)}" class="reporte-empty">
+                            <i class="ti ti-users-off"></i>
+                            <p>Ningún usuario ha reproducido canciones aún.</p>
+                        </div>
 
-                <div th:if="${#lists.isEmpty(cancionesPorUsuario)}" class="empty-state">
-                    <div class="empty-state-icon"><i class="ti ti-users"></i></div>
-                    <h3>Sin datos</h3>
-                    <p>Ningún usuario ha reproducido canciones aún.</p>
-                </div>
-
-                <table class="data-table"
-                       th:if="${!#lists.isEmpty(cancionesPorUsuario)}">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Usuario</th>
-                            <th>Canciones reproducidas</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="r, stat : ${cancionesPorUsuario}">
-                            <td th:text="${stat.index + 1}">1</td>
-                            <td>
-                                <div class="user-cell">
-                                    <span class="user-name" th:text="${r.nombre}">Nombre</span>
+                        <div class="reporte-ranking" th:if="${!#lists.isEmpty(cancionesPorUsuario)}">
+                            <div th:each="r, s : ${cancionesPorUsuario}" class="reporte-ranking-row"
+                                 th:classappend="${s.index == 0} ? 'rank-gold' : (${s.index == 1} ? 'rank-silver' : (${s.index == 2} ? 'rank-bronze' : ''))">
+                                <div class="rank-pos">
+                                    <i th:if="${s.index == 0}" class="ti ti-trophy"></i>
+                                    <i th:if="${s.index == 1}" class="ti ti-medal"></i>
+                                    <i th:if="${s.index == 2}" class="ti ti-award"></i>
+                                    <span th:if="${s.index > 2}" th:text="${s.index + 1}"></span>
                                 </div>
-                            </td>
-                            <td>
-                                <span class="badge badge-active"
-                                      th:text="${r.totalCanciones}">0</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Reporte 2: Canciones por playlist -->
-            <div class="table-card">
-                <div class="table-toolbar">
-                    <div class="table-toolbar-left">
-                        <i class="ti ti-playlist"
-                           style="font-size:1.2rem;color:var(--accent)"></i>
-                        <strong style="margin-left:.5rem">Canciones por playlist</strong>
-                    </div>
-                    <span class="table-count"
-                          th:text="${#lists.size(cancionesPorPlaylist)} + ' playlists'"></span>
-                </div>
-
-                <div th:if="${#lists.isEmpty(cancionesPorPlaylist)}" class="empty-state">
-                    <div class="empty-state-icon"><i class="ti ti-playlist"></i></div>
-                    <h3>Sin datos</h3>
-                    <p>No hay canciones en ninguna playlist todavía.</p>
-                </div>
-
-                <table class="data-table"
-                       th:if="${!#lists.isEmpty(cancionesPorPlaylist)}">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Playlist</th>
-                            <th>Total canciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="r, stat : ${cancionesPorPlaylist}">
-                            <td th:text="${stat.index + 1}">1</td>
-                            <td>
-                                <div class="user-cell">
-                                    <span class="user-name" th:text="${r.nombre}">Nombre</span>
+                                <div class="rank-name" th:text="${r[0]}"></div>
+                                <div class="rank-bar-wrap">
+                                    <div class="rank-bar">
+                                        <div class="rank-bar-fill" th:style="'width:' + (${#lists.size(cancionesPorUsuario) > 0} ? (${r[1]} * 100 / ${cancionesPorUsuario[0][1]}) : 0) + '%'"></div>
+                                    </div>
                                 </div>
-                            </td>
-                            <td>
-                                <span class="badge badge-active"
-                                      th:text="${r.totalCanciones}">0</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                                <div class="rank-value" th:text="${r[1]}"></div>
+                            </div>
+                        </div>
+                    </div>
 
+                    <!-- Reporte 2 -->
+                    <div class="reporte-card">
+                        <div class="reporte-card-header">
+                            <div class="reporte-card-icon reporte-top-green">
+                                <i class="ti ti-playlist"></i>
+                            </div>
+                            <div>
+                                <div class="reporte-card-title">Canciones por playlist</div>
+                                <div class="reporte-card-sub">Playlists ordenadas por tamaño</div>
+                            </div>
+                            <span class="reporte-badge" th:text="${#lists.size(cancionesPorPlaylist)} + ' playlists'"></span>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(cancionesPorPlaylist)}" class="reporte-empty">
+                            <i class="ti ti-playlist-off"></i>
+                            <p>No hay canciones en ninguna playlist todavía.</p>
+                        </div>
+
+                        <div class="reporte-ranking" th:if="${!#lists.isEmpty(cancionesPorPlaylist)}">
+                            <div th:each="r, s : ${cancionesPorPlaylist}" class="reporte-ranking-row"
+                                 th:classappend="${s.index == 0} ? 'rank-gold' : (${s.index == 1} ? 'rank-silver' : (${s.index == 2} ? 'rank-bronze' : ''))">
+                                <div class="rank-pos">
+                                    <i th:if="${s.index == 0}" class="ti ti-trophy"></i>
+                                    <i th:if="${s.index == 1}" class="ti ti-medal"></i>
+                                    <i th:if="${s.index == 2}" class="ti ti-award"></i>
+                                    <span th:if="${s.index > 2}" th:text="${s.index + 1}"></span>
+                                </div>
+                                <div class="rank-name" th:text="${r[0]}"></div>
+                                <div class="rank-bar-wrap">
+                                    <div class="rank-bar">
+                                        <div class="rank-bar-fill rank-bar-green" th:style="'width:' + (${#lists.size(cancionesPorPlaylist) > 0} ? (${r[1]} * 100 / ${cancionesPorPlaylist[0][1]}) : 0) + '%'"></div>
+                                    </div>
+                                </div>
+                                <div class="rank-value" th:text="${r[1]}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reporte 5 — ancho completo -->
+                    <div class="reporte-card reporte-card-full">
+                        <div class="reporte-card-header">
+                            <div class="reporte-card-icon reporte-top-purple">
+                                <i class="ti ti-disc"></i>
+                            </div>
+                            <div>
+                                <div class="reporte-card-title">Promedio de duración por álbum</div>
+                                <div class="reporte-card-sub">Duración promedio de las canciones de cada álbum</div>
+                            </div>
+                            <span class="reporte-badge" th:text="${#lists.size(promedioPorAlbum)} + ' álbums'"></span>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(promedioPorAlbum)}" class="reporte-empty">
+                            <i class="ti ti-disc-off"></i>
+                            <p>No hay álbums con canciones registradas.</p>
+                        </div>
+
+                        <div class="reporte-album-grid" th:if="${!#lists.isEmpty(promedioPorAlbum)}">
+                            <div th:each="r, s : ${promedioPorAlbum}" class="reporte-album-item">
+                                <div class="reporte-album-rank" th:text="${s.index + 1}"></div>
+                                <div class="reporte-album-cover">
+                                    <img th:if="${r[2] != null and !#strings.isEmpty(r[2])}"
+                                         th:src="${r[2]}"
+                                         alt=""
+                                         style="width:100%;height:100%;object-fit:cover;border-radius:6px;"
+                                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"/>
+                                    <i class="ti ti-disc"
+                                       th:style="${r[2] != null and !#strings.isEmpty(r[2])} ? 'display:none' : ''"></i>
+                                </div>
+                                <div class="reporte-album-info">
+                                    <div class="reporte-album-nombre" th:text="${r[0]}"></div>
+                                    <div class="reporte-album-dur">
+                                        <i class="ti ti-clock"></i>
+                                        <span th:text="${#numbers.formatDecimal(r[1], 1, 0)} + ' seg promedio'"></span>
+                                    </div>
+                                </div>
+                                <div class="reporte-album-badge">
+                                    <span th:text="${#numbers.formatDecimal(r[1] / 60, 1, 1)} + ' min'"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
         </div>
 
-    </main>
-</div>
-
-<script th:src="@{/js/funciones.js}"></script>
-</body>
+        <script th:src="@{/js/funciones.js}"></script>
+    </body>
 </html>

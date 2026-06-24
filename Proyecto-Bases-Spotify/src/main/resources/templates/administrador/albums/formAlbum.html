@@ -24,8 +24,7 @@
                         <p class="page-title-sub"
                            th:text="${album.idAlbum == null}
                            ? 'Completá los datos para registrar un nuevo álbum.'
-                           : 'Modificá los datos del álbum.'">
-                        </p>
+                           : 'Modificá los datos del álbum.'"></p>
                     </div>
                 </div>
 
@@ -40,7 +39,7 @@
                           : @{/admin/albums/editar/{id}(id=${album.idAlbum})}"
                           th:object="${album}"
                           method="post"
-                          data-min-chips='{"cancionIds": 0}'>
+                          data-min-chips='{"cancionIds": 1}'>
 
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
@@ -51,7 +50,6 @@
 
                             <div class="form-grid">
 
-                                <!-- Nombre -->
                                 <div class="form-group form-full">
                                     <label class="form-label">
                                         <i class="ti ti-music-note"></i> Nombre del álbum
@@ -70,27 +68,44 @@
                                     </small>
                                 </div>
 
-                                <!-- Fecha lanzamiento -->
+                                <div class="form-group form-full">
+                                    <label class="form-label">
+                                        <i class="ti ti-photo"></i> Portada (URL)
+                                    </label>
+                                    <input type="url"
+                                           th:field="*{portadaUrl}"
+                                           id="albumPortadaUrl"
+                                           class="form-control"
+                                           placeholder="Ej: https://ejemplo.com/portada.jpg"
+                                           required
+                                           maxlength="255"/>
+                                    <small class="form-hint">
+                                        <i class="ti ti-info-circle"></i>
+                                        Link directo a una imagen cuadrada (jpg, png, webp).
+                                    </small>
+                                </div>
+
                                 <div class="form-group form-full">
                                     <label class="form-label">
                                         <i class="ti ti-calendar"></i> Fecha de lanzamiento
                                     </label>
                                     <input type="date"
-                                           th:field="*{fechaLanzamiento}"
-                                           class="form-control"/>
+                                           name="fechaLanzamiento"
+                                           th:value="${album.fechaLanzamiento}"
+                                           class="form-control"
+                                           required/>
                                     <small class="form-hint">
                                         <i class="ti ti-info-circle"></i>
-                                        Opcional.
+                                        Fecha oficial de lanzamiento del álbum.
                                     </small>
                                 </div>
 
-                                <!-- Artista (select único) -->
                                 <div class="form-group form-full">
                                     <label class="form-label">
                                         <i class="ti ti-microphone"></i> Artista
                                     </label>
                                     <select name="artistaId" class="form-control" required>
-                                        <option value="">— Seleccioná un artista —</option>
+                                        <option value="">- Seleccioná un artista -</option>
                                         <option th:each="artista : ${artistasDisponibles}"
                                                 th:value="${artista.idArtista}"
                                                 th:text="${artista.nombre}"
@@ -103,12 +118,11 @@
                                     </small>
                                 </div>
 
-                                <!-- Canciones (chips) -->
                                 <div class="form-group form-full">
                                     <label class="form-label">
                                         <i class="ti ti-music"></i> Canciones
                                     </label>
-                                    <div class="chip-select">
+                                    <div class="chip-select chip-select-scroll">
                                         <label th:each="cancion : ${cancionesDisponibles}" class="chip-option">
                                             <input type="checkbox"
                                                    name="cancionIds"
@@ -117,9 +131,12 @@
                                             <span th:text="${cancion.titulo}">Canción</span>
                                         </label>
                                     </div>
+                                    <span class="chip-select-hint-error">
+                                        <i class="ti ti-alert-circle"></i> Seleccioná al menos una canción.
+                                    </span>
                                     <small class="form-hint">
                                         <i class="ti ti-info-circle"></i>
-                                        Seleccioná las canciones que pertenecen a este álbum. Podés elegir varias.
+                                        Hacé clic en las canciones que pertenecen a este álbum. Podés elegir varias.
                                     </small>
                                 </div>
 

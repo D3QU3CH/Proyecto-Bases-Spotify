@@ -307,17 +307,19 @@ function buildSongCard(track, globalIdx, localQueue, position) {
         shuffledOrder = [...Array(queue.length).keys()].sort(() => Math.random() - 0.5);
         playTrack(queue[globalIdx], globalIdx);
         miniPlayer.classList.add('show');
+
+        // Registrar reproducción
         const idCancion = card.dataset.idCancion;
         if (idCancion) {
             const token = document.cookie.split(';')
-                    .find(c => c.trim().startsWith('XSRF-TOKEN='))
-                    ?.split('=')[1];
+                    .find(c => c.trim().startsWith('XSRF-TOKEN='))?.split('=')[1];
             fetch('/cliente/reproduccion/' + idCancion, {
                 method: 'POST',
                 headers: {'X-XSRF-TOKEN': token || ''}
             });
         }
     }
+
     if (playBtn)
         playBtn.addEventListener('click', doPlay);
     card.addEventListener('click', doPlay);
@@ -546,7 +548,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }));
 
         topTrack.innerHTML = '';
-       topQueue.forEach((t, i) => topTrack.appendChild(buildSongCard(t, i, topQueue, i + 1)));
+        topQueue.forEach((t, i) => topTrack.appendChild(buildSongCard(t, i, topQueue, i + 1)));
 
         if (topBtnL && topBtnR) {
             const amt = () => Math.min(topTrack.clientWidth * 0.75, 600);
@@ -554,6 +556,29 @@ document.addEventListener('DOMContentLoaded', () => {
             topBtnR.addEventListener('click', () => topTrack.scrollBy({left: amt(), behavior: 'smooth'}));
         }
     }
+
+    // ── Carrusel álbumes ────────────────────────────────────────
+    // ── Carrusel álbumes ────────────────────────────────────────
+    const trackAlbumes = document.getElementById('trackAlbumes');
+    const albumesBtnL = document.getElementById('albumesBtnL');
+    const albumesBtnR = document.getElementById('albumesBtnR');
+
+    if (trackAlbumes && albumesBtnL && albumesBtnR) {
+        const amt = () => Math.min(trackAlbumes.clientWidth * 0.75, 600);
+        albumesBtnL.addEventListener('click', () => trackAlbumes.scrollBy({left: -amt(), behavior: 'smooth'}));
+        albumesBtnR.addEventListener('click', () => trackAlbumes.scrollBy({left: amt(), behavior: 'smooth'}));
+    }
+
+    // Click en card de álbum del home
+    trackAlbumes?.querySelectorAll('.song-card').forEach(card => {
+        card.addEventListener('click', e => {
+            if (e.target.closest('.song-play-btn'))
+                return;
+            const href = card.dataset.href;
+            if (href)
+                window.location.href = href;
+        });
+    });
 
     console.log('🎵 Cargando secciones del home...');
     SECCIONES.forEach(cargarSeccion);
@@ -566,6 +591,17 @@ window.setQueueAndPlay = function (newQueue, idx) {
     shuffledOrder = [...Array(queue.length).keys()].sort(() => Math.random() - 0.5);
     playTrack(queue[idx], idx);
     miniPlayer.classList.add('show');
+
+    // Registrar reproducción inicial
+    const idCancion = queue[idx]?.idCancion;
+    if (idCancion) {
+        const token = document.cookie.split(';')
+                .find(c => c.trim().startsWith('XSRF-TOKEN='))?.split('=')[1];
+        fetch('/cliente/reproduccion/' + idCancion, {
+            method: 'POST',
+            headers: {'X-XSRF-TOKEN': token || ''}
+        });
+    }
 };
 
 function mostrarModalSaltos() {

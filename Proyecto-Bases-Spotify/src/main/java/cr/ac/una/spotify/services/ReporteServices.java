@@ -1,6 +1,5 @@
 package cr.ac.una.spotify.services;
 
-import cr.ac.una.spotify.domain.Reporte;
 import cr.ac.una.spotify.repository.ReporteRepository;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,19 +11,23 @@ public class ReporteServices {
     @Autowired
     private ReporteRepository reporteRepository;
 
-    public List<Reporte.UsuarioCancion> getCancionesPorUsuario() {
+    public List<Object[]> getCancionesPorUsuario() {
         return reporteRepository.cancionesPorUsuario();
     }
 
-    public List<Reporte.PlaylistCancion> getCancionesPorPlaylist() {
+    public List<Object[]> getCancionesPorPlaylist() {
         return reporteRepository.cancionesPorPlaylist();
     }
 
-    public Reporte.UsuarioCancion getTopUsuarioCanciones() {
-        return reporteRepository.topUsuarioCanciones();
+    public Object[] getTopUsuario() {
+        return reporteRepository.topUsuario();
     }
 
-    public Reporte.PlaylistCancion getTopPlaylistCanciones() {
-        return reporteRepository.topPlaylistCanciones();
+    public Object[] getTopPlaylist() {
+        return reporteRepository.topPlaylist();
+    }
+
+    public List<Object[]> getPromedioDuracionPorAlbum() {
+        return reporteRepository.promedioDuracionPorAlbum();
     }
 }

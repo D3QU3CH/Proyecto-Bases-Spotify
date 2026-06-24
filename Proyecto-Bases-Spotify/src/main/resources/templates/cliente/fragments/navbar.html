@@ -24,6 +24,9 @@
                 <a th:href="@{/cliente/albums/}" class="sidebar-nav-icon" data-tooltip="Álbumes">
                     <i class="ti ti-disc"></i>
                 </a>
+                <a th:href="@{/cliente/top-canciones}" class="sidebar-nav-icon" data-tooltip="Top Canciones">
+                    <i class="ti ti-trending-up"></i>
+                </a>
                 <a th:href="@{/cliente/suscripciones/}" class="sidebar-nav-icon" data-tooltip="Suscripción">
                     <i class="ti ti-star"></i>
                 </a>
@@ -45,7 +48,7 @@
                 <span class="navbar-username" th:text="${nombreUsuario}">Usuario</span>
                 <form th:action="@{/auth/logout}" method="post" style="display:inline;">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    
+
                     <button type="submit" class="sidebar-nav-icon sidebar-logout-btn"
                             data-tooltip="Cerrar Sesión"
                             onclick="return confirm('¿Seguro que deseas cerrar sesión?')"

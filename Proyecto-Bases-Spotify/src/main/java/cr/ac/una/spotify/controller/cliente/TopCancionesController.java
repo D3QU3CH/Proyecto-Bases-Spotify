@@ -1,6 +1,5 @@
 package cr.ac.una.spotify.controller.cliente;
 
-import cr.ac.una.spotify.domain.Cancion;
 import cr.ac.una.spotify.domain.Usuario;
 import cr.ac.una.spotify.services.CancionServices;
 import cr.ac.una.spotify.services.UsuarioServices;

@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
         <link rel="stylesheet" th:href="@{/css/style.css}"/>
         <link rel="stylesheet" th:href="@{/css/cliente.css}"/>
-        <link rel="icon" type="image/png" th:href="@{/images/logo.png?v=2}"/>
+        <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/174/174872.png"/>
     </head>
     <body class="with-navbar">
 
@@ -27,7 +27,6 @@
                     </a>
                 </div>
 
-                <!-- Buscador + contador -->
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
                     <div class="table-search" style="max-width:400px; flex:1;">
                         <i class="ti ti-search"></i>
@@ -37,34 +36,27 @@
                           th:text="${#lists.size(albums)} + ' álbum(s)'"></span>
                 </div>
 
-                <!-- Empty -->
                 <div th:if="${#lists.isEmpty(albums)}" class="empty-state" style="margin-top:60px;">
                     <div class="empty-state-icon"><i class="ti ti-disc-off"></i></div>
                     <h3>No hay álbums disponibles</h3>
                     <p>Volvé más tarde.</p>
                 </div>
 
-                <!-- Grid -->
                 <div class="albums-cliente-grid" id="albumsGrid" th:if="${!#lists.isEmpty(albums)}">
-                    <a class="album-card-cliente"
-                       th:each="album : ${albums}"
-                       th:href="@{/cliente/albums/{id}(id=${album.idAlbum})}"
-                       th:attr="data-nombre=${album.nombre},
-                                data-artista=${album.artista != null ? album.artista.nombre : ''}"
-                       style="text-decoration:none; color:inherit;">
+                    <div class="album-card-cliente"
+                         th:each="album : ${albums}"
+                         th:attr="data-nombre=${album.nombre},
+                         data-artista=${album.artista != null ? album.artista.nombre : ''},
+                         data-href=@{/cliente/albums/{id}(id=${album.idAlbum})}">
 
                         <div class="album-card-cover" th:classappend="|swatch-${album.idAlbum % 6}|">
-                            <img th:if="${album.canciones != null and !#lists.isEmpty(album.canciones)
-                                         and album.canciones[0].portadaUrl != null
-                                         and !#strings.isEmpty(album.canciones[0].portadaUrl)}"
-                                 th:src="${album.canciones[0].portadaUrl}"
+                            <img th:if="${album.portadaUrl != null and !#strings.isEmpty(album.portadaUrl)}"
+                                 th:src="${album.portadaUrl}"
                                  alt="" class="album-card-img"
                                  onerror="this.style.display='none'"/>
                             <i class="ti ti-disc album-card-icon"
-                               th:if="${album.canciones == null or #lists.isEmpty(album.canciones)
-                                        or album.canciones[0].portadaUrl == null
-                                        or #strings.isEmpty(album.canciones[0].portadaUrl)}"></i>
-                            <div class="album-card-play">
+                               th:if="${album.portadaUrl == null or #strings.isEmpty(album.portadaUrl)}"></i>
+                            <div class="album-card-play" th:attr="data-album-id=${album.idAlbum}">
                                 <i class="ti ti-player-play-filled"></i>
                             </div>
                         </div>
@@ -82,33 +74,59 @@
                                       th:text="' · ' + ${#lists.size(album.canciones)} + ' canción(es)'"></span>
                             </span>
                         </div>
-                    </a>
+
+                        <div class="album-tracks-data" style="display:none;">
+                            <span th:each="cancion : ${album.canciones}"
+                                  th:attr="data-audio=${cancion.audioUrl},
+                                  data-title=${cancion.titulo},
+                                  data-cover=${cancion.portadaUrl},
+                                  data-artista=${album.artista != null ? album.artista.nombre : ''},
+                                  data-id-cancion=${cancion.idCancion}">
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
             </div>
         </main>
 
+        <!-- Mini player -->
+        <div class="mini-player" id="miniPlayer" style="display:none;">
+            <div class="mini-player-left">
+                <img class="mini-player-cover" id="miniCover" src="" alt=""/>
+                <div class="mini-player-info">
+                    <span class="mini-player-title"  id="miniTitle">—</span>
+                    <span class="mini-player-artist" id="miniArtist">—</span>
+                </div>
+                <button class="mini-heart"><i class="ti ti-heart"></i></button>
+            </div>
+            <div class="mini-player-center">
+                <div class="mini-controls">
+                    <button class="ctrl-btn" id="ctrlPrev"><i class="ti ti-player-skip-back-filled"></i></button>
+                    <button class="ctrl-btn ctrl-play" id="ctrlPlay">
+                        <i class="ti ti-player-play-filled" id="playIcon"></i>
+                    </button>
+                    <button class="ctrl-btn" id="ctrlNext"><i class="ti ti-player-skip-forward-filled"></i></button>
+                </div>
+                <div class="mini-progress">
+                    <span class="mini-time" id="miniCurrent">0:00</span>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                    </div>
+                    <span class="mini-time" id="miniDuration">0:00</span>
+                </div>
+            </div>
+            <div class="mini-player-right">
+                <button class="ctrl-btn"><i class="ti ti-volume"></i></button>
+                <div class="volume-bar" id="volumeBar">
+                    <div class="volume-fill" id="volumeFill" style="width:70%"></div>
+                </div>
+            </div>
+        </div>
+
+        <audio id="audioPlayer"></audio>
         <script th:src="@{/js/funciones.js}"></script>
         <script th:src="@{/js/cliente.js}"></script>
         <script th:src="@{/js/home.js}"></script>
-        <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const input   = document.getElementById('searchAlbums');
-            const cards   = document.querySelectorAll('.album-card-cliente');
-            const counter = document.getElementById('countAlbums');
-            if (!input) return;
-            input.addEventListener('input', function () {
-                const q = this.value.toLowerCase().trim();
-                let visible = 0;
-                cards.forEach(card => {
-                    const match = (card.dataset.nombre  || '').toLowerCase().includes(q)
-                               || (card.dataset.artista || '').toLowerCase().includes(q);
-                    card.style.display = match ? '' : 'none';
-                    if (match) visible++;
-                });
-                counter.textContent = visible + ' álbum(s)';
-            });
-        });
-        </script>
     </body>
 </html>

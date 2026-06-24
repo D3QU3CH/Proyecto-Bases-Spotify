@@ -18,15 +18,13 @@
                 <!-- Header estilo Spotify -->
                 <div class="album-detail-header">
                     <div class="album-detail-cover" th:classappend="|swatch-${album.idAlbum % 6}|">
-                        <img th:if="${album.canciones != null and !#lists.isEmpty(album.canciones)
-                                      and album.canciones[0].portadaUrl != null
-                                      and !#strings.isEmpty(album.canciones[0].portadaUrl)}"
-                             th:src="${album.canciones[0].portadaUrl}"
+                        <img th:if="${album.portadaUrl != null and !#strings.isEmpty(album.portadaUrl)}"
+                             th:src="${album.portadaUrl}"
                              alt=""
                              style="width:100%;height:100%;object-fit:cover;"
                              onerror="this.style.display='none'"/>
                         <i class="ti ti-disc" style="font-size:72px;color:rgba(255,255,255,.6);"
-                           th:if="${album.canciones == null or #lists.isEmpty(album.canciones)}"></i>
+                           th:unless="${album.portadaUrl != null and !#strings.isEmpty(album.portadaUrl)}"></i>
                     </div>
 
                     <div class="album-detail-info">
@@ -67,10 +65,11 @@
                     <div class="album-track"
                          th:each="cancion, i : ${album.canciones}"
                          th:attr="data-audio=${cancion.audioUrl},
-                                  data-title=${cancion.titulo},
-                                  data-cover=${cancion.portadaUrl},
-                                  data-artista=${album.artista != null ? album.artista.nombre : ''},
-                                  data-idx=${i.index}">
+                         data-title=${cancion.titulo},
+                         data-cover=${cancion.portadaUrl},
+                         data-artista=${album.artista != null ? album.artista.nombre : ''},
+                         data-id-cancion=${cancion.idCancion},
+                         data-idx=${i.index}">
 
                         <span class="track-num" th:text="${i.count}">1</span>
 
@@ -89,8 +88,8 @@
                                 <span class="track-titulo" th:text="${cancion.titulo}">Título</span>
                                 <span class="track-artista"
                                       th:text="${!#lists.isEmpty(cancion.artistas)}
-                                               ? ${cancion.artistas[0].nombre}
-                                               : (${album.artista != null ? album.artista.nombre : 'Artista desconocido'})">
+                                      ? ${cancion.artistas[0].nombre}
+                                      : (${album.artista != null ? album.artista.nombre : 'Artista desconocido'})">
                                 </span>
                             </div>
                         </div>
@@ -148,62 +147,6 @@
         <script th:src="@{/js/funciones.js}"></script>
         <script th:src="@{/js/cliente.js}"></script>
         <script th:src="@{/js/home.js}"></script>
-        <script>
-        'use strict';
-        const audio      = document.getElementById('audioPlayer');
-        const miniPlayer = document.getElementById('miniPlayer');
-        let queue = [], currentIdx = 0;
 
-        document.querySelectorAll('.album-track').forEach(t => {
-            queue.push({ audio: t.dataset.audio||'', title: t.dataset.title||'',
-                         cover: t.dataset.cover||'', artista: t.dataset.artista||'' });
-        });
-
-        function fmt(s) { s=Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-
-        function playTrack(idx) {
-            if (!queue[idx]?.audio) return;
-            currentIdx = idx;
-            audio.src  = queue[idx].audio;
-            audio.volume = parseFloat(document.getElementById('volumeFill').style.width)/100 || 0.7;
-            audio.play().catch(()=>{});
-            miniPlayer.style.display = 'flex';
-            document.getElementById('miniCover').src          = queue[idx].cover;
-            document.getElementById('miniTitle').textContent  = queue[idx].title;
-            document.getElementById('miniArtist').textContent = queue[idx].artista;
-            document.getElementById('playIcon').className     = 'ti ti-player-pause-filled';
-            document.querySelectorAll('.album-track').forEach((t,i) => t.classList.toggle('track-active', i===idx));
-        }
-
-        document.querySelectorAll('.album-track').forEach((t,i) => t.addEventListener('click', () => playTrack(i)));
-        document.getElementById('btnPlayAll')?.addEventListener('click', () => playTrack(0));
-
-        document.getElementById('ctrlPlay').addEventListener('click', () => {
-            if (audio.paused) { audio.play(); document.getElementById('playIcon').className='ti ti-player-pause-filled'; }
-            else              { audio.pause(); document.getElementById('playIcon').className='ti ti-player-play-filled'; }
-        });
-        document.getElementById('ctrlNext').addEventListener('click', () => playTrack((currentIdx+1)%queue.length));
-        document.getElementById('ctrlPrev').addEventListener('click', () => {
-            if (audio.currentTime > 3) { audio.currentTime=0; return; }
-            playTrack((currentIdx-1+queue.length)%queue.length);
-        });
-        audio.addEventListener('ended', () => playTrack((currentIdx+1)%queue.length));
-        audio.addEventListener('timeupdate', () => {
-            if (!audio.duration) return;
-            document.getElementById('progressFill').style.width = (audio.currentTime/audio.duration*100)+'%';
-            document.getElementById('miniCurrent').textContent  = fmt(audio.currentTime);
-            document.getElementById('miniDuration').textContent = fmt(audio.duration);
-        });
-        document.getElementById('progressBar').addEventListener('click', e => {
-            const r = e.currentTarget.getBoundingClientRect();
-            audio.currentTime = ((e.clientX-r.left)/r.width)*(audio.duration||0);
-        });
-        document.getElementById('volumeBar').addEventListener('click', e => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const p = Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-            document.getElementById('volumeFill').style.width = (p*100)+'%';
-            audio.volume = p;
-        });
-        </script>
     </body>
 </html>

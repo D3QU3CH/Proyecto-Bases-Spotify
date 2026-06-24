@@ -18,6 +18,9 @@ public class Album {
     @Column(name = "fecha_lanzamiento")
     private LocalDate fechaLanzamiento;
 
+    @Column(name = "portada_url")
+    private String portadaUrl;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_artista")
     private Artista artista;
@@ -30,20 +33,54 @@ public class Album {
     )
     private List<Cancion> canciones;
 
-    public Album() {}
+    public Album() {
+    }
 
-    public Integer getIdAlbum() { return idAlbum; }
-    public void setIdAlbum(Integer idAlbum) { this.idAlbum = idAlbum; }
+    public Integer getIdAlbum() {
+        return idAlbum;
+    }
 
-    public String getNombre() { return nombre; }
-    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setIdAlbum(Integer idAlbum) {
+        this.idAlbum = idAlbum;
+    }
 
-    public LocalDate getFechaLanzamiento() { return fechaLanzamiento; }
-    public void setFechaLanzamiento(LocalDate fechaLanzamiento) { this.fechaLanzamiento = fechaLanzamiento; }
+    public String getNombre() {
+        return nombre;
+    }
 
-    public Artista getArtista() { return artista; }
-    public void setArtista(Artista artista) { this.artista = artista; }
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
 
-    public List<Cancion> getCanciones() { return canciones; }
-    public void setCanciones(List<Cancion> canciones) { this.canciones = canciones; }
+    public LocalDate getFechaLanzamiento() {
+        return fechaLanzamiento;
+    }
+
+    public void setFechaLanzamiento(LocalDate fechaLanzamiento) {
+        this.fechaLanzamiento = fechaLanzamiento;
+    }
+
+    public String getPortadaUrl() {
+        return portadaUrl;
+    }
+
+    public void setPortadaUrl(String portadaUrl) {
+        this.portadaUrl = portadaUrl;
+    }
+
+    public Artista getArtista() {
+        return artista;
+    }
+
+    public void setArtista(Artista artista) {
+        this.artista = artista;
+    }
+
+    public List<Cancion> getCanciones() {
+        return canciones;
+    }
+
+    public void setCanciones(List<Cancion> canciones) {
+        this.canciones = canciones;
+    }
 }

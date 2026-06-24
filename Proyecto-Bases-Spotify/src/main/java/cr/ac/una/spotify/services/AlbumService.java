@@ -84,6 +84,13 @@ public class AlbumService implements CRUD<Album> {
             }
         }
 
+        if (album.getPortadaUrl() != null && !album.getPortadaUrl().trim().isEmpty()) {
+            String url = album.getPortadaUrl().trim();
+            if (!url.matches("^https?://.+\\.(jpg|jpeg|png|webp|gif)$")) {
+                return "La URL de la portada debe ser un link válido a una imagen (jpg, png, webp, gif).";
+            }
+        }
+
         return null;
     }
 

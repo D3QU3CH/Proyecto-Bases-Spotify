@@ -102,16 +102,51 @@
                     <button class="carousel-btn carousel-btn-right" id="dbBtnR"><i class="ti ti-chevron-right"></i></button>
                 </div>
 
-                <!-- Artistas para vos -->
-                <div class="home-row-header" th:if="${!artistas.isEmpty()}">
+                <!-- Álbumes para vos -->
+                <div class="home-row-header" th:if="${!albumes.isEmpty()}">
                     <span class="home-section-title">Álbumes para vos</span>
                     <a href="/cliente/albumes/" class="home-see-all">Mostrar todo</a>
                 </div>
-                <div class="carousel-wrap" th:if="${!artistas.isEmpty()}">
-                    <button class="carousel-btn carousel-btn-left" type="button">
+                <div class="carousel-wrap" th:if="${!albumes.isEmpty()}">
+                    <button class="carousel-btn carousel-btn-left" id="albumesBtnL">
                         <i class="ti ti-chevron-left"></i>
-                    </button>                  
-                    <button class="carousel-btn carousel-btn-right" type="button">
+                    </button>
+                    <div class="carousel-track" id="trackAlbumes">
+                        <div class="song-card"
+                             th:each="album : ${albumes}"
+                             th:attr="data-nombre=${album.nombre},
+                             data-artista=${album.artista != null ? album.artista.nombre : ''},
+                             data-href=@{/cliente/albums/{id}(id=${album.idAlbum})}">
+
+                            <div class="song-cover" th:classappend="|swatch-${album.idAlbum % 6}|">
+                                <img th:if="${album.portadaUrl != null and !#strings.isEmpty(album.portadaUrl)}"
+                                     th:src="${album.portadaUrl}"
+                                     alt=""
+                                     style="width:100%;height:100%;object-fit:cover;border-radius:8px;"
+                                     onerror="this.style.display='none'"/>
+                                <i class="ti ti-disc"
+                                   th:if="${album.portadaUrl == null or #strings.isEmpty(album.portadaUrl)}"></i>
+                                <span class="song-play-btn album-card-play">
+                                    <i class="ti ti-player-play-filled"></i>
+                                </span>
+                            </div>
+
+                            <span class="song-title" th:text="${album.nombre}">Nombre</span>
+                            <span class="song-meta"
+                                  th:text="${album.artista != null ? album.artista.nombre : 'Artista desconocido'}"></span>
+
+                            <div class="album-tracks-data" style="display:none;">
+                                <span th:each="cancion : ${album.canciones}"
+                                      th:attr="data-audio=${cancion.audioUrl},
+                                      data-title=${cancion.titulo},
+                                      data-cover=${cancion.portadaUrl},
+                                      data-artista=${album.artista != null ? album.artista.nombre : ''},
+                                      data-id-cancion=${cancion.idCancion}">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="carousel-btn carousel-btn-right" id="albumesBtnR">
                         <i class="ti ti-chevron-right"></i>
                     </button>
                 </div>
@@ -121,7 +156,6 @@
 
                 <div class="home-row-header" th:if="${!topCanciones.isEmpty()}">
                     <span class="home-section-title">
-                        <i class="ti ti-trending-up" style="color:var(--green);margin-right:6px;"></i>
                         Top canciones más escuchadas
                     </span>
                     <a href="/cliente/top-canciones" class="home-see-all">Mostrar todo</a>

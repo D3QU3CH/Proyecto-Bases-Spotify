@@ -23,10 +23,11 @@ public interface CancionRepository extends JpaRepository<Cancion, Integer> {
     List<Cancion> findTopCanciones(@Param("limite") int limite);
 
     @Query(value = """
-    SELECT TOP (:limite) c.*, SUM(uc.reproducciones) AS total_reproducciones
+    SELECT TOP (:limite) c.id_cancion, c.titulo, c.duracion, c.audio_url, c.portada_url,
+           SUM(uc.reproducciones) AS total_reproducciones
     FROM Cancion c
     JOIN Usuario_Cancion uc ON c.id_cancion = uc.id_cancion
-    GROUP BY c.id_cancion, c.titulo, c.portada_url, c.audio_url, c.duracion
+    GROUP BY c.id_cancion, c.titulo, c.duracion, c.audio_url, c.portada_url
     ORDER BY SUM(uc.reproducciones) DESC
     """, nativeQuery = true)
     List<Object[]> findTopCancionesConReproducciones(@Param("limite") int limite);

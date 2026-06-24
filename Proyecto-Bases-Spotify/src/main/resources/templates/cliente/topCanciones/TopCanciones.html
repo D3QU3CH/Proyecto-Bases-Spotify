@@ -27,63 +27,63 @@
                     </a>
                 </div>
 
+                <!-- Empty state -->
                 <div th:if="${#lists.isEmpty(resultados)}" class="empty-state" style="margin-top:60px;">
                     <div class="empty-state-icon"><i class="ti ti-music-off"></i></div>
                     <h3>Sin datos de reproducciones aún</h3>
                     <p>Cuando los usuarios reproduzcan canciones, aparecerán aquí.</p>
                 </div>
 
-                <div class="canciones-cliente-grid" id="topCancionesGrid"
-                     th:if="${!#lists.isEmpty(resultados)}">
+                <!-- Lista top -->
+                <div class="top-canciones-lista" th:if="${!#lists.isEmpty(resultados)}">
 
-                    <div class="song-card-cliente"
+                    <div class="top-cancion-row"
                          th:each="fila, iter : ${resultados}"
-                         th:attr="data-audio=${fila[1]} ?: '',
-                         data-cover=${fila[3]} ?: '',
-                         data-titulo=${fila[4]} ?: ''">
+                         th:attr="data-audio=${fila[3]} ?: '',
+                         data-cover=${fila[4]} ?: '',
+                         data-titulo=${fila[1]} ?: '',
+                         data-id-cancion=${fila[0]}">
 
-                        <div style="position:relative;">
-                            <!-- Badge posición -->
-                            <span style="position:absolute;top:6px;left:6px;z-index:2;
-                                  background:rgba(0,0,0,.75);color:var(--green);
-                                  font-size:11px;font-weight:800;
-                                  padding:2px 8px;border-radius:20px;"
-                                  th:text="'#' + ${iter.index + 1}"></span>
+                        <!-- Posición -->
+                        <div class="top-cancion-pos"
+                             th:classappend="${iter.index == 0} ? 'pos-gold' : (iter.index == 1 ? 'pos-silver' : (iter.index == 2 ? 'pos-bronze' : ''))"
+                             th:text="${iter.index + 1}">
+                        </div>
 
-                            <div class="song-card-cliente-cover">
-                                <img th:if="${fila[3] != null}"
-                                     th:src="${fila[3]}"
-                                     alt=""
-                                     class="song-card-cliente-img"/>
-                                <div class="song-card-cliente-no-cover"
-                                     th:if="${fila[3] == null}">
-                                    <i class="ti ti-music"></i>
-                                </div>
-                                <!-- Overlay de play -->
-                                <div class="song-card-cliente-overlay">
-                                    <button type="button" class="song-card-cliente-play-btn">
-                                        <i class="ti ti-player-play-filled"></i>
-                                    </button>
-                                </div>
+                        <!-- Portada -->
+                        <div class="top-cancion-cover">
+                            <img th:if="${fila[4] != null and !#strings.isEmpty(fila[4].toString())}"
+                                 th:src="${fila[4]}"
+                                 alt=""
+                                 class="top-cancion-img"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+                            <i class="ti ti-music"
+                               th:style="${fila[4] == null} ? '' : 'display:none'"></i>
+
+                            <!-- Overlay play -->
+                            <div class="top-cancion-overlay">
+                                <button type="button" class="top-cancion-play-btn">
+                                    <i class="ti ti-player-play-filled"></i>
+                                </button>
                             </div>
                         </div>
 
-                        <div class="song-card-cliente-body">
-                            <span class="song-card-cliente-titulo" th:text="${fila[4]}">Título</span>
-
-                            <!-- Reproducciones -->
-                            <span style="font-size:11px; color:var(--green); font-weight:700;
-                                  display:flex; align-items:center; gap:4px; margin-top:2px;">
-                                <i class="ti ti-headphones"></i>
-                                <span th:text="${fila[5]} + ' reproducciones'"></span>
+                        <!-- Info -->
+                        <div class="top-cancion-info">
+                            <span class="top-cancion-titulo" th:text="${fila[1]}">Título</span>
+                            <span class="top-cancion-dur">
+                                <i class="ti ti-clock"></i>
+                                <span th:text="${fila[2]}">0</span>s
                             </span>
+                        </div>
 
-                            <div class="song-card-cliente-footer">
-                                <span class="song-card-cliente-dur">
-                                    <i class="ti ti-clock"></i>
-                                    <span th:text="${fila[2]}">0</span>s
-                                </span>
-                            </div>
+                        <!-- Reproducciones -->
+                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px;">
+                            <span class="top-cancion-repros">
+                                <i class="ti ti-headphones"></i>
+                                <span th:text="${fila[5]}">0</span>
+                            </span>
+                            <span class="top-cancion-repros-label">reproducciones</span>
                         </div>
 
                     </div>

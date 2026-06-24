@@ -1,9 +1,11 @@
 package cr.ac.una.spotify.controller;
 
+import cr.ac.una.spotify.domain.Album;
 import cr.ac.una.spotify.domain.Artista;
 import cr.ac.una.spotify.domain.Cancion;
 import cr.ac.una.spotify.domain.Usuario;
 import cr.ac.una.spotify.service.UsuarioCancionServices;
+import cr.ac.una.spotify.services.AlbumService;
 import cr.ac.una.spotify.services.ArtistaServices;
 import cr.ac.una.spotify.services.CancionServices;
 import cr.ac.una.spotify.services.DeezerService;
@@ -38,6 +40,8 @@ public class HomeClienteController {
     private ArtistaServices artistaServices;
     @Autowired
     private CancionServices cancionServices;
+    @Autowired
+    private AlbumService albumService;
 
     @GetMapping("/home")
     public String home(Authentication authentication, Model model) {
@@ -55,13 +59,18 @@ public class HomeClienteController {
 
         List<Cancion> topCanciones = cancionServices.getTopCanciones(8);
 
+        List<Album> albumes = albumService.getAll().stream()
+                .sorted(Comparator.comparing(Album::getIdAlbum).reversed())
+                .limit(LIMITE_DESTACADOS)
+                .collect(Collectors.toList());
+
         model.addAttribute("activePage", "home");
         model.addAttribute("nombreUsuario", usuario.getNombre());
         model.addAttribute("usuario", usuario);
         model.addAttribute("artistas", artistas);
         model.addAttribute("canciones", canciones);
         model.addAttribute("topCanciones", topCanciones);
-
+        model.addAttribute("albumes", albumes);
         return "cliente/home/index";
     }
 

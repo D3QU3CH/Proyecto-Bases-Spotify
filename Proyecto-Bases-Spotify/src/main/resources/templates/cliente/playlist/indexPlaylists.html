@@ -15,11 +15,14 @@
         <main class="cliente-main" id="mainContent">
             <div class="sp-content-wrap">
 
-                <div class="page-header">
+                <div class="page-header" style="margin-bottom:24px;">
                     <div>
-                        <h1 class="page-title-main">Tus Playlists</h1>
+                        <h1 class="page-title-main">
+                            <i class="ti ti-playlist" style="color:var(--green);"></i> Tus Playlists
+                        </h1>
                         <p class="page-title-sub">Todas las playlists que has creado</p>
                     </div>
+                    
                     <a th:href="@{/cliente/playlists/crear}" class="btn btn-primary">
                         <i class="ti ti-plus"></i> Nueva Playlist
                     </a>
@@ -34,11 +37,14 @@
                     <span th:text="${error}"></span>
                 </div>
 
-                <div class="sp-search-inline" th:if="${!playlists.isEmpty()}">
-                    <i class="ti ti-search"></i>
-                    <input type="text" id="filtroPlaylists" placeholder="Buscar en tus playlists..."/>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+                    <div class="table-search" style="max-width:400px; flex:1;">
+                        <i class="ti ti-search"></i>
+                        <input type="text" id="filtroPlaylists" placeholder="Buscar en tus playlists..."/>
+                    </div>
+                    <span class="table-count" id="countPlaylists"
+                          th:text="${#lists.size(playlists)} + ' playlist(s)'"></span>
                 </div>
-
                 <div th:if="${playlists.isEmpty()}" class="empty-state">
                     <div class="empty-state-icon"><i class="ti ti-playlist-off"></i></div>
                     <h3>Aún no tenés playlists</h3>
@@ -73,7 +79,8 @@
                                   th:attr="data-title=${cancion.titulo},
                                   data-artist=${!#lists.isEmpty(cancion.artistas)} ? ${cancion.artistas[0].nombre} : 'Desconocido',
                                   data-cover=${cancion.portadaUrl} ?: '',
-                                  data-preview=${cancion.audioUrl} ?: ''"></span>
+                                  data-preview=${cancion.audioUrl} ?: '',
+                                  data-id-cancion=${cancion.idCancion}"></span>
                         </div>
                         <div class="playlist-card-footer-actions">
                             <form th:action="@{/cliente/playlists/eliminar/{id}(id=${playlist.idPlaylist})}"

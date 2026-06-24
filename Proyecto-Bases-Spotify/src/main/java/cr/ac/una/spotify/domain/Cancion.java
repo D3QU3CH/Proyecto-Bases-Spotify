@@ -105,4 +105,17 @@ public class Cancion {
         int segs = duracion.intValue() % 60;
         return String.format("%d:%02d", mins, segs);
     }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Cancion)) return false;
+        Cancion c = (Cancion) o;
+        return idCancion != null && idCancion.equals(c.idCancion);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hashCode(idCancion);
+    }
 }

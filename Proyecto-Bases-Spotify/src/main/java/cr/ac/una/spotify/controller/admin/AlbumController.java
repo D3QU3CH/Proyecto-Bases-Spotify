@@ -16,32 +16,35 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin/albums")
 public class AlbumController {
 
-    @Autowired private AlbumService    albumService;
-    @Autowired private ArtistaServices artistaServices;
-    @Autowired private CancionServices cancionServices;
+    @Autowired
+    private AlbumService albumService;
+    @Autowired
+    private ArtistaServices artistaServices;
+    @Autowired
+    private CancionServices cancionServices;
 
     @GetMapping("/")
     public String listar(Model model) {
-        model.addAttribute("albums",    albumService.getAll());
+        model.addAttribute("albums", albumService.getAll());
         model.addAttribute("activePage", "albums");
         return "administrador/albums/listAlbum";
     }
 
     @GetMapping("/crear")
     public String mostrarCrear(Model model) {
-        model.addAttribute("album",              new Album());
+        model.addAttribute("album", new Album());
         model.addAttribute("artistasDisponibles", artistaServices.getAll());
         model.addAttribute("cancionesDisponibles", cancionServices.getAll());
-        model.addAttribute("activePage",          "albums");
+        model.addAttribute("activePage", "albums");
         return "administrador/albums/formAlbum";
     }
 
     @PostMapping("/crear")
     public String crear(@ModelAttribute("album") Album album,
-                        @RequestParam(value = "artistaId",  required = false) Integer artistaId,
-                        @RequestParam(value = "cancionIds", required = false) List<Integer> cancionIds,
-                        RedirectAttributes redirectAttributes,
-                        Model model) {
+            @RequestParam(value = "artistaId", required = false) Integer artistaId,
+            @RequestParam(value = "cancionIds", required = false) List<Integer> cancionIds,
+            RedirectAttributes redirectAttributes,
+            Model model) {
 
         // Set artista temporarily for validation
         if (artistaId != null) {
@@ -51,10 +54,10 @@ public class AlbumController {
 
         String error = albumService.validar(album, true);
         if (error != null) {
-            model.addAttribute("error",               error);
-            model.addAttribute("artistasDisponibles",  artistaServices.getAll());
+            model.addAttribute("error", error);
+            model.addAttribute("artistasDisponibles", artistaServices.getAll());
             model.addAttribute("cancionesDisponibles", cancionServices.getAll());
-            model.addAttribute("activePage",           "albums");
+            model.addAttribute("activePage", "albums");
             return "administrador/albums/formAlbum";
         }
 
@@ -65,26 +68,33 @@ public class AlbumController {
 
     @GetMapping("/editar/{id}")
     public String mostrarEditar(@PathVariable int id, Model model,
-                                RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes) {
         Album album = albumService.getById(id);
         if (album == null) {
             redirectAttributes.addFlashAttribute("error", "Álbum no encontrado.");
             return "redirect:/admin/albums/";
         }
-        model.addAttribute("album",               album);
-        model.addAttribute("artistasDisponibles",  artistaServices.getAll());
+
+        // AGREGÁ ESTO TEMPORALMENTE
+        System.out.println("Fecha: " + album.getFechaLanzamiento());
+        System.out.println("Nombre: " + album.getNombre());
+        System.out.println("Artista: " + album.getArtista());
+        System.out.println("Canciones: " + album.getCanciones());
+
+        model.addAttribute("album", album);
+        model.addAttribute("artistasDisponibles", artistaServices.getAll());
         model.addAttribute("cancionesDisponibles", cancionServices.getAll());
-        model.addAttribute("activePage",           "albums");
+        model.addAttribute("activePage", "albums");
         return "administrador/albums/formAlbum";
     }
 
     @PostMapping("/editar/{id}")
     public String editar(@PathVariable int id,
-                         @ModelAttribute("album") Album album,
-                         @RequestParam(value = "artistaId",  required = false) Integer artistaId,
-                         @RequestParam(value = "cancionIds", required = false) List<Integer> cancionIds,
-                         RedirectAttributes redirectAttributes,
-                         Model model) {
+            @ModelAttribute("album") Album album,
+            @RequestParam(value = "artistaId", required = false) Integer artistaId,
+            @RequestParam(value = "cancionIds", required = false) List<Integer> cancionIds,
+            RedirectAttributes redirectAttributes,
+            Model model) {
 
         album.setIdAlbum(id);
 
@@ -94,10 +104,10 @@ public class AlbumController {
 
         String error = albumService.validar(album, false);
         if (error != null) {
-            model.addAttribute("error",               error);
-            model.addAttribute("artistasDisponibles",  artistaServices.getAll());
+            model.addAttribute("error", error);
+            model.addAttribute("artistasDisponibles", artistaServices.getAll());
             model.addAttribute("cancionesDisponibles", cancionServices.getAll());
-            model.addAttribute("activePage",           "albums");
+            model.addAttribute("activePage", "albums");
             return "administrador/albums/formAlbum";
         }
 
