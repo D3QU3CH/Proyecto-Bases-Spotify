@@ -16,7 +16,7 @@ public class SuscripcionAdminController {
     @Autowired
     private SuscripcionService suscripcionService;
 
-    // ─── READ: Listar todas ───────────────────────────────────────────────────
+    //Listar todas 
     @GetMapping({"", "/"})
     public String lista(Model model, Authentication authentication) {
         model.addAttribute("suscripciones", suscripcionService.getAll());
@@ -25,7 +25,7 @@ public class SuscripcionAdminController {
         return "administrador/suscripciones/listSuscripciones";
     }
 
-    // ─── CREATE: Mostrar formulario ───────────────────────────────────────────
+    //Mostrar formulario 
     @GetMapping("/nuevo")
     public String nuevo(Model model, Authentication authentication) {
         model.addAttribute("suscripcion", new Suscripcion());
@@ -35,7 +35,7 @@ public class SuscripcionAdminController {
         return "administrador/suscripciones/formSuscripcion";
     }
 
-    // ─── CREATE: Guardar nueva ────────────────────────────────────────────────
+    //Guardar nueva 
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("suscripcion") Suscripcion suscripcion,
             RedirectAttributes flash,
@@ -55,7 +55,7 @@ public class SuscripcionAdminController {
         return "redirect:/admin/suscripciones/";
     }
 
-    // ─── UPDATE: Mostrar formulario con datos ─────────────────────────────────
+    //Mostrar formulario con datos 
     @GetMapping("/editar")
     public String editar(@RequestParam int id, Model model,
             Authentication authentication,
@@ -72,7 +72,7 @@ public class SuscripcionAdminController {
         return "administrador/suscripciones/formSuscripcion";
     }
 
-    // ─── UPDATE: Guardar cambios ──────────────────────────────────────────────
+    //Guardar cambios 
     @PostMapping("/actualizar")
     public String actualizar(@RequestParam int id,
             @ModelAttribute("suscripcion") Suscripcion suscripcion,
@@ -102,7 +102,7 @@ public class SuscripcionAdminController {
         return "redirect:/admin/suscripciones/";
     }
 
-    // ─── DELETE ───────────────────────────────────────────────────────────────
+    //DELETE 
     @GetMapping("/eliminar")
     public String eliminar(@RequestParam int id, RedirectAttributes flash) {
         String error = suscripcionService.validarEliminar(id);
@@ -115,7 +115,7 @@ public class SuscripcionAdminController {
         return "redirect:/admin/suscripciones/";
     }
 
-    // ─── TOGGLE: Activar / Desactivar ────────────────────────────────────────
+    //Activar /Desactivar 
     @GetMapping("/toggle")
     public String toggle(@RequestParam int id, RedirectAttributes flash) {
         String error = suscripcionService.toggleEstado(id);

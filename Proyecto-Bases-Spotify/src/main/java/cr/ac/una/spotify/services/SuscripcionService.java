@@ -90,7 +90,6 @@ public class SuscripcionService implements CRUD<Suscripcion> {
     public void recalcularFechasUsuariosPremium(int idSuscripcion, int nuevasDuracionMeses) {
         List<UsuarioPremium> usuarios = usuarioPremiumRepository.findBySuscripcion_Id(idSuscripcion);
         for (UsuarioPremium up : usuarios) {
-            // Se respeta la fechaInicio original, solo se recalcula el fin
             up.setFechaFin(up.getFechaInicio().plusMonths(nuevasDuracionMeses));
             usuarioPremiumRepository.save(up);
         }

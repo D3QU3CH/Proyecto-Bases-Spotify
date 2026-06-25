@@ -98,7 +98,7 @@ public class GeneroService implements CRUD<Genero> {
             return "Género no encontrado.";
         }
 
-        // 1. Quitar el género de todas las canciones
+        // Quitar el género de todas las canciones
         for (Cancion cancion : cancionRepository.findAll()) {
             if (cancion.getGeneros() != null && cancion.getGeneros().contains(genero)) {
                 cancion.getGeneros().remove(genero);
@@ -106,7 +106,7 @@ public class GeneroService implements CRUD<Genero> {
             }
         }
 
-        // 2. Quitar el género de todos los artistas
+        // Quitar el género de todos los artistas
         for (Artista artista : artistaRepository.findAll()) {
             if (artista.getGeneros() != null && artista.getGeneros().contains(genero)) {
                 artista.getGeneros().remove(genero);
@@ -114,7 +114,7 @@ public class GeneroService implements CRUD<Genero> {
             }
         }
 
-        // 3. Eliminar el género
+        // Eliminar el género
         generoRepository.deleteById(id);
         return null;
     }

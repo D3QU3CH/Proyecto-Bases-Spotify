@@ -14,7 +14,6 @@
         <div class="main-content">
             <main class="page-main">
 
-                <!-- Encabezado -->
                 <div class="page-header-enhanced">
                     <div>
                         <a th:href="@{/admin/generos/}" class="page-back">
@@ -28,13 +27,11 @@
                     </div>
                 </div>
 
-                <!-- Mensaje de error -->
                 <div th:if="${error}" class="error-msg">
                     <i class="ti ti-alert-circle"></i>
                     <span th:text="${error}"></span>
                 </div>
 
-                <!-- Formulario -->
                 <div class="form-card">
 
                     <form th:action="${modoEdicion} ? @{/admin/generos/actualizar} : @{/admin/generos/guardar}"
