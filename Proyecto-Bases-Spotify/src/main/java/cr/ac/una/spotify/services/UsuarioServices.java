@@ -4,6 +4,7 @@ import cr.ac.una.spotify.domain.Suscripcion;
 import cr.ac.una.spotify.domain.Usuario;
 import cr.ac.una.spotify.domain.UsuarioFree;
 import cr.ac.una.spotify.domain.UsuarioPremium;
+import cr.ac.una.spotify.repository.UsuarioCancionRepository;
 import cr.ac.una.spotify.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.util.List;
@@ -25,6 +26,9 @@ public class UsuarioServices implements CRUD<Usuario> {
     private UsuarioPremiumServices usuarioPremiumServices;
 
     @Autowired
+    private UsuarioCancionRepository usuarioCancionRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Override
@@ -37,7 +41,7 @@ public class UsuarioServices implements CRUD<Usuario> {
     public void delete(int id) {
         Usuario u = dao.findById(id).orElse(null);
         if (u != null) {
-            // Borrar hijos primero
+            usuarioCancionRepository.deleteByUsuarioIdUsuario(id);
             usuarioFreeServices.delete(id);
             usuarioPremiumServices.delete(id);
             dao.delete(u);

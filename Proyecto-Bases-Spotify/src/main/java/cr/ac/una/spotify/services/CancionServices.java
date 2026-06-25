@@ -2,7 +2,6 @@ package cr.ac.una.spotify.services;
 
 import cr.ac.una.spotify.domain.Artista;
 import cr.ac.una.spotify.domain.Cancion;
-import cr.ac.una.spotify.domain.Genero;
 import cr.ac.una.spotify.repository.ArtistaRepository;
 import cr.ac.una.spotify.repository.CancionRepository;
 import cr.ac.una.spotify.repository.GeneroRepository;
