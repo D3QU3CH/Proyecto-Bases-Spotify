@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="Réplica de Spotify con Spring Boot y SQL Server" width="100%" />
+</p>
+
 # Réplica de Spotify
 
 Aplicación web inspirada en Spotify, hecha con **Spring Boot** y **SQL Server**. Tiene dos caras: la del **cliente**, que explora música, arma playlists y elige un plan de suscripción, y la del **administrador**, que gestiona el catálogo, los usuarios y consulta reportes.
