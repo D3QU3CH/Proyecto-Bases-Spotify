@@ -46,7 +46,7 @@ mvn spring-boot:run
 Proyecto académico del curso de Bases de Datos, desarrollado en equipo durante mis estudios de Ingeniería en Sistemas (ya graduado del diplomado).
 
 **Equipo**
-- [Denilson Quesada Chaves](https://github.com/D3QU3CH)
+- [Denilson Quesada Chaves](https://github.com/DenilsonCR)
 - [Carlos Eduardo Rodríguez Torres](https://github.com/CarlosRTRT)
 - [Andrés](https://github.com/baltodanoandres18-create)
 - [Junior Rivas](https://github.com/juniorrivas08)
